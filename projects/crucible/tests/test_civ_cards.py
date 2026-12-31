@@ -1,5 +1,7 @@
 """Cards and data of pieces that a review found saying or holding something else than they should."""
 
+import re
+
 import pytest
 
 from crucible.civs.load import load
@@ -16,38 +18,83 @@ def card(key: str, version: str = "normal") -> str:
 @pytest.mark.parametrize(
     ("key", "version", "said"),
     [
-        ("gurjaras/mounted_bonus_damage", "normal", "+20/30/40%"),
-        ("chinese/cheap_techs", "normal", "5/10/15% less from the Feudal/Castle/Imperial Age"),
-        ("berbers/villager_speed", "normal", "+5/10% from the Dark/Feudal Age"),
-        ("danes/food_dropoff", "improved", "5% more of every resource"),
-        ("danes/hamask", "perfect", "twice as strongly"),
-        ("bengalis/elephant_resist", "normal", "25% less bonus damage"),
+        ("gurjaras/mounted_bonus_damage", "normal", "+20/+30/+40% bonus damage"),
+        ("chinese/cheap_techs", "normal", "-5/-10/-15% cost: all technologies, from the Feudal/Castle/Imperial Age"),
+        ("berbers/villager_speed", "normal", "+5/+10% movement speed: Villagers, from the Dark/Feudal Age"),
+        ("danes/food_dropoff", "improved", "+5% resources per drop-off"),
+        ("danes/hamask", "perfect", "2x rising attack"),
+        ("bengalis/elephant_resist", "normal", "-25% bonus damage taken"),
         ("britons/yeomen", "normal", "Castle Age"),
-        ("britons/range_work", "normal", "You and your allies"),
-        ("berbers/kasbah", "perfect", "25% faster"),
-        ("berbers/kasbah", "normal", "your whole team"),
-        ("cumans/feudal_town_center", "perfect", "as many"),
-        ("inca/free_llama", "normal", "extra: Llama"),
-        ("jurchens/careful_fire", "normal", "hurt your own side 50% less"),
-        ("jurchens/careful_fire", "perfect", "never hurt your own side"),
-        ("maya/long_lasting", "normal", "Your resources last 15% longer"),
-        ("saracens/strong_transports", "normal", "room to garrison +100%"),
-        ("wei/villagers_for_upgrades", "normal", "Villagers: you get 1 free for each of the Economic upgrades"),
-        ("tatars/town_center_sheep", "normal", "Sheep: 2 come with each new Town Center from the Castle Age"),
-        ("sicilians/first_crusade", "normal", "Serjeant: 5 appear at each Town Center that you have"),
-        ("saxons/building_gifts", "normal", "each one that you build brings 35 food"),
-        ("portuguese/foragers_bring_wood", "normal", "also gather a little wood"),
+        ("britons/range_work", "normal", "(you and your allies)"),
+        ("berbers/kasbah", "perfect", "-20% build time: Castles"),
+        ("berbers/kasbah", "normal", "(you and your allies)"),
+        ("cumans/feudal_town_center", "perfect", "No limit on Town Centers"),
+        ("inca/free_llama", "normal", "+1 starting Llama"),
+        ("jurchens/careful_fire", "normal", "-50% friendly fire"),
+        ("jurchens/careful_fire", "perfect", "No friendly fire"),
+        ("maya/long_lasting", "normal", "+15% lasting time: your resources"),
+        ("saracens/strong_transports", "normal", "+100% hit points and garrison space"),
+        ("wei/villagers_for_upgrades", "normal", "+1 free Villager per research: Economic upgrades"),
+        ("tatars/town_center_sheep", "normal", "+2 free Sheep with each new Town Center, from the Castle Age"),
+        ("sicilians/first_crusade", "normal", "+5 free Serjeants at each Town Center you have"),
+        ("saxons/building_gifts", "normal", "+35 food for each one you build"),
+        ("portuguese/foragers_bring_wood", "normal", "A little wood from work"),
         ("vietnamese/centres_seen", "normal", "the enemy's Town Center"),
-        ("shu/coiled_serpent_array", "normal", "more hit points when they stand together"),
-        ("tupi/curare", "perfect", "doing harm for a while, twice as much"),
-        ("magyars/corvinian_army", "normal", "pay no gold"),
-        ("byzantines/monk_heal", "normal", "Monks: heal 100% faster"),
-        ("celts/stronghold", "improved", "heal all your military units"),
-        ("armenians/church_relic", "improved", "Your first Monastery holds"),
+        ("shu/coiled_serpent_array", "normal", "Extra hit points in a group"),
+        ("tupi/curare", "perfect", "2x lasting damage from hits"),
+        ("magyars/corvinian_army", "normal", "No gold cost"),
+        ("byzantines/monk_heal", "normal", "+100% healing speed: Monks"),
+        ("celts/stronghold", "improved", "all your military units"),
+        ("armenians/church_relic", "improved", "+1 free Relic: your first Monastery"),
+        ("berbers/ship_speed", "normal", "+10% gold: Trade Cogs"),
+        ("franks/foragers", "normal", "+15% gather rate: Foragers"),
+        ("bulgarians/smith_work", "normal", "+80% research speed: Blacksmiths"),
+        ("goths/barracks_work", "normal", "+20% training and research speed: Barracks"),
+        ("poles/lechitic_legacy", "normal", "Area damage: Scout-line"),
+        ("armenians/cilician_fleet", "normal", "+20% blast radius: Demolition Ships"),
+        ("armenians/galley_projectile", "normal", "+1 projectile per attack: Galley-line and Dromon"),
+        ("japanese/yasama", "normal", "+2 arrows: Towers, even with nobody inside"),
+        ("teutons/roomy_defences", "normal", "+5 arrows when full: Town Centers"),
+        ("teutons/far_healing", "normal", "+100% healing range: Monks"),
+        ("burmese/relics_visible", "normal", "every Relic"),
+        ("malay/quick_ages", "normal", "+67% research speed: Age advances"),
+        ("wu/quick_houses", "normal", "-50% build time: Houses"),
     ],
 )
 def test_a_card_says_it(key: str, version: str, said: str) -> None:
     assert said in card(key, version)
+
+
+def all_cards() -> list[str]:
+    return [card(p.key, v) for p in CATALOGUE.pieces.values() for v in p.versions]
+
+
+def test_the_number_leads_each_part_of_a_card() -> None:
+    late = re.compile(r":[^;.]* [+-]\d")  # a number after who gets it
+    assert [each for each in all_cards() if late.search(each.split(" Age). ")[-1])] == []
+
+
+def test_two_armour_values_of_one_age_stand_as_melee_and_pierce() -> None:
+    assert "+1/+2 armour: Knight-line" in card("sicilians/hauberk")
+
+
+@pytest.mark.parametrize(
+    ("key", "names"),
+    [
+        ("burmese/howdah", "Battle Elephant-line and War Elephant"),
+        ("magyars/wolf_killers", ": Villagers"),
+    ],
+)
+def test_a_unit_is_named_once_however_the_data_splits_it(key: str, names: str) -> None:
+    said = card(key)
+    assert names in said
+    assert "Elite " not in said
+    assert "(Male)" not in said
+
+
+@pytest.mark.parametrize("vague", ["foot shooters", "but Scorpions", "(Stable units)", "military buildings:"])
+def test_no_card_names_a_list_that_leaves_open_what_is_in_it(vague: str) -> None:
+    assert [each for each in all_cards() if vague in each] == []
 
 
 def test_no_card_names_a_thing_twice_or_writes_all_in_the_middle() -> None:
@@ -90,43 +137,21 @@ def test_what_lasts_longer_is_gathered_as_much_slower() -> None:
         for effects in piece.versions.values():
             for each in (e for e in effects if e.do == "lasts_longer"):
                 assert each.times == pytest.approx(1 / (each.value or 1), abs=0.005)
-    assert "gathered more slowly" in Words(CATALOGUE).card(CATALOGUE.piece("tatars/long_livestock"), "normal")
+    assert "gathered slower" in Words(CATALOGUE).card(CATALOGUE.piece("tatars/long_livestock"), "normal")
 
 
 def test_soldiers_do_not_work_for_their_food() -> None:
     card = Words(CATALOGUE).card(CATALOGUE.piece("wei/tuntian"), "normal")
-    assert card.endswith("All military units: bring in a little food over time")
+    assert card.endswith("Slow food income: all military units")
 
 
 @pytest.mark.parametrize(
     "clumsy",
-    ["work rate", "time between attacks", "projectiles", "2 times as far", "3 times as far", "shown on your map"],
+    ["work rate", "time between attacks", "training time", "research time", "carrying room", " armor", " faster"],
 )
 def test_no_card_speaks_like_the_data(clumsy: str) -> None:
     cards = [Words(CATALOGUE).card(p, v) for p in CATALOGUE.pieces.values() for v in p.versions]
     assert [each for each in cards if clumsy in each] == []
-
-
-@pytest.mark.parametrize(
-    ("key", "version", "said"),
-    [
-        ("berbers/ship_speed", "normal", "Trade Cog: bring 10% more gold"),
-        ("franks/foragers", "normal", "Foragers: gather 15% faster"),
-        ("bulgarians/smith_work", "normal", "Blacksmith: research 80% faster"),
-        ("goths/barracks_work", "normal", "Barracks: train and research 20% faster"),
-        ("poles/lechitic_legacy", "normal", "Scout-line: also hurt enemies beside the target"),
-        ("armenians/cilician_fleet", "normal", "Demolition Ships: blast radius +20%"),
-        ("armenians/galley_projectile", "normal", "Galley-line and Dromon: shoot 1 more with each attack"),
-        ("japanese/yasama", "normal", "Towers: shoot 2 more arrows, also with nobody inside"),
-        ("teutons/roomy_defences", "normal", "Town Center: shoot up to 5 more arrows when full"),
-        ("teutons/far_healing", "normal", "Monks: heal from twice as far"),
-        ("vietnamese/centres_seen", "normal", "You see the enemy's Town Center on your map from the start"),
-        ("burmese/relics_visible", "normal", "You see every Relic on your map from the start"),
-        ("wei/villagers_for_upgrades", "normal", "1 free for each of the Economic upgrades that you research"),
-    ],
-)
-def test_cards_say_what_happens(key: str, version: str, said: str) -> None:
-    assert said in Words(CATALOGUE).card(CATALOGUE.piece(key), version)
 
 
 @pytest.mark.parametrize(

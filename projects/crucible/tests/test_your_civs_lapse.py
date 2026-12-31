@@ -5,6 +5,7 @@ from dataclasses import replace
 import pytest
 from mixing_proofs import proven
 
+from crucible.complexity.levels import Levels
 from crucible.give.commands import UndeliverableError, commands
 from crucible.give.take import effects_of
 from crucible.melee.save import Save
@@ -15,7 +16,7 @@ from crucible.mixing.places import standing
 from crucible.mixing.stock import Stock
 
 SHEPHERDS, ARCHERS = "britons/shepherds", "britons/archer_range"
-HAVE = Have(frozenset({"Britons", "Franks"}), places=frozenset({"bonus"}), swaps=2)
+HAVE = Have(frozenset({"Britons", "Franks"}), Levels(civ_bonuses=2))
 
 
 @pytest.fixture(scope="module")

@@ -26,9 +26,9 @@ class Place:
         return self.piece.key != self.own.key or self.version != "normal" or self.age != self.piece.age
 
 
-def best(stock: Stock, mixing: Mixing, piece: Piece, finest: str = VERSIONS[-1]) -> str:
-    """Give the highest version that the player raised it to and that can be given, or nothing."""
-    level = min(VERSIONS.index(mixing.raised.get(piece.key, "normal")), VERSIONS.index(finest))
+def best(stock: Stock, mixing: Mixing, piece: Piece, wanted: str = VERSIONS[-1]) -> str:
+    """Give the highest version up to `wanted` that the player raised it to and that can be given, or nothing."""
+    level = min(VERSIONS.index(mixing.raised.get(piece.key, "normal")), VERSIONS.index(wanted))
     found = [each for each in VERSIONS[: level + 1] if (piece.key, each) in stock.offered]
     return found[-1] if found else ""
 
@@ -41,15 +41,14 @@ def _held(stock: Stock, own: Piece) -> str:
     return ""
 
 
-def _swapped(
-    stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str], finest: str
-) -> dict[str, tuple[Piece, str]]:
+def _swapped(stock: Stock, mixing: Mixing, mix: Mix, held: Mapping[str, str]) -> dict[str, tuple[Piece, str]]:
     """Give the pieces of others that stand, by the key of the own piece whose slot each has.
 
     The save is not trusted here: a proof can go away and come back, and a swap that did nothing meanwhile must not
     put a piece in twice. Of two swaps the later one counts.
     """
     own = {each.key: each for each in stock.own(mix.civ)}
+    chosen = {each.base: each.version for each in mix.versions}
     found: dict[str, tuple[Piece, str]] = {}
     taken: set[str] = set()
     for swap in reversed(mix.swaps):
@@ -57,23 +56,25 @@ def _swapped(
         if not piece or not slot or held[swap.base] or swap.base in found or swap.piece in taken:
             continue
         fits = piece.civ != mix.civ and piece.slot == slot.slot
-        if fits and (version := best(stock, mixing, piece, finest)):
+        if fits and (version := best(stock, mixing, piece, chosen.get(swap.base, VERSIONS[0]))):
             found[swap.base] = piece, version
             taken.add(piece.key)
     return found
 
 
-def standing(stock: Stock, mixing: Mixing, mix: Mix, finest: str = VERSIONS[-1]) -> tuple[Place, ...]:
-    """Give the slots of a civilization, in the order of its own pieces. `finest` limits borrowed pieces."""
+def standing(stock: Stock, mixing: Mixing, mix: Mix) -> tuple[Place, ...]:
+    """Give the slots of a civilization, in the order of its own pieces."""
     held = {own.key: _held(stock, own) for own in stock.own(mix.civ)}
-    swapped = _swapped(stock, mixing, mix, held, finest)
+    swapped = _swapped(stock, mixing, mix, held)
     moved = {each.base: each.age for each in mix.moved}
+    chosen = {each.base: each.version for each in mix.versions}
     found: list[Place] = []
     for own in stock.own(mix.civ):
         if own.key in swapped:
             piece, version = swapped[own.key]
         else:
-            piece, version = own, "normal" if held[own.key] else best(stock, mixing, own) or "normal"
+            wanted = VERSIONS[0] if held[own.key] else chosen.get(own.key, VERSIONS[0])
+            piece, version = own, best(stock, mixing, own, wanted) or VERSIONS[0]
         age = piece.age and (piece.age if held[own.key] else moved.get(own.key, piece.age))
         found.append(Place(own, piece, version, held[own.key], age))
     return tuple(found)

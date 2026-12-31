@@ -8,6 +8,7 @@ import pytest
 from crucible.civs import __main__ as command
 from crucible.civs.load import load
 from crucible.civs.page import notes, page
+from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
 
 CATALOGUE = load()
@@ -25,7 +26,7 @@ def test_every_card_is_on_it() -> None:
     words = Words(CATALOGUE)
     for piece in CATALOGUE.pieces.values():
         for version in piece.versions:
-            said = words.card(piece, version).removeprefix("You and your allies: ").split(" Age). ")[-1]
+            said = words.card(piece, version).replace(TEAM, "").split(" Age). ")[-1]
             assert html.escape(said) in TEXT
 
 

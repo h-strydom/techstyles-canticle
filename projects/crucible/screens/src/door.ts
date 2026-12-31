@@ -74,6 +74,7 @@ export interface Door {
   options: (place: string) => Promise<readonly Option[]>;
   swap: (place: string, key: string) => Promise<YourCivs>;
   setAge: (place: string, age: string) => Promise<YourCivs>;
+  setVersion: (place: string, version: string) => Promise<YourCivs>;
   improve: (place: string) => Promise<YourCivs>;
 }
 
@@ -146,6 +147,7 @@ export function openDoor(): Door {
     options: async (place) => (await ask("options", isOptions, place)).options,
     swap: (place, key) => ask("swap", isYourCivs, place, key),
     setAge: (place, age) => ask("set_age", isYourCivs, place, age),
+    setVersion: (place, version) => ask("set_version", isYourCivs, place, version),
     improve: (place) => ask("improve", isYourCivs, place),
   };
 }

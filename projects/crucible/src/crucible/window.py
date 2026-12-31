@@ -218,6 +218,9 @@ class Table:
     def set_age(self, place: str, age: str) -> dict[str, object]:
         return asdict(self._your().set_age(place, age))
 
+    def set_version(self, place: str, version: str) -> dict[str, object]:
+        return asdict(self._your().set_version(place, version))
+
     def improve(self, place: str) -> dict[str, object]:
         return asdict(self._your().improve(place))
 

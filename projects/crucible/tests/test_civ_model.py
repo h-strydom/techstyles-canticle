@@ -42,7 +42,7 @@ def test_ages_add_up_and_costs_are_said_once(tmp_path: Path) -> None:
         for age, value in (("castle", 0.9), ("imperial", 0.8889))
         for stat in ("food_cost", "gold_cost")
     ]
-    assert card(tmp_path, *steps) == "Riders: food and gold cost -10/20% from the Castle/Imperial Age"
+    assert card(tmp_path, *steps) == "-10/-20% food and gold cost: Riders, from the Castle/Imperial Age"
 
 
 def test_numbers_say_their_sign_and_class(tmp_path: Path) -> None:
@@ -52,10 +52,7 @@ def test_numbers_say_their_sign_and_class(tmp_path: Path) -> None:
         {"do": "give", "stat": "wood", "value": -100},
         {"do": "faster", "stat": "reload_time", "on": ["class:relic"], "value": 1.25},
     )
-    assert (
-        said
-        == "Knight except Stable: attack against archers +2; You start with 100 less wood; Relic: attack 25% faster"
-    )
+    assert said == "+2 attack against archers: Knight except Stables; -100 starting wood; +25% attack speed: Relic"
 
 
 def test_a_field_that_we_do_not_have_is_refused(tmp_path: Path) -> None:

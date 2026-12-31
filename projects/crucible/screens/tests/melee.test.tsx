@@ -36,6 +36,8 @@ const CALLS = [
   "options",
   "swap",
   "set_age",
+  "set_version",
+  "set_version",
   "improve",
 ];
 const POOL = "projects/crucible/tests/data/melee_pool.json";

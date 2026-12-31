@@ -13,7 +13,7 @@ from crucible.civs.model import AGES, VERSIONS, Effect, Piece
 from crucible.civs.words import Words
 
 # Attributes where a smaller number is better.
-_LESS_IS_MORE = ("food_cost", "wood_cost", "gold_cost", "stone_cost", "reload_time", "train_time", "population")
+LESS_IS_MORE = ("food_cost", "wood_cost", "gold_cost", "stone_cost", "reload_time", "train_time", "population")
 # Verbs whose value is a share of what is paid or suffered: 1 is no change.
 _SHARES = ("techs_cost", "techs_time", "techs_cost_all", "market_fee", "enemy_relic_rate", "repair_cost")
 _GAINS = (
@@ -55,13 +55,13 @@ def _targets(catalogue: Catalogue, effect: Effect) -> list[tuple[str, str]]:
     technologies = [e for e in spread(effect.technologies, "technologies") if e not in held_back] or [""]
     others = spread((*effect.by, *effect.source, *effect.at), "things") or [""]
     pairs = [(f"{thing}|{other}" if other else thing, t) for thing in things for other in others for t in technologies]
-    return pairs
+    return list(dict.fromkeys(pairs))  # Two lists can name one thing, which gets the effect once.
 
 
 def _strength(effect: Effect, before: float) -> float:
     """Add one effect to what the same key already has."""
     value = effect.value
-    sign = -1 if effect.stat in _LESS_IS_MORE and effect.do in ("times", "add", "give") else 1
+    sign = -1 if effect.stat in LESS_IS_MORE and effect.do in ("times", "add", "give") else 1
     if effect.do in ("times", "player_times", "bonus_damage", "attack_mul", "building_attack_mul"):
         # Times nought is "free": no discount comes near it.
         return before + sign * (-math.inf if value == 0 else math.log(1 if value is None else value))

@@ -316,6 +316,11 @@ const isRaise = record({
   lock: text,
 });
 
+const isOwned = record({
+  level: isLevel,
+  lock: text,
+});
+
 const isPlace = record({
   key: text,
   kind: isKind,
@@ -334,6 +339,7 @@ const isPlace = record({
   tiers: list(isLevel),
   age: text,
   next: optional(isRaise),
+  owned: list(isOwned),
 });
 export type Place = Checked<typeof isPlace>;
 

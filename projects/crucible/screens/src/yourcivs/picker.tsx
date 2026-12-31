@@ -1,4 +1,5 @@
-/* One place of your civilisation: the piece in it, to improve or to move to the other age, and every
+/* One place of your civilisation: the piece in it, to choose its version, to improve or to move to
+   the other age, and every
    civilisation's pieces that could take its place. Locking one in goes back. */
 import { Choice } from "interface";
 import { type ReactNode, useEffect, useState } from "react";
@@ -17,7 +18,7 @@ const AGES = [
 ] as const;
 
 function Ages({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civs }): ReactNode {
-  const why = place.shut ? "Not open yet" : "Either age: needs Out of Time";
+  const why = place.shut ? "Not open yet" : "Either age: needs Unique Techs level 4";
   const off = place.shut || !yours.any_age;
   return (
     <div className="yc-ages">
@@ -38,6 +39,29 @@ function Ages({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civ
   );
 }
 
+function Versions({ place, civs }: { place: Place; civs: Civs }): ReactNode {
+  if (place.owned.length === 0) {
+    return null;
+  }
+  return (
+    <div className="yc-ages">
+      Stands as
+      {place.owned.map(({ level, lock }) => (
+        <Choice
+          key={level}
+          look={level === place.level ? "yc-age yc-version on" : "yc-age yc-version"}
+          chosen={level === place.level}
+          off={lock !== ""}
+          tip={lock === "" ? undefined : { title: lock }}
+          onPick={() => civs.setVersion(place.key, level)}
+        >
+          {LEVELS[level]}
+        </Choice>
+      ))}
+    </div>
+  );
+}
+
 function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civs }): ReactNode {
   const { next } = place;
   return (
@@ -47,6 +71,7 @@ function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: 
         {place.name === "" ? null : <b>{place.name}</b>} {place.text}
       </p>
       <Pips tiers={place.tiers} level={place.level} />
+      <Versions place={place} civs={civs} />
       {next === null ? null : (
         <>
           <p>

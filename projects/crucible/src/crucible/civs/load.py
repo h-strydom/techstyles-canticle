@@ -69,7 +69,7 @@ class _Civ(TypedDict):
 
 
 class _Group(TypedDict):
-    name: str
+    name: str | list[str]  # A list where one name would leave open what is in the group.
     things: NotRequired[list[str]]
     technologies: NotRequired[list[str]]
     every: NotRequired[str]
@@ -233,7 +233,7 @@ def load(folder: Path = DATA) -> Catalogue:
             pieces[piece.key] = piece
     groups = {
         key: Group(
-            name=raw["name"],
+            names=tuple([raw["name"]] if isinstance(raw["name"], str) else raw["name"]),
             things=tuple(raw.get("things", [])),
             technologies=tuple(raw.get("technologies", [])),
             every=raw.get("every", ""),

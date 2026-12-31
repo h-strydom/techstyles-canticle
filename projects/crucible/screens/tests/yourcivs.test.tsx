@@ -36,6 +36,7 @@ const UNIT: Place = {
   shut: false,
   level: "normal",
   tiers: [],
+  owned: [],
   age: "",
   next: null,
 };
@@ -106,6 +107,7 @@ async function open(more: Partial<Door>): Promise<void> {
     options: async () => OPTIONS,
     swap: never,
     setAge: never,
+    setVersion: never,
     improve: never,
     ...more,
   };
@@ -153,4 +155,15 @@ test("a swap that the core refuses is told, and the place stays open", async () 
   await press(lockIn());
   expect(dialog()?.textContent).toContain("No swaps left");
   expect(document.querySelector(".yc-pickinfo")).not.toBeNull();
+});
+
+test("a version that you have is chosen for the place", async () => {
+  const setVersion = vi.fn<Door["setVersion"]>(async () => YOURS);
+  const owned: Place["owned"] = [
+    { level: "normal", lock: "" },
+    { level: "improved", lock: "" },
+  ];
+  await open({ setVersion, yourCivs: async () => ({ ...YOURS, places: [{ ...UNIT, owned }] }) });
+  await press(document.querySelector<HTMLElement>(".yc-version:not(.on)") ?? button("no version"));
+  expect(setVersion).toHaveBeenCalledWith(UNIT.key, "improved");
 });

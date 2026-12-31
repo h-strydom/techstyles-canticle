@@ -9,6 +9,7 @@ export interface Civs {
   choose: (civ: string) => void;
   swap: (place: string, key: string) => Promise<boolean>;
   setAge: (place: string, age: string) => void;
+  setVersion: (place: string, version: string) => void;
   improve: (place: string) => void;
 }
 
@@ -47,6 +48,7 @@ export function useCivs(door: Door, open: string): Held {
       choose: (civ: string) => void act(door.chooseCiv(civ)),
       swap: (place: string, key: string) => act(door.swap(place, key)),
       setAge: (place: string, age: string) => void act(door.setAge(place, age)),
+      setVersion: (place: string, version: string) => void act(door.setVersion(place, version)),
       improve: (place: string) => void act(door.improve(place)),
     };
   }, [door]);

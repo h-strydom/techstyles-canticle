@@ -8,6 +8,7 @@ from crucible.melee.model import Kind, Rolled
 from crucible.mixing.fits import refused
 from crucible.mixing.model import Mix, Mixing, Swap
 from crucible.mixing.places import standing
+from crucible.mixing.versions import taking
 from crucible.run.model import Card, Run
 from crucible.run.pieces import Deal
 from crucible.run.pieces import deal as deal_pieces
@@ -62,7 +63,7 @@ def taken(mixing: Mixing, card: Card) -> Mixing:
     swaps = tuple(each for each in mix.swaps if each.base != card.base)
     if card.piece != card.base:
         swaps = (*swaps, Swap(card.base, card.piece))
-    mixes = mixing.keeping(replace(mix, swaps=swaps))
+    mixes = mixing.keeping(taking(replace(mix, swaps=swaps), card.base, card.version))
     return replace(mixing, mixes=mixes, raised={**mixing.raised, card.piece: card.version})
 
 

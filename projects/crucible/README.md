@@ -184,9 +184,11 @@ The screen "Your Civs" of the owner's older Crucible, built again in today's. It
 |---|---|
 | Version | Each civilization has one version of the player's. The save's main one, chosen at New game, is the one that goes into battle. Your Civs changes the version of any that the player has |
 | Places | The Castle's unique unit, both unique technologies, each civilization bonus and the team bonus. A piece of the same kind of another civilization can stand there. The team bonus always stays |
-| What the player has | `mixing/have.py` alone says it: one swap, of the unique unit only, borrowed pieces at Normal, no other age and no Lost Art. The shops will change that file. The player has the save's main civilization and those unlocked in the Store. `--sample` gives all |
+| What the player has | `mixing/have.py` alone says it: the level of every upgrade is 0, which leaves the swap of the unique unit, and no Lost Art. The shops will change that file. The player has the save's main civilization and those unlocked in the Store. `--sample` gives all |
+| Complexity | A change has to fit the room of the civilization ([Complexity](#complexity)) |
 | Swapping | Free, and the own piece can always go back |
-| Improving | One version at a time, for shards, after an enemy with that version was beaten. No enemy has a higher version yet |
+| Improving | One version at a time, for shards, after an enemy with that version was beaten. It stands in the civilization at once if its room takes it. No enemy has a higher version yet |
+| Versions | The player chooses for each place which of the versions that he has stands there. What comes into a place comes in Normal |
 | Refused | What stops a piece is said on the button, never hidden |
 | Battle | `gifts.gifts` gives what `give.scenario.add` takes: first the taking away, then the new pieces |
 
@@ -200,8 +202,27 @@ With `--sample`, everything that the script can give counts as seen. The prices 
 **Not handled:**
 
 - Who lacks a thing that most civilizations have, such as Knights, is not in our data. A bonus for it is not refused.
-- Portuguese and Romans have no team bonus in our data, and six civilizations have fewer than two unique technologies.
+- Portuguese and Romans have no team bonus in our data.
+- Unique technologies that are missing in our data: both of the Khitans; the Castle one of the Mongols and Saracens; the Imperial one of the Jurchens, Saxons and Varangians. Some levels of Unique Techs open nothing for them.
+- Khmer and Lithuanians have two bonuses in our data, so the third level of Civ Bonuses opens nothing for them.
 - Discounts of several pieces multiply. With all that the script can give, a unit can cost a sixth of its price.
+
+## Complexity
+
+Every piece of another civilization takes some of the room that a civilization has for its changes. The rules are in `src/crucible/complexity/`; why they are so: [decision 0059](../../standards/decisions/0059-crucible-a-native-piece-is-free.md).
+
+A piece in its own civilization is free in every version.
+
+| What | How |
+|---|---|
+| Cost | `data/costs.json`, one for each piece: bonus and technology 10 to 40, team bonus 10 to 30, unique unit 20 to 40. The rule is in `work_out.py`, what was set by hand, with a reason, in `data/corrections.json` |
+| Higher versions | Only of a borrowed piece. `data/extras.json`: by how much the numbers of the piece and their reach grow beyond Normal, times its cost (`growth.py`), at least 10 for Improved and 20 for Perfect. Where that is no measure, `data/extra_corrections.json` sets it with a reason |
+| Finer Pieces | "-25% extra complexity: Improved and Perfect pieces", then "-50% extra complexity: Improved and Perfect pieces". Rounded up, never below 5 |
+| Room | `data/rooms.json`, 40 to 70 by how thin the tree is. Grand Design adds 20 a level |
+| Upgrades | `levels.py` names them, `allowed.py` alone says what each level opens |
+| Over | A change that goes further over the room is refused with the numbers. A kept civilization that is over, or has more swaps than the upgrades open, stays playable and says so |
+
+After a change of a rule, a piece, its effects or a correction: `uv run python -m crucible.complexity costs`. With a new version of the game: `uv run python -m crucible.complexity rooms TREE`, where `TREE` is the file that [`techtree make`](../../tools/techtree/README.md) writes.
 
 ## Maps
 

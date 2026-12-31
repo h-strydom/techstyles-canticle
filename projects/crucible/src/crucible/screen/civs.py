@@ -7,12 +7,14 @@ from AoE2ScenarioParser.datasets.units import UnitInfo
 
 from crucible.civs.load import load
 from crucible.civs.model import VERSIONS, Piece
+from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
 from crucible.melee.save import Save
-from crucible.mixing import change, facts
+from crucible.mixing import change, facts, limits
 from crucible.mixing.have import Have, have, main_civ
 from crucible.mixing.places import FIXED, Place, best
 from crucible.mixing.stock import Stock
+from crucible.mixing.versions import owned
 from crucible.screen import values
 from crucible.screen.board import art
 from crucible.screen.melee import Melee
@@ -21,7 +23,6 @@ KINDS: dict[str, values.Kind] = {"unit": "uu", "technology": "ut", "bonus": "bon
 ORDER = ("uu", "ut", "bonus", "team")
 LABELS = {"uu": "Castle unit", "bonus": "Civ bonus", "team": "Team bonus"}
 TAGS = {"cavalry_archer": "Cavalry archer", "naval": "Navy", "defensive": "Defence"}
-TEAM = "You and your allies: "
 # The sign that the game gives a unique technology of each age.
 TECH_SIGNS = {"castle": "t33", "imperial": "t107"}
 
@@ -66,7 +67,7 @@ class Civs:
         card = self._words.card(piece, version)
         if piece.slot == "technology":
             return piece.technology, card.split(" Age). ", 1)[-1]
-        return "", card.removeprefix(TEAM)
+        return "", card.replace(TEAM, "") if piece.slot == "team" else card  # labelled as a team bonus
 
     def _gone_with(self, save: Save, slot: Place) -> str:
         """Name your unit if it is swapped out and this own technology of yours goes with it.
@@ -105,6 +106,16 @@ class Civs:
         level = _level(version)
         return values.Raise(level, self._said(piece, version)[1], self._facts.shards(piece.key, version), lock)
 
+    def _owned(self, save: Save, slot: Place) -> tuple[values.Owned, ...]:
+        found = owned(self._stock, save.mixing, slot)
+        if len(found) < 2:  # noqa: PLR2004 with one there is nothing to choose
+            return ()
+        mine, base = self._have(save), slot.own.key
+        return tuple(
+            values.Owned(_level(each), change.version_lock(self._stock, mine, save.mixing, base, each))
+            for each in found
+        )
+
     def _place(self, save: Save, slot: Place) -> values.Place:
         piece = slot.piece
         kind = KINDS[slot.own.slot]
@@ -134,12 +145,13 @@ class Civs:
             tiers=tiers if len(tiers) > 1 else (),
             age=slot.age,
             next=self._raise(save, slot),
+            owned=self._owned(save, slot),
         )
 
     def _slots(self, save: Save, civ: str) -> list[Place]:
         """Give the places of a civilization as the screen lays them out."""
         own = {each.key for each in self._by_civ[civ]}
-        found = change.places(self._stock, self._have(save), save.mixing, civ)
+        found = change.places(self._stock, save.mixing, civ)
         return sorted((each for each in found if each.own.key in own), key=lambda each: _order(each.own))
 
     def _changes(self, save: Save, civ: str) -> tuple[str, ...]:
@@ -173,7 +185,7 @@ class Civs:
         mine, civ = self._have(save), save.mixing.civ
         return values.YourCivs(
             sample=self._melee.sample,
-            notice=notice,
+            notice=notice or limits.overrun(self._stock, mine, save.mixing),
             civ=civ,
             art=art(civ),
             civs=tuple(self._card(save, mine, each) for each in self._by_civ),
@@ -206,6 +218,11 @@ class Civs:
         made = self._melee.change(lambda save: change.set_age(save, self._stock, self._have(save), place, age))
         return self._shown(*made)
 
+    def set_version(self, place: str, version: str) -> values.YourCivs:
+        """Let a version that you have stand in a place."""
+        made = self._melee.change(lambda save: change.set_version(save, self._stock, self._have(save), place, version))
+        return self._shown(*made)
+
     def improve(self, place: str) -> values.YourCivs:
         """Pay shards for the next version of the piece in a place."""
         made = self._melee.change(lambda save: change.improve(save, self._stock, self._have(save), self._facts, place))
@@ -230,8 +247,7 @@ class Civs:
     def _option(self, save: Save, mine: Have, slot: Place, piece: Piece) -> values.Option:
         own = piece.key == slot.own.key
         current = piece.key == slot.piece.key
-        finest = VERSIONS[-1] if own else mine.finest
-        version = slot.version if current else best(self._stock, save.mixing, piece, finest) or "normal"
+        version = slot.version if current else best(self._stock, save.mixing, piece, "normal") or "normal"
         name, text = self._said(piece, version)
         tag, tag_name = self._tag(piece)
         lock = "" if own else change.lock(self._stock, mine, save.mixing, slot.own.key, piece.key)

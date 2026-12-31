@@ -15,7 +15,7 @@ def test_every_piece_that_we_ship() -> None:
 
 def catalogue(*effects: Mapping[str, object]) -> Catalogue:
     piece = Piece("Wu", "one", "bonus", {"perfect": tuple(map(effect, effects))})
-    groups = {"camps": Group("camps", things=("Mill", "Lumber Camp"))}
+    groups = {"camps": Group(("camps",), things=("Mill", "Lumber Camp"))}
     return Catalogue({piece.key: piece}, groups, {}, {}, {})
 
 

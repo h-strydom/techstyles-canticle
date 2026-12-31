@@ -86,7 +86,7 @@ class Melee:
             return self._save, self._unwritten or self._notice
 
     def _mine(self) -> Yours:
-        return yours(self._save.mixing, self._stock, have(self._save.mixing, frozenset()).finest)
+        return yours(self._save.mixing, self._stock)
 
     def _battle_mine(self) -> Yours:
         """Give what of yours goes into a battle now."""

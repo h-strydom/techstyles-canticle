@@ -24,6 +24,17 @@ A piece is one part of a civilization that another one can get: a unique unit, a
 
 A higher version is at least as strong as the one below it, takes nothing away and has another card. `ladder.py` checks this for all pieces.
 
+## The words on a card
+
+They are made from the effects, never written by hand, so that they are true. Each part is `number word: who, from the age`, such as `+1/+2 range: Foot Archers except Skirmisher-line, from the Castle/Imperial Age`. Parts are separated by `;`, in the order of the effects, so the most important effect stands first in the data. Nothing is explained or justified.
+
+- A slash between two signed numbers of one age is melee and pierce armour; with ages it is one value per age.
+- One word for one thing: gather rate, training speed, research speed, attack speed, build time, hit points, armour, starting food.
+- A list in `data/groups.json` has a name only where one name says what is in it. Where it would not, its `name` is the list of the words that make it up.
+- A team effect, and only that, carries `(you and your allies)`: once at the end where all of a card is for the team, else on each team part, after the own parts.
+- A technology is written as research (`-50% food research cost: Bloodlines and Light Cavalry upgrade`) and is never put in the plural.
+- Which word fits (build time or training speed, gather rate or research speed) is chosen by the targets of the effect (`kinds.py`), not by their names.
+
 ## Proposals
 
 The 31 civilizations of the second round were written from the game's data by us. Their files say `"proposed": true`. A proposal is never offered, proof or not, until the owner has looked through it and the line is taken out.

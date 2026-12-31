@@ -2,32 +2,48 @@
 
 In the old Crucible of the owner all of this is bought: the screen itself and more swaps, finer pieces, either age
 and a Lost Art with Crowns, and each further civilization with shards, which the Store sells. The owner has decided
-that Your Civs is open from the start with one swap, of the unique unit only. Upgrades are to open the other places
-later; which one opens what is not decided. The shops change this file only.
+that Your Civs is open from the start with one swap, of the unique unit only. The levels of the upgrades say what more
+is open (`complexity/allowed.py`), and each civilization has a room that its changes have to fit. The shops change
+this file only.
 """
 
 from dataclasses import dataclass, replace
 
+from crucible.complexity.allowed import EXCHANGE, swaps
+from crucible.complexity.levels import Levels
 from crucible.mixing.model import Mixing
 
-# The kinds of slot whose piece can be swapped from the start.
-OPEN_PLACES = frozenset({"unit"})
-MORE_SWAPS = 0
-FINER_PIECES = 0  # 1: a borrowed piece can be Improved. 2: Perfect.
-OUT_OF_TIME = False
+LEVELS = Levels()
 LOST_ARTS = False
 
 
 @dataclass(frozen=True)
 class Have:
-    """What the player has. `finest` is the best version that a borrowed piece can have."""
+    """What the player has."""
 
     civs: frozenset[str]
-    places: frozenset[str] = OPEN_PLACES
-    swaps: int = 1
-    finest: str = "normal"
-    any_age: bool = False
+    levels: Levels = LEVELS
     lost_arts: bool = False
+
+    @property
+    def places(self) -> frozenset[str]:
+        """The kinds of slot whose piece can be swapped."""
+        opened = {
+            "unit": True,
+            "bonus": self.levels.civ_bonuses,
+            "technology": self.levels.unique_techs,
+            "team": self.levels.team_bonus,
+        }
+        return frozenset(slot for slot, level in opened.items() if level)
+
+    @property
+    def swaps(self) -> int:
+        return swaps(self.levels)
+
+    @property
+    def any_age(self) -> bool:
+        """Whether a unique technology can be moved to the other age."""
+        return self.levels.unique_techs >= EXCHANGE
 
 
 def main_civ(mixing: Mixing) -> str:
@@ -57,9 +73,5 @@ def have(mixing: Mixing, every: frozenset[str], *, all_civs: bool = False) -> Ha
     """
     return Have(
         civs=every if all_civs else owned(mixing) & every,
-        places=OPEN_PLACES,
-        swaps=1 + MORE_SWAPS,
-        finest=("normal", "improved", "perfect")[FINER_PIECES],
-        any_age=OUT_OF_TIME,
         lost_arts=LOST_ARTS,
     )

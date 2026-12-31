@@ -64,6 +64,7 @@ function fake(more: Partial<Door> = {}): Door {
     options: never,
     swap: never,
     setAge: never,
+    setVersion: never,
     improve: never,
     ...more,
   };

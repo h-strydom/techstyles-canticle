@@ -33,14 +33,14 @@ class Yours:
         return len(self.swaps)
 
 
-def yours(mixing: Mixing, stock: Stock | None, finest: str = "perfect") -> Yours:
-    """Give what you play. Without a stock nothing was seen that could be given. `finest` limits borrowed pieces."""
+def yours(mixing: Mixing, stock: Stock | None) -> Yours:
+    """Give what you play. Without a stock nothing was seen that could be given."""
     if stock is None:
         return Yours(main_civ(mixing))
     mix = mixing.of(main_civ(mixing))
-    places = standing(stock, mixing, mix, finest)
+    places = standing(stock, mixing, mix)
     swaps = tuple(Swapped(each.own.key, each.piece.key, each.version) for each in places if each.changed)
-    return Yours(mix.civ, tuple(gifts(stock, mixing, mix, finest)), swaps)
+    return Yours(mix.civ, tuple(gifts(stock, mixing, mix)), swaps)
 
 
 def castle_unit(mine: Yours) -> str:

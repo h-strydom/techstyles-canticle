@@ -278,12 +278,20 @@ class Raise:
 
 
 @dataclass(frozen=True)
+class Owned:
+    """A version that you have of the piece in a place. `lock` says why it cannot stand there now, or nothing."""
+
+    level: Level
+    lock: str
+
+
+@dataclass(frozen=True)
 class Place:
     """One place of your civilization and what is in it: `civ` is whose piece it is.
 
     A fixed one keeps its own; a shut one is not open to swaps yet. `name` is empty for a bonus, and `text` says of
     a unique unit its class. `tiers` are the versions that it comes in, none for a unit. `age` is that of a unique
-    technology, or empty.
+    technology, or empty. `owned` are the versions to choose from, none while you have only Normal.
     """
 
     key: str
@@ -303,6 +311,7 @@ class Place:
     tiers: tuple[Level, ...]
     age: str
     next: Raise | None
+    owned: tuple[Owned, ...]
 
 
 @dataclass(frozen=True)

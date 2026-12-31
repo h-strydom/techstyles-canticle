@@ -97,7 +97,7 @@ type SaveCalls = Omit<
       | "again"
       | "takeLoss"
     )
-  | ("yourCivs" | "chooseCiv" | "playAs" | "options" | "swap" | "setAge" | "improve")
+  | ("yourCivs" | "chooseCiv" | "playAs" | "options" | "swap" | "setAge" | "setVersion" | "improve")
 >;
 
 export function saveCalls(): SaveCalls {

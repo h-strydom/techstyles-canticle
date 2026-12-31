@@ -84,7 +84,7 @@ class Piece:
 class Group:
     """A list of ours, so that an effect can name many things at once."""
 
-    name: str
+    names: tuple[str, ...]  # What a card says for it: one word for all, or the words that make it up.
     things: tuple[str, ...] = ()
     technologies: tuple[str, ...] = ()
     every: str = ""  # "building" or "unit": all of them.

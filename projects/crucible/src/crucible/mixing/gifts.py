@@ -10,9 +10,9 @@ from crucible.mixing.places import in_order, standing
 from crucible.mixing.stock import Stock
 
 
-def gifts(stock: Stock, mixing: Mixing, mix: Mix, finest: str = "perfect") -> list[Command]:
+def gifts(stock: Stock, mixing: Mixing, mix: Mix) -> list[Command]:
     """Give first what takes the swapped own pieces away, then what stands in their place."""
-    places = in_order(standing(stock, mixing, mix, finest), mix)
+    places = in_order(standing(stock, mixing, mix), mix)
     changed = [each for each in places if each.changed]
     found = [c for place in changed for e in removal(place.own) for c in commands(stock.catalogue, e)]
     for place in changed:
