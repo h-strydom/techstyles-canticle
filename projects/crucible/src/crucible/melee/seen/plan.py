@@ -46,6 +46,7 @@ BEFORE, AT_ONCE, AFTER = 0, 1, 2  # stages of the numbers
 MINUTE = 100  # the stage of minute n is MINUTE + n
 # After the Kings fell, after the first of two Town Centers fell, and after all did.
 KINGS_GONE, FIRST_GONE, ALL_GONE = 200, 201, 202
+LATER = 203  # once more, a while after all fell: the first matches end without it
 TRAP = "war_drums"  # expected for you and not given
 
 FIRST = (

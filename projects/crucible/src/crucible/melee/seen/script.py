@@ -19,6 +19,7 @@ from crucible.melee.seen.plan import (
     END,
     FIRST_GONE,
     KINGS_GONE,
+    LATER,
     MINUTE,
     PLAY,
     Plan,
@@ -30,6 +31,7 @@ KINGS_FALL_AT = END * 60 + 5  # also when a second Town Center is made for those
 FIRST_FALLS_AT = KINGS_FALL_AT + 20
 ALL_FALL_AT = KINGS_FALL_AT + 40
 _READ_AFTER = 15  # seconds: an enemy who is out is cleared after three
+_AGAIN_AFTER = 45  # seconds more: the game counts a fallen building for a while
 _PER_FUNCTION = 40  # A long function is a risk that no source speaks of.
 
 
@@ -152,6 +154,7 @@ def _steps() -> list[tuple[int, list[str]]]:
     done = 'xsChatData("Seen: done. You can leave the match.");'
     ends = [(KINGS_FALL_AT, KINGS_GONE), (FIRST_FALLS_AT, FIRST_GONE), (ALL_FALL_AT, ALL_GONE)]
     steps += [(second + _READ_AFTER, [f"seenPlay({stage});"]) for second, stage in ends]
+    steps.append((ALL_FALL_AT + _READ_AFTER + _AGAIN_AFTER, [f"seenPlay({LATER});"]))
     steps[-1][1].append(done)
     return steps
 

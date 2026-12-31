@@ -24,6 +24,7 @@ from crucible.melee.seen.plan import (
     HARD,
     KING_KILLED,
     KINGS_GONE,
+    LATER,
     MINUTE,
     SOLDIERS,
     TOWN_CENTERS,
@@ -189,8 +190,21 @@ class _End:
     def out(self, player: int, stage: int) -> bool:
         return self.read(player, "out", stage) > 0
 
-    def cleared(self, player: int, stage: int) -> bool:
-        return self.out(player, stage) and self.read(player, "buildings", stage) == 0
+    def beaten(self, player: int, stage: int) -> bool:
+        """Say whether he is out and has no Villager, soldier or Town Center."""
+        kept = ("villagers", "soldiers", *(f"tc{number}" for number in TOWN_CENTERS))
+        return self.out(player, stage) and not any(self.read(player, what, stage) for what in kept)
+
+    def gone(self, player: int, stage: int) -> bool:
+        """Say whether nothing of him is left, buildings too.
+
+        Seen: 15 seconds after an end the game counted one building more for him, and 20 seconds later none. So this
+        is asked of the readings after the one that shows him beaten.
+        """
+        return self.beaten(player, stage) and self.read(player, "buildings", stage) == 0
+
+    def read_later(self) -> bool:
+        return (self.plan.play_line(YOU, "out"), LATER) in self.values
 
     def alive(self, players: tuple[int, ...]) -> list[int]:
         return [player for player in players if not self.out(player, MINUTE + END)]
@@ -203,9 +217,11 @@ class _End:
         )
 
 
-def _verdict(missed: list[str], lost: int, kept: int) -> Verdict:
+def _verdict(missed: list[str], lost: int, kept: int, unread: str = "") -> Verdict:
     if missed:
         return Verdict(WRONG, "; ".join(missed))
+    if unread:
+        return Verdict(NOT_MEASURABLE, unread)
     if not lost or not kept:
         return Verdict(NOT_MEASURABLE, "nobody was left to take it from, or nobody to spare")
     return Verdict(PROVEN)
@@ -214,7 +230,9 @@ def _verdict(missed: list[str], lost: int, kept: int) -> Verdict:
 def _king(end: _End) -> Verdict:
     lost = end.alive(KING_KILLED)
     kept = end.alive((*_SPARED, *TOWN_RAZED))
-    missed = [f"player {p} was not put out" for p in lost if not end.cleared(p, KINGS_GONE)]
+    after = (FIRST_GONE, ALL_GONE, *((LATER,) if end.read_later() else ()))
+    missed = [f"player {p} was not put out" for p in lost if not end.beaten(p, KINGS_GONE)]
+    missed += [f"player {p} kept something or came back" for p in lost if not all(end.gone(p, s) for s in after)]
     missed += [f"player {p} was put out without cause" for p in kept if end.out(p, KINGS_GONE)]
     return _verdict(missed, len(lost), len(kept))
 
@@ -224,9 +242,14 @@ def _raze(end: _End) -> Verdict:
     lost = [p for p in end.alive(TOWN_RAZED) if not end.out(p, KINGS_GONE) and end.got_another(p)]
     kept = end.alive(_SPARED)
     missed = [f"player {p} was out when only his first Town Center fell" for p in lost if end.out(p, FIRST_GONE)]
-    missed += [f"player {p} was not put out" for p in lost if not end.cleared(p, ALL_GONE)]
+    missed += [f"player {p} was not put out" for p in lost if not end.beaten(p, ALL_GONE)]
     missed += [f"player {p} was put out without cause" for p in kept if end.out(p, ALL_GONE)]
-    return _verdict(missed, len(lost), len(kept))
+    unread = ""
+    if end.read_later():
+        missed += [f"player {p} kept something or came back" for p in lost if not end.gone(p, LATER)]
+    elif any(end.read(p, "buildings", ALL_GONE) for p in lost):
+        unread = "a building was still counted at the last reading, and nothing was read after it"
+    return _verdict(missed, len(lost), len(kept), unread)
 
 
 def _goal(plan: Plan, values: Values, judged: Callable[[_End], Verdict]) -> Verdict:
