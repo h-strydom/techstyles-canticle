@@ -71,7 +71,6 @@ _Changes = TypedDict(
         "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
         "only live there": dict[str, list[int]],  # Players whose villagers do no work.
-        "no shared sight": dict[str, list[list[int]]],  # Allies who see nothing of each other.
         "Wonder victory of the game": list[str],  # Its own banner and countdown, in place of our triggers.
         "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
@@ -127,11 +126,6 @@ def only_live_there(mission: str) -> list[int]:
 def goes_without(mission: str) -> dict[str, list[str]]:
     """Give what each player of a mission goes without, beside what the file switches off."""
     return _changes()["goes without"].get(mission, {})
-
-
-def unshared(mission: str) -> list[tuple[int, int]]:
-    """Give the pairs of allies who do not share what they see."""
-    return [(one, other) for one, other in _changes()["no shared sight"].get(mission, [])]
 
 
 def held_back(mission: str, player: int) -> list[str]:

@@ -58,6 +58,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Fixed
 
+- Jinshin War: you see what your ally Asuka sees only after researching Writing.
 - Fujiwara Revolts: a destroyed kind of building stays counted when red rebuilds it, and six of six wins.
 - Capture: your ally Villagers is no longer defeated at the start.
 - Capture: your Temple trains no Priest and researches nothing.

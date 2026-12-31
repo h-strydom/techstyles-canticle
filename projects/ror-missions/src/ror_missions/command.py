@@ -23,6 +23,7 @@ from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sou
 from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
 from ror_missions.release import ReleaseError, release
+from ror_missions.sight_ways import save as save_sight_ways
 from ror_missions.suite import beaten, besieged
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
@@ -108,6 +109,8 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = walled.add_argument("folder", type=Path, help="where to save it, outside every repository")
     ways = commands.add_parser("walled-ways", help="make the test of ways to strike a closed wall")
     _ = ways.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    sight = commands.add_parser("sight-ways", help="make the test of ways to an ally who shows you nothing")
+    _ = sight.add_argument("folder", type=Path, help="where to save it, outside every repository")
     goals = commands.add_parser("goals", help="make the test of the forms of objectives")
     _ = goals.add_argument("folder", type=Path, help="where to save it, outside every repository")
     count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
@@ -243,6 +246,12 @@ def _walled_ways(options: _Options) -> int:
     return 0
 
 
+def _sight_ways(options: _Options) -> int:
+    for path in save_sight_ways(options.folder):
+        print(path)
+    return 0
+
+
 def _wording(options: _Options) -> int:
     for path in make_test(options.game, options.folder):
         print(path)
@@ -328,6 +337,7 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "goals": _goals,
     "walled": _walled,
     "walled-ways": _walled_ways,
+    "sight-ways": _sight_ways,
     "counts": _counts,
     "listen": _listen,
     "install": _install,
