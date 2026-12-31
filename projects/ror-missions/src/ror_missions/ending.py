@@ -100,7 +100,7 @@ class Way:
     goals: tuple[Goal, ...]
 
 
-def _first_of(kind: int) -> tuple[int, ...]:
+def first_of(kind: int) -> tuple[int, ...]:
     """Give every id that a thing of the original can have in Return of Rome, with its later forms."""
     rome = new_object(kind)
     name = object_name(kind)
@@ -225,7 +225,7 @@ class Reader:
         return step
 
     def _owned(self, says: str, player: int, condition: Condition, area: tuple[int, ...]) -> Goal:
-        forms = _first_of(condition.object_kind)
+        forms = first_of(condition.object_kind)
 
         def seen(form: int) -> Step:
             return lambda trigger: trigger.new_condition.objects_in_area(
@@ -314,7 +314,7 @@ class Reader:
         return Goal(says, (heard_lost(owner), self.beaten(owner), self._stood_and_gone(owner, condition.object_kind)))
 
     def _stood_and_gone(self, owner: int, kind: int) -> Step:
-        (form,) = _first_of(kind)
+        (form,) = first_of(kind)
         stood = self.variable()
         finished = new_trigger(self._scenario, f"{label(self._original.players[owner - 1])} has finished a Wonder")
         _ = finished.new_condition.own_objects(quantity=1, object_list=form, source_player=owner)
@@ -349,7 +349,7 @@ def _none_left(trigger: Trigger, owner: int, kind: int) -> None:
     if new_object(kind) == VILLAGER:
         _ = trigger.new_condition.own_fewer_objects(quantity=0, object_group=VILLAGER_GROUP, source_player=owner)
         return
-    for form in _first_of(kind):
+    for form in first_of(kind):
         _ = trigger.new_condition.own_fewer_objects(quantity=0, object_list=form, source_player=owner)
 
 

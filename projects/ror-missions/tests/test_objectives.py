@@ -100,22 +100,65 @@ def test_the_goals_of_hunting_and_the_dawn_of_an_age() -> None:
     assert len(_objectives("ascent-of-egypt-4")) == 3
 
 
-def test_a_kind_of_building_counts_for_good_and_six_of_six_win() -> None:
-    """The Fujiwara build theirs again. The counter fell back each time, and only conquest won."""
+# Each kind that counts, by its ids of all ages, and how many the Fujiwara have at the start.
+FUJIWARA = {
+    "Siege Workshop": ((49, 150), 1),
+    "Docks": ((45, 47, 51, 133), 3),
+    "Stable": ((86, 101, 153), 1),
+    "Archery Range": ((10, 14, 87), 1),
+    "Barracks": ((12, 20, 132, 498), 1),
+    "Town Center": ((71, 109, 141, 142, 484, 597, 617, 621), 1),
+}
+
+
+def _play(standing: dict[int, int], values: dict[int, int], off: set[int]) -> None:
+    """Run the triggers that count over so many buildings of the Fujiwara, by id."""
+    for each in _built("yamato-8").trigger_manager.triggers:
+        kinds = {condition.condition_type for condition in each.conditions}
+        if each.trigger_id in off or not each.enabled or kinds != {ConditionId.OWN_FEWER_OBJECTS}:
+            continue
+        if all(standing.get(condition.object_list, 0) <= condition.quantity for condition in each.conditions):
+            off.add(each.trigger_id)
+            for effect in each.effects:
+                if effect.effect_type == EffectId.CHANGE_VARIABLE:
+                    assert effect.operation == ADD  # What was gone once stays counted.
+                    values[effect.variable] = values.get(effect.variable, 0) + int(effect.quantity)
+                else:
+                    assert effect.effect_type == EffectId.DEACTIVATE_TRIGGER
+                    off.add(effect.trigger_id)
+
+
+def _line(kind: str) -> Trigger:
+    (line,) = (each for each in _objectives("yamato-8") if each.short_description.endswith(f"{kind} destroyed"))
+    return line
+
+
+@pytest.mark.parametrize(("kind", "form"), [(kind, form) for kind, (forms, _) in FUJIWARA.items() for form in forms])
+def test_each_kind_of_the_revolt_has_a_line_that_counts_what_of_it_is_gone(kind: str, form: int) -> None:
+    """The owner: "Docks, market goverment centre don't count". Three Docks stood, and one that fell showed nothing."""
+    there = FUJIWARA[kind][1]
+    (done,) = _line(kind).conditions
+    assert done.quantity == there
+    assert _line(kind).short_description.startswith("+ <")
+    standing = {forms[0]: count for forms, count in FUJIWARA.values()}
+    del standing[FUJIWARA[kind][0][0]]
+    values: dict[int, int] = {}
+    off: set[int] = set()
+    for left in range(there, -1, -1):
+        _play(standing | {form: left}, values, off)
+        assert values.get(done.variable, 0) == there - left
+    _play(standing | {form: there}, values, off)  # They build again.
+    assert values[done.variable] == there
+
+
+def test_the_revolt_is_won_when_every_kind_was_gone_once() -> None:
     triggers = _built("yamato-8").trigger_manager.triggers
-    counted = [each for each in triggers if each.name.startswith("Revolt buildings destroyed counted")]
-    assert len(counted) == 6
-    for each in counted:
-        assert each.enabled
-        assert {condition.condition_type for condition in each.conditions} == {ConditionId.OWN_FEWER_OBJECTS}
-        (up,) = each.effects
-        assert (up.effect_type, up.quantity, up.operation) == (EffectId.CHANGE_VARIABLE, 1, ADD)
-    variable = counted[0].effects[0].variable
-    (won,) = (each for each in triggers if each.name.endswith("wins: Revolt buildings destroyed, all 6"))
-    (full,) = won.conditions
-    assert (full.condition_type, full.variable, full.quantity) == (ConditionId.VARIABLE_VALUE, variable, 6)
+    (won,) = (each for each in triggers if each.name.endswith("wins: all 6 kinds are gone"))
+    assert {(each.variable, each.quantity) for each in won.conditions} == {
+        (condition.variable, condition.quantity) for kind in FUJIWARA for condition in _line(kind).conditions
+    }
+    assert len(won.conditions) == len(FUJIWARA)
     assert [each.effect_type for each in won.effects] == [EffectId.DECLARE_VICTORY]
-    assert not [each for each in triggers if "Revolt buildings" in each.name and "no more" in each.name]
 
 
 def test_a_goal_that_can_be_undone_waits_anew() -> None:
