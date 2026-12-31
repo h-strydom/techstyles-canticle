@@ -1,8 +1,8 @@
 """The save as one JSON file. It is written beside the old one and then put in its place, so it is never half.
 
 A save of every version before is read, as the player's saves have to live through the program's changes. What a
-save holds and this build does not know is kept and written back. A save of a later version is not read: it is
-kept under another name, and the player starts anew.
+save holds and this build does not know is kept and written back. A save of a later version is not read and
+not touched.
 """
 
 import json
@@ -141,6 +141,10 @@ class OtherVersionError(ValueError):
     """The save is of another version of Crucible."""
 
 
+class NewerVersionError(OtherVersionError):
+    """The save is of a later version than this program writes. It is not touched: a newer program opens it."""
+
+
 # What reading a damaged save can end in.
 DAMAGE = (ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError)
 
@@ -166,6 +170,8 @@ def in_todays_form(raw: dict[str, object]) -> dict[str, object]:
     """
     found = dict(raw)
     version = found.pop("version", None)
+    if type(version) is int and version > VERSION:
+        raise NewerVersionError("A newer version.")
     if type(version) is not int or version not in READABLE:
         raise OtherVersionError("Another version.")
     if version not in _FIRST_FORM:
@@ -198,6 +204,8 @@ def read(path: Path) -> Loaded:
         return Loaded(None, f"The save cannot be opened: {error}")
     try:
         return Loaded(parse(content))
+    except NewerVersionError:
+        return Loaded(None, "This save was made by a newer Crucible. It is left as it is. Update the program.")
     except OtherVersionError:
         return _set_aside(path, "is of another version of Crucible")
     except DAMAGE:

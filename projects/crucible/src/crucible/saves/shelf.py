@@ -63,6 +63,8 @@ class Shelf:
         """Read one save. The file stays as it is, whatever it holds."""
         try:
             return Found(save_file.parse(self.path(name).read_bytes()))
+        except save_file.NewerVersionError:
+            return Found(None, "It was made by a newer Crucible.")
         except save_file.OtherVersionError:
             return Found(None, "It is of another version of Crucible.")
         except save_file.DAMAGE:
