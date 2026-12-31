@@ -2,10 +2,11 @@
 
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import UTC, datetime
 
 from crucible.feats.pay import earned
 from crucible.field import YOU
-from crucible.melee import items
+from crucible.melee import items, progress
 from crucible.melee.model import Enemy
 from crucible.melee.pay import Reward
 from crucible.melee.prices import DIFFICULTIES, Prices
@@ -31,6 +32,20 @@ def wins(save: Save, prices: Prices) -> Wins:
     tip = f"Every {prices.wins_for_a_run} wins open one. Runs never expire."
     opened = save.run is not None or save.runs > 0 or bool(save.prizes) or save.won >= prices.wins_for_a_run
     return Wins(save.wins, prices.wins_for_a_run, said, tip, save.runs, opened)
+
+
+def counted(mark: int, won: bool, said: View) -> progress.Result:
+    """Give what is counted of a battle: all that the game said of it, and when it was seen."""
+    return progress.Result(
+        mark,
+        won,
+        said.defeated,
+        said.difficulty,
+        played=datetime.now(UTC).isoformat(),
+        report=said.version,
+        length=said.second if said.second > 0 else None,
+        players=said.players,
+    )
 
 
 def waiting(difficulty: str, *, sample: bool) -> Match:

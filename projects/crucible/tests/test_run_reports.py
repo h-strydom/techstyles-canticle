@@ -1,13 +1,15 @@
 """A battle of the run in a made-up game folder: what the game reports is read before anything ends or replaces it."""
 
+from datetime import datetime
 from pathlib import Path
 
+import pytest
 from melee_battles import PRICES
 from run_rules import RULES
 from test_screen import saved
 from test_session import game_writes, mark_in, player_folder
 
-from crucible import game_folder
+from crucible import game_folder, report
 from crucible.melee.save import Save
 from crucible.screen.melee import Melee
 from crucible.screen.run import RunTable
@@ -15,6 +17,7 @@ from crucible.session import SCENARIO, Session
 
 WON = (0, 0, 1, 600, 0, 1)  # as game_writes takes a match
 NO_WINNER = (0, 1, 0, 600, 0, 0)
+LOST = (0, 0, 2, 600, 1, 0)
 
 
 def started(tmp_path: Path) -> tuple[game_folder.Profile, Melee, RunTable]:
@@ -92,3 +95,13 @@ def test_without_a_report_of_no_winner_nothing_is_a_loss(tmp_path: Path) -> None
     game_writes(profile, mark_in(profile), 1, 1, 2, 30, 0, 0)
     assert run.take_loss().state == "playing"
     assert stage(tmp_path) == 0
+
+
+@pytest.mark.parametrize("won", [True, False])
+def test_the_save_keeps_what_the_game_said_of_a_battle(tmp_path: Path, *, won: bool) -> None:
+    profile, _, run = started(tmp_path)
+    game_writes(profile, mark_in(profile), *(WON if won else LOST))
+    assert run.match().state == ("won" if won else "lost")
+    (kept,) = saved(tmp_path).run_battles
+    assert (kept.length, kept.report, len(kept.players)) == (600, report.VERSION, 2)
+    assert datetime.fromisoformat(kept.played).tzinfo

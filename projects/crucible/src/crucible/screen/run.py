@@ -17,7 +17,6 @@ from crucible.melee.model import Chosen, Kind, Rolled
 from crucible.melee.pay import Reward
 from crucible.melee.pool import Modifier
 from crucible.melee.prices import DIFFICULTIES
-from crucible.melee.progress import Result
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours, castle_units, yours
@@ -404,7 +403,7 @@ class RunTable:
     def _settle(self, *, won: bool, said: View) -> Match:
         run = self._table.kept().run
         assert run  # only a battle that is out has a result
-        found = Result(run.mark, won, said.defeated, said.difficulty)
+        found = result.counted(run.mark, won, said)
         counted: list[tuple[Save, Save, list[Reward]]] = []
 
         def count(save: Save) -> Save:

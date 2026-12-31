@@ -3,7 +3,7 @@
 import threading
 from collections.abc import Callable
 from dataclasses import replace
-from datetime import UTC, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import final
 
@@ -463,16 +463,7 @@ class Melee:
 
     def _settle(self, *, won: bool, said: View) -> Match:
         before = self._save
-        found = progress.Result(
-            before.mark,
-            won,
-            said.defeated,
-            said.difficulty,
-            played=datetime.now(UTC).isoformat(),
-            report=said.version,
-            length=said.second if said.second > 0 else None,
-            players=said.players,
-        )
+        found = result.counted(before.mark, won, said)
         after, rewards = progress.settle(before, found, self._prices, self._items)
         self._keep(after)
         melee_log.settled(before.mark, won, rewards, self._path)
