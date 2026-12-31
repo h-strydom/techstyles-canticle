@@ -26,6 +26,8 @@ _GAINS = (
     "accuracy",
     "lasts_longer",
 )
+# What the game takes with a piece. A higher version may leave it out.
+_DRAWBACKS = ("crusade_limit", "donjon_replaces")
 # What a higher version may give in place of a thing.
 _BETTER = {"Scouting Horse": "Scout Cavalry"}
 _EVERY = "every "
@@ -83,7 +85,8 @@ def strengths(catalogue: Catalogue, effects: tuple[Effect, ...]) -> dict[Key, fl
                 for age in AGES[AGES.index(effect.from_age or AGES[0]) :]:
                     where = (effect.damage_class, resource, thing, technology, age)
                     key = (effect.do, effect.stat, *where)
-                    found[key] = _strength(effect, found.get(key, 0))
+                    drawback = effect.do == "as_game" and effect.stat in _DRAWBACKS
+                    found[key] = -1 if drawback else _strength(effect, found.get(key, 0))
                     for extra, is_there, worth in (
                         ("team", effect.team, 1),
                         ("level ground", effect.equal_ground, 1),

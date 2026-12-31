@@ -102,6 +102,12 @@
         {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.7, "team": true},
         {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units", "Bolas Rider", "Elite Bolas Rider"], "value": 0.7, "team": true}
       ]
+     }},
+    {"id": "kill_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "kill_gold"}
+      ]
      }}
   ]
 }

@@ -201,6 +201,9 @@ class Words:
         if first.but:
             who += f" except {self.names(first.but)}"
         ages = _ages(effects)
+        if first.do == "as_game":
+            said = self.catalogue.borrowed[first.stat].says
+            return [Part(change, what, whom, ages=ages) for change, what, whom in said]
         if first.do in _IN_STEPS:
             return [replace(_IN_STEPS[first.do](effects, who), ages=ages)]
         if len(effects) > 1 and first.do not in _NUMBERS and first.stat not in _BY_AGE:

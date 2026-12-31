@@ -71,6 +71,8 @@ _VERB_ATTRIBUTES: dict[str, tuple[int, ...]] = {
 }  # fmt
 _VERB_RESOURCES: dict[str, tuple[int, ...]] = {
     "start_units": (),
+    "comes_free": (33,),  # The game creates them by one of its effect functions.
+    "conversion_resist": (178, 179),
     "techs_cost_all": (85,),
     "extra_town_centers": (218,),
     "repair_cost": (271,),
@@ -83,6 +85,7 @@ _VERB_RESOURCES: dict[str, tuple[int, ...]] = {
 }  # fmt
 _STARTING = {"food": (0, 91), "wood": (1, 92), "stone": (2, 93), "gold": (3, 94), "farm_food": (36,)}
 _PLAYER = {"relic_gold_rate": (191,), "population_cap": (32,)}
+_CLASSES = range(900, 964)  # XS names a class of units by 900 more than the data's number.
 _NEAR = 0.2  # On a probe of 100. The data rounds: 1.15 times 0.87 is meant as 1.
 # Verbs that reach everything where they name nothing.
 _EVERYTHING = ("tech_effects", "tech_effect_mul", "techs_apply_to", "lasts_longer", "gather_mul")
@@ -131,12 +134,26 @@ def _attributes(effect: Effect) -> tuple[int, ...]:
     return (*numbers, 100) if effect.stat.endswith("_cost") else numbers
 
 
+def _meant(tree: Tree, target: int) -> set[int]:
+    """Give the things that the target of a script's command stands for: one, or all of a class."""
+    if target not in _CLASSES:
+        return {target}
+    return {n for n, thing in tree.things.items() if thing.kind == target - _CLASSES.start}
+
+
 def spoken(catalogue: Catalogue, tree: Tree, effects: Iterable[Effect]) -> Spoken:
     """Gather all that the effects speak of."""
     things: set[tuple[int, int]] = set()
     resources: set[int] = set()
     technologies: set[int] = set()
     for effect in effects:
+        if effect.do == "as_game":
+            for _age, how, target, what, _value in catalogue.borrowed[effect.stat].commands:
+                if how.endswith("Attribute"):
+                    things |= {(n, int(what)) for n in _meant(tree, target)}
+                elif how.endswith("Resource"):
+                    resources.add(target)
+            continue
         numbers = _ids(catalogue, tree, effect.on) - _ids(catalogue, tree, effect.but)
         if effect.do in _EVERYTHING and not effect.on:
             numbers = set(tree.things)

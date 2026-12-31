@@ -1,7 +1,8 @@
 """What a match has to read to show an effect, and what it has to read there.
 
 This says it from the effect itself, not from the commands that give it, so that a wrong command does not agree with
-its own expectation.
+its own expectation. For the game's own commands it says it from the data's list (`Borrowed.expects`), not from what we
+chose to send. What we add to that list by hand is in both.
 """
 
 from dataclasses import dataclass
@@ -11,9 +12,11 @@ from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, DAMAGE_CLASSES, PLAYER_RESOURCES
 from crucible.give import commands
 from crucible.give.later import elites
+from crucible.give.model import Change
 
 FROM_ONE = "times, from 1 where less stands"
 RESOURCE, TECH_COST, TECH_TIME, ATTRIBUTE = "resource", "tech_cost", "tech_time", "attribute"
+UNJUDGED = "unjudged"  # Read, and held free of other pieces, but no value is expected.
 AVAILABLE, COUNT, HEALED, AGE = "available", "count", "healed", "age"
 TECH_OFF = "tech_off"  # 1 when a technology is switched off, else 0.
 WATCHED = (COUNT, HEALED)  # What only shows after some time.
@@ -36,7 +39,7 @@ class Measure:
     """What one effect does to one number, from an age on."""
 
     key: Key
-    op: str  # "times", "add", "is" or FROM_ONE
+    op: str  # "times", "add", "is", FROM_ONE or UNJUDGED
     value: float
     age: int
 
@@ -85,13 +88,48 @@ def _moved(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     return found
 
 
+# A unit that a script can read for a class of the game, by the class's number in XS.
+_ONE_OF = {906: 74, 918: 125}
+_STOCKPILES = (0, 1, 2, 3)
+_EFFECT_FUNCTION = 33  # Setting this player number runs a function of the game, which no reading shows.
+_OF_ATTRIBUTE = {"cSetAttribute": "is", "cAddAttribute": "add", "cMulAttribute": "times"}
+
+
+def _command(command: Change) -> Measure:
+    how, target, value, age = command.effect, command.target, command.value, command.age
+    if how in _OF_ATTRIBUTE:
+        attribute, damage, op = int(command.what), 0, _OF_ATTRIBUTE[how]
+        if attribute in (ATTRIBUTES["armor"], ATTRIBUTES["attack"]):
+            damage, amount = divmod(round(abs(value)), 256)
+            value = -amount if value < 0 else amount / 100 if op == "times" else amount
+        return Measure(Key(ATTRIBUTE, _ONE_OF.get(target, target), attribute, damage), op, value, age)
+    if how in ("cModResource", "cMulResource") and target != _EFFECT_FUNCTION:
+        op = "times" if how == "cMulResource" else "add" if command.what == "cAttributeAdd" else "is"
+        # The data takes back what an Age advance pays for a research. The bench forces the Ages, so no value holds.
+        if op == "add" and value < 0 and target in _STOCKPILES:
+            op = UNJUDGED
+        return Measure(Key(RESOURCE, target), op, value, age)
+    if how == "cEnableObject":
+        return Measure(Key(AVAILABLE, target), "is", float(command.what == "cAttributeEnable"), age)
+    if how == "cDisableTech":
+        return Measure(Key(TECH_OFF, target), "is", 1.0, age)
+    raise commands.UndeliverableError("a match of the bench cannot read what this command does")
+
+
 def measures(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     """Give what a match reads for one effect.
 
     Raises:
         UndeliverableError: nothing gives the effect, or these numbers cannot show it.
     """
-    _ = commands.commands(catalogue, effect)
+    _ = commands.commands(catalogue, effect)  # Refuses what nothing gives.
+    if effect.do == "as_game":
+        return [_command(each) for each in commands.borrowed_changes(effect, catalogue.borrowed[effect.stat].expects)]
+    return _named(catalogue, effect)
+
+
+def _named(catalogue: Catalogue, effect: Effect) -> list[Measure]:
+    """Give what a match reads for an effect that names what it changes."""
     if effect.do in ("train", "forbid") and catalogue.elite_of(effect.on):
         raise commands.UndeliverableError("a unit with an Elite form is tried in a castle match")
     value, age = effect.value or 0.0, commands.age_of(effect)

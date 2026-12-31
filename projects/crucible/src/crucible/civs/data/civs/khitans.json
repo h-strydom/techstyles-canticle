@@ -67,6 +67,24 @@
       "perfect": [
         {"do": "add", "stat": "attack", "class": "archers", "on": ["@infantry", "@scout_line"], "value": 3}
       ]
+     }},
+    {"id": "pastures", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "pastures"}
+      ]
+     }},
+    {"id": "lamellar_armor", "slot": "technology", "technology": "Lamellar Armor", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "lamellar_armor"}
+      ]
+     }},
+    {"id": "ordo_cavalry", "slot": "technology", "technology": "Ordo Cavalry", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "ordo_cavalry"}
+      ]
      }}
   ]
 }

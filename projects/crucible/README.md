@@ -315,6 +315,34 @@ Without units it writes two matches, with Huskarl and Tarkan, then Ratha and Kon
 
 What a proof does not show: any price, neither of training a unit nor of its Elite research, that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 
+### Planned: the game's own commands
+
+**None of this has been played.** Nothing below is offered before it has a proof.
+
+What the bench expects of the game's own commands is the data's list, also what we leave out of it ([`civs/covered.py`](src/crucible/civs/covered.py)). The gold that the data takes back at an Age advance is not judged, as the bench forces the Ages.
+
+One reading match tries what the bench can read (each as `KEY:normal` unless said):
+
+```
+uv run python -m crucible.bench make --trap --out FOLDER jurchens/no_decay jurchens/thunderclap_bombs khitans/lamellar_armor muisca/faith_regen portuguese/circumnavigation romans/comitatenses spanish/inquisition spanish/tech_gold tatars/high_ground teutons/crenellations portuguese/fast_research romans/scorpion_min_range varangians/gothikon bulgarians/free_militia berbers/kasbah mapuche/butalmapu burmese/free_lumber:improved romans/comitatenses:improved
+```
+
+One match is for a person:
+
+```
+uv run python -m crucible.bench look --out FOLDER
+```
+
+You play Britons with every borrowed effect that no script can read, and with the Berbers' Kasbah and the Mapuche's Butalmapu, which the ally gets too. The chat says numbers of you, the ally and the enemy at 5 and at 30 seconds and in the Castle Age, which also shows whether the game shares a team bonus among the allies of a scenario. It writes no proof. A match of the bench has no ally, so a version with a part for the allies is offered only with its proof and a record of a yes for the ally. After a yes here, write it with the command below and commit `src/crucible/civs/data/allies.json`. A reading of the bench does not touch it; it lapses when what the ally is given or the version of the game changes, so write it before the code changes.
+
+```
+uv run python -m crucible.bench ally berbers/kasbah --match canticle-bench-look --saw "ally Castle work rate 1.25 in the Castle Age"
+``` `sicilians/first_crusade` is not in it: its limit of five shows only beside the free Serjeants, which nothing gives yet.
+
+## Team parts
+
+A team bonus stays with its civilization, and the game hands it to the allies itself. What the script gives for the whole team, the team part of a unique technology, is given to every ally in the battle too ([`give/team.py`](src/crucible/give/team.py)), once the one who has it reaches its age. As the game does it with these three technologies, two allies who both have one both count; team bonuses of one civilization do not add up ([the wiki](https://ageofempires.fandom.com/wiki/Team_bonus)). Teams are locked, so nobody changes sides. Neither was seen in the game.
+
 ## Test matches of the Grand Melee
 
 A battle can only be rolled from enemies, goals and modifiers that a match has shown. These matches show many at once. The rules that judge them are in [decision 0047](../../standards/decisions/0047-crucible-melee-seen-in-shared-matches.md).

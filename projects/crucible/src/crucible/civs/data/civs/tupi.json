@@ -97,6 +97,12 @@
       "perfect": [
         {"do": "lingering_damage", "on": ["@archers", "@castles", "@towers"], "value": 2}
       ]
+     }},
+    {"id": "fallen_refund", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "fallen_refund"}
+      ]
      }}
   ]
 }

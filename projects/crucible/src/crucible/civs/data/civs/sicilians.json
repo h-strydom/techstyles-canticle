@@ -47,7 +47,8 @@
     {"id": "early_donjon", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "buildings_available", "on": ["Donjon"], "from_age": "dark"}
+        {"do": "buildings_available", "on": ["Donjon"], "from_age": "dark"},
+        {"do": "as_game", "stat": "donjon_replaces"}
       ]
      }},
     {"id": "quick_fortifications", "slot": "bonus",
@@ -99,7 +100,8 @@
      "versions": {
       "normal": [
         {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 5},
-        {"do": "conversion_resist", "on": ["@all_military"], "value": 1}
+        {"do": "conversion_resist", "on": ["@all_military"], "value": 1},
+        {"do": "as_game", "stat": "crusade_limit"}
       ],
       "improved": [
         {"do": "comes_free", "on": ["Serjeant"], "at": ["Town Center"], "value": 6},

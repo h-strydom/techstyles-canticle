@@ -4,6 +4,7 @@ The names starting with "c" are constants of XS, from https://ugc.aoe2.rocks/gen
 functions from https://ugc.aoe2.rocks/general/xs/functions/functions/. None of it was yet seen in AoE2 DE.
 """
 
+from collections.abc import Iterable
 from dataclasses import asdict, replace
 from typing import cast
 
@@ -95,7 +96,7 @@ def _refuse_unread(effect: Effect) -> None:
     extra = sorted(name for name, value in fields.items() if name not in known and value)
     if extra:
         raise UndeliverableError(f"it says {', '.join(extra)}, which nothing reads yet")
-    if effect.value is None and effect.do not in _NO_VALUE:
+    if effect.value is None and effect.do not in (*_NO_VALUE, "as_game"):
         raise UndeliverableError("it has no value")
 
 
@@ -190,6 +191,17 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
     return [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
+def _as_game(catalogue: Catalogue, effect: Effect) -> list[Command]:
+    if effect.stat not in catalogue.borrowed:
+        raise UndeliverableError(f"the data has no commands for {effect.stat}")
+    return [*borrowed_changes(effect, catalogue.borrowed[effect.stat].commands)]
+
+
+def borrowed_changes(effect: Effect, lines: Iterable[tuple[int, str, int, str, float]]) -> list[Change]:
+    """Give lines of the game's data as changes, none before the age of the effect."""
+    return [Change(max(age, age_of(effect)), how, target, what, value) for age, how, target, what, value in lines]
+
+
 def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Command]:
     """Give what the script does for one effect. `way` is how an Elite form comes, if not as `elite.WAY` says.
 
@@ -202,7 +214,11 @@ def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Comman
             raise UndeliverableError("the map changes for everybody, so it takes no target and no number")
         return []
     if effect.team:
-        raise UndeliverableError("it is for the whole team, and the allies do not get it yet")
+        return _for_the_team(catalogue, replace(effect, team=False), way)
+    return _for_one(catalogue, effect, way)
+
+
+def _for_one(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
     if effect.do in NUMBERS:
         return _attribute(catalogue, effect)
     if effect.do in ("give", "player_times", "player_set"):
@@ -219,6 +235,20 @@ def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Comman
         return _research(catalogue, effect)
     if effect.do in _UNITS:
         return _units(catalogue, effect, way)
+    return _others(catalogue, effect)
+
+
+def _for_the_team(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
+    found = commands(catalogue, effect, way)
+    changes = [replace(each, shared=True) for each in found if isinstance(each, Change)]
+    if len(changes) != len(found):
+        raise UndeliverableError("units that come to every ally are not built")
+    return [*changes]
+
+
+def _others(catalogue: Catalogue, effect: Effect) -> list[Command]:
+    if effect.do == "as_game":
+        return _as_game(catalogue, effect)
     if effect.do == "start_units":
         things = things_of(catalogue, effect.on)
         if "Forage Bush" in things:

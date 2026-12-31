@@ -137,10 +137,10 @@ def test_the_revolution_opens_with_villagers_and_then_comes_again() -> None:
     assert "+25%" not in perfect
 
 
-# The older Crucible says "free and instant" for these, or that they research instantly. bulgarians/free_militia is one
-# too, but waits: it is the trap of a bench match, which proves nothing once the piece differs from what it was given.
+# The older Crucible says "free and instant" for these, or that they research instantly.
 INSTANT = (
     "bohemians/free_mining",
+    "bulgarians/free_militia",
     "burmese/free_lumber",
     "byzantines/free_town_watch",
     "franks/free_mill_techs",

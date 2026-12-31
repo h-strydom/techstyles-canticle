@@ -12,6 +12,8 @@ class Change:
     target: int
     what: str
     value: float
+    shared: bool = False  # Every ally of the player gets it too.
+    of: int = 0  # The player whose age it waits for. 0: the one who gets it.
 
 
 @dataclass(frozen=True)

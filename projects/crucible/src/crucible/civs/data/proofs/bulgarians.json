@@ -1,15 +1,4 @@
 {
- "bulgarians/free_militia": {
-  "normal": {
-   "date": "2026-12-29",
-   "delivered": "9406e01ff01f4033",
-   "effects": "4ff1d0ac78523ae0",
-   "game": "101.103.57257",
-   "match": "bench-350409173 bulgarians/free_militia normal",
-   "results": "projects/crucible/proofs/bench-350409173.json",
-   "targets": "9895afa86827a2e2"
-  }
- },
  "bulgarians/smith_work": {
   "normal": {
    "date": "2026-12-29",

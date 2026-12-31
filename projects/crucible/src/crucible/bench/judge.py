@@ -1,7 +1,7 @@
 """Says of each version of a match whether it is proven, wrong, or could not be measured."""
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from crucible.bench.expected import COSTS, applied, grown, whole
 from crucible.bench.group import Chosen, Refused, choose
@@ -13,6 +13,7 @@ from crucible.bench.measures import (
     LAST_STAGE,
     TECH_COST,
     TECH_TIME,
+    UNJUDGED,
     WATCH_STAGE,
     Key,
     Measure,
@@ -104,7 +105,8 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
     wrong: list[str] = []
     missing: list[str] = []
     twist = subject.twisted
-    for key in dict.fromkeys(each.key for each in found):
+    unjudged = {each.key for each in found if each.op == UNJUDGED}
+    for key in dict.fromkeys(each.key for each in found if each.key not in unjudged):
         for stage in _stages(key):
             control, got = match.value(subject.control, key, stage), match.value(subject.player, key, stage)
             if fault := match.age_fault(subject, stage):
@@ -135,7 +137,7 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
 
 def _shows(match: _Match, subject: Subject, effect: list[Measure]) -> bool:
     """Say whether some reading would differ without this effect."""
-    for each in effect:
+    for each in (each for each in effect if each.op != UNJUDGED):
         for stage in _stages(each.key):
             control = match.value(subject.control, each.key, stage)
             if stage == 0 or control is None or match.absent(each.key, control):
@@ -146,7 +148,18 @@ def _shows(match: _Match, subject: Subject, effect: list[Measure]) -> bool:
     return False
 
 
+def _as_played(catalogue: Catalogue, subject: Subject) -> Catalogue:
+    """Give the catalogue with a trap's version as the match used it, if the piece was changed since."""
+    piece = catalogue.pieces.get(subject.key)
+    before = catalogue.retired.get(f"{subject.key}:{subject.version}")
+    if not (subject.trap and piece and before and digest(before) == subject.effects):
+        return catalogue
+    then = replace(piece, versions={**piece.versions, subject.version: before})
+    return replace(catalogue, pieces={**catalogue.pieces, subject.key: then})
+
+
 def _judge(catalogue: Catalogue, match: _Match, subject: Subject) -> Verdict:
+    catalogue = _as_played(catalogue, subject)
     piece = catalogue.pieces.get(subject.key)
     if not piece or digest(effects_of(piece, subject.version)) != subject.effects:
         return Verdict(subject, NOT_MEASURABLE, "the piece changed after the match was made")

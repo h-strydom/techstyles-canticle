@@ -109,6 +109,12 @@
         {"do": "add", "stat": "range", "on": ["Slinger", "@skirmishers"], "value": 2},
         {"do": "faster", "stat": "train_time", "on": ["Slinger", "@skirmishers"], "value": 1.5}
       ]
+     }},
+    {"id": "faith_regen", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "faith_regen"}
+      ]
      }}
   ]
 }

@@ -80,6 +80,12 @@
       "perfect": [
         {"do": "add", "stat": "blast_width", "on": ["@melee_cavalry"], "value": 1}
       ]
+     }},
+    {"id": "gothikon", "slot": "technology", "technology": "Gothikon", "age": "imperial", "needs": "Varangian Guard",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "gothikon"}
+      ]
      }}
   ]
 }

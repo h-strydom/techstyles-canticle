@@ -95,6 +95,12 @@
         {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 3},
         {"do": "train", "on": ["Flaming Camel"]}
       ]
+     }},
+    {"id": "high_ground", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "high_ground"}
+      ]
      }}
   ]
 }

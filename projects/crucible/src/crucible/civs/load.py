@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.civs.model import AGES, SLOTS, VERSIONS, Effect, Elite, Group, Piece, Proof
+from crucible.civs.model import AGES, SLOTS, VERSIONS, AllySeen, Borrowed, Effect, Elite, Group, Piece, Proof
 
 DATA = Path(__file__).parent / "data"
 CLASS = "class:"
@@ -36,6 +36,13 @@ class Catalogue:
 
     elites: Mapping[str, Elite] = field(default_factory=dict[str, Elite])  # By the first unit that the piece names.
     elites_game: str = ""  # The version of the game whose data `elites` comes from.
+
+    # What a version did when a match used it as a trap, by "key:version", so that the match can still be judged.
+    retired: Mapping[str, tuple[Effect, ...]] = field(default_factory=dict[str, tuple[Effect, ...]])
+
+    borrowed: Mapping[str, Borrowed] = field(default_factory=dict[str, Borrowed])  # By the `stat` of `as_game`.
+
+    allies: Mapping[str, AllySeen] = field(default_factory=dict[str, AllySeen])  # By "key:version".
 
     def elite_of(self, units: tuple[str, ...]) -> Elite | None:
         """Find the Elite form of the units that an effect names, if the game has one."""
@@ -193,6 +200,43 @@ def _elites(folder: Path) -> tuple[str, dict[str, Elite]]:
     }
 
 
+def _retired(folder: Path) -> dict[str, tuple[Effect, ...]]:
+    path = folder / "retired_traps.json"
+    found = cast("dict[str, list[dict[str, object]]]", _read(path)) if path.exists() else {}
+    return {name: tuple(effect(each) for each in effects) for name, effects in found.items()}
+
+
+def ally_records(folder: Path) -> dict[str, AllySeen]:
+    """Read what persons saw an ally get. No reading of the bench writes it."""
+    path = folder / "allies.json"
+    found = cast("dict[str, dict[str, str]]", _read(path)) if path.exists() else {}
+    return {
+        name: AllySeen(each["match"], each["saw"], each["given"], each["game"], each["date"])
+        for name, each in found.items()
+    }
+
+
+class _Borrowed(TypedDict):
+    says: list[tuple[str, str, str]]
+    commands: list[tuple[int, str, int, str, float]]
+    expects: NotRequired[list[tuple[int, str, int, str, float]]]
+
+
+def _borrowed(folder: Path) -> dict[str, Borrowed]:
+    path = folder / "borrowed.json"
+    if not path.exists():
+        return {}
+    found = cast("dict[str, dict[str, _Borrowed]]", _read(path))["effects"]
+    return {
+        name: Borrowed(
+            tuple((change, what, who) for change, what, who in each["says"]),
+            tuple((age, how, target, what, value) for age, how, target, what, value in each["commands"]),
+            tuple((age, how, target, what, value) for age, how, target, what, value in each.get("expects", [])),
+        )
+        for name, each in found.items()
+    }
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -251,6 +295,9 @@ def load(folder: Path = DATA) -> Catalogue:
         lacks_game=lacks["version"],
         elites=elites,
         elites_game=elites_game,
+        retired=_retired(folder),
+        borrowed=_borrowed(folder),
+        allies=ally_records(folder),
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

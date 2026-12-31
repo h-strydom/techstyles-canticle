@@ -50,6 +50,17 @@ class Proof:
 
 
 @dataclass(frozen=True)
+class AllySeen:
+    """A person's yes for the part that an ally gets, which no match of the bench can give."""
+
+    match: str
+    saw: str
+    given: str  # The digest of what the ally was given.
+    game: str
+    date: str
+
+
+@dataclass(frozen=True)
 class Elite:
     """What the data of the game says about a unit with an Elite form. All are numbers of the game."""
 
@@ -58,6 +69,17 @@ class Elite:
     units: tuple[int, ...]  # What they switch on.
     at: int  # The building where it is researched, and the unit trained.
     does: tuple[tuple[int, int, int, int, float], ...]  # The effects of the research, as the game stores them.
+
+
+@dataclass(frozen=True)
+class Borrowed:
+    """Commands of the game's own data, and the parts that a card says for them."""
+
+    says: tuple[tuple[str, str, str], ...]  # Change, what and who.
+    # Age (0 is the Dark Age), command of XS, its target, what of it, and the value.
+    commands: tuple[tuple[int, str, int, str, float], ...]
+    # The same from the data alone: also what `commands` drops and no other effect of the piece says.
+    expects: tuple[tuple[int, str, int, str, float], ...] = ()
 
 
 @dataclass(frozen=True)

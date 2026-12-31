@@ -103,6 +103,7 @@ _NEW_CLASS = _trigger("a unit without this attack class needs attribute 161 set 
 
 
 VERBS.update(
+    as_game=_script("the commands of the game's own data, sent as they are; no match has shown one"),
     build_bonus=_script("the same attribute commands as the game's own bonus"),
     lasts_longer=_script("a multiplier on a resource of the player"),
     also_gathers=_script("a resource of the player that the game's own bonus sets"),

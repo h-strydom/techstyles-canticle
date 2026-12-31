@@ -5,9 +5,9 @@ from collections.abc import Mapping
 import pytest
 
 from crucible.civs.load import Catalogue, effect
-from crucible.civs.model import Group, Piece
+from crucible.civs.model import Borrowed, Effect, Group, Piece
 from crucible.civs.official import compare
-from crucible.civs.unsaid import UNSAID
+from crucible.civs.unsaid import UNSAID, spoken
 from techtree.tree import BUILDING, Age, Command, People, Place, Technology, Thing, Tree
 
 KNIGHT, ARCHER, FARMER, STABLE, LOOM, AXE = 38, 4, 590, 101, 22, 213
@@ -64,3 +64,10 @@ def test_a_command_that_no_effect_covers(commands: tuple[Command, ...], said: li
 def test_what_is_left_out_of_a_list_is_found() -> None:
     piece = {"do": "times", "stat": "hit_points", "on": ["@riders"], "but": ["Archer"], "value": 1.2}
     assert unsaid((MORE, Command(5, ARCHER, -1, 0, 1.2)), piece) == ["hit_points x1.2: Archer"]
+
+
+def test_a_borrowed_command_speaks_of_a_unit_whose_number_is_high() -> None:
+    borrowed = {"bombs": Borrowed((), ((0, "cSetAttribute", 1948, "107", 11.0),))}
+    catalogue = Catalogue({}, {}, {}, {}, {}, borrowed=borrowed)
+
+    assert (1948, 107) in spoken(catalogue, tree(), [Effect("as_game", stat="bombs")]).things

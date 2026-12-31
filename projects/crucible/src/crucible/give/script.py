@@ -79,6 +79,17 @@ def moves(how: Iterable[str]) -> list[str]:
     return [*COST, *(GOLD if "gold" in used else []), *(NO_GOLD if "no_gold" in used else [])]
 
 
+def _change(command: Change, player: int | str) -> str:
+    if command.effect == "xsResearchTechnology":
+        return f"{command.effect}({command.target}, true, false, {player});"
+    value = f"{command.value:.6f}"
+    if command.effect == RAISE:
+        below = f"xsPlayerAttribute({player}, {command.target}) < {value}"
+        raised = f"xsEffectAmount(cModResource, {command.target}, {command.what}, {value}, {player});"
+        return f"if ({below}) {{ {raised} }}"
+    return f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"
+
+
 def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
     if isinstance(command, Lasting):
         if command.how == "off":
@@ -88,16 +99,15 @@ def line(command: Command, player: int | str, at: Start, given: int) -> list[str
         move = "crucibleGold" if command.how == "gold" else "crucibleNoGold"
         return [f"{move}({player}, {command.unit});"]
     if isinstance(command, Change):
-        value = f"{command.value:.6f}"
-        if command.effect == RAISE:
-            below = f"xsPlayerAttribute({player}, {command.target}) < {value}"
-            raised = f"xsEffectAmount(cModResource, {command.target}, {command.what}, {value}, {player});"
-            return [f"if ({below}) {{ {raised} }}"]
-        return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"]
+        return [_change(command, player)]
     return [
         f"xsCreateUnit({command.unit}, {player}, xsVectorSet({x}.5, {y}.5, 0.0));"
         for x, y in (_tile(at, given + i) for i in range(command.count))
     ]
+
+
+def _of(command: Command) -> int:
+    return command.of if isinstance(command, Change) else 0
 
 
 def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, Start], at_second: int = 0) -> str:
@@ -111,26 +121,27 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, Start], 
     kept: list[str] = []
     for player, all_of_his in sorted(gifts.items()):
         given = 0
-        for age in sorted({each.age for each in all_of_his}):
-            flag = f"crucibleGiven{player}Age{age}"
+        for age, of in sorted({(each.age, _of(each)) for each in all_of_his}):
+            part = f"{player}Age{age}" + (f"Of{of}" if of else "")
+            flag = f"crucibleGiven{part}"
             flags.append(f"bool {flag} = false;")
             body: list[str] = []
-            lasting = [c for c in all_of_his if c.age == age and isinstance(c, Lasting)]
+            lasting = [c for c in all_of_his if (c.age, _of(c)) == (age, of) and isinstance(c, Lasting)]
             if lasting:
-                name = f"crucibleKeep{player}Age{age}"
+                name = f"crucibleKeep{part}"
                 parts = range(0, len(lasting), _PER_FUNCTION)
-                for part, first in enumerate(parts):
+                for piece, first in enumerate(parts):
                     lines = [t for c in lasting[first : first + _PER_FUNCTION] for t in line(c, player, (0, 0), 0)]
-                    functions += [f"void {name}Part{part}() {{", *(f"    {one}" for one in lines), "}"]
+                    functions += [f"void {name}Part{piece}() {{", *(f"    {one}" for one in lines), "}"]
                 kept += [f"        if ({flag}) {{", *(f"            {name}Part{n}();" for n in range(len(parts)))]
                 kept.append("        }")
-            for each in (c for c in all_of_his if c.age == age and not isinstance(c, Lasting)):
+            for each in (c for c in all_of_his if (c.age, _of(c)) == (age, of) and not isinstance(c, Lasting)):
                 body += line(each, player, starts[player], given)
                 given += each.count if isinstance(each, Gift) else 0
-            condition = f"({flag} == false) && (xsPlayerAttribute({player}, cAttributeCurrentAge) >= {age}.0)"
+            condition = f"({flag} == false) && (xsPlayerAttribute({of or player}, cAttributeCurrentAge) >= {age}.0)"
             steps += [f"    if ({condition}) {{", f"        {flag} = true;"]
             for first in range(0, len(body), _PER_FUNCTION):
-                name = f"crucibleGive{player}Age{age}Part{first // _PER_FUNCTION}"
+                name = f"crucibleGive{part}Part{first // _PER_FUNCTION}"
                 chunk = body[first : first + _PER_FUNCTION]
                 functions += [f"void {name}() {{", *(f"    {each}" for each in chunk), "}"]
                 steps.append(f"        {name}();")

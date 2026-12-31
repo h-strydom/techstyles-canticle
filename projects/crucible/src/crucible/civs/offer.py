@@ -10,6 +10,7 @@ from typing import cast
 
 from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect, Piece, Proof
+from crucible.give.allied import given_to_allies
 from crucible.give.commands import UndeliverableError
 from crucible.give.sent import sent
 from crucible.give.take import REMOVED, effects_of
@@ -70,6 +71,19 @@ def _other_game(catalogue: Catalogue, proof: Proof | None) -> str:
     return f"was seen in another version of the game than {catalogue.game}"
 
 
+def _unshared(catalogue: Catalogue, piece: Piece, version: str, effects: tuple[Effect, ...]) -> str:
+    if not any(each.team for each in effects):
+        return ""
+    seen = catalogue.allies.get(f"{piece.key}:{version}")
+    try:
+        given = given_to_allies(catalogue, effects)
+    except UndeliverableError as problem:
+        return f"cannot be given: {problem}"
+    if seen and seen.given == given and seen.game == catalogue.game:
+        return ""
+    return "has a part for the allies that nobody has seen on an ally as it is now given"
+
+
 def proof_fault(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> str:
     """Say what is wrong with the proof of a version of a piece, or nothing."""
     try:
@@ -88,7 +102,7 @@ def proof_fault(catalogue: Catalogue, piece: Piece, version: str, repository: Pa
         return "reaches other units or technologies than the match showed"
     if proof.delivered != now.delivered:
         return "is given in another way than the match showed"
-    return ""
+    return _unshared(catalogue, piece, version, effects)
 
 
 def _fault(catalogue: Catalogue, piece: Piece, version: str, repository: Path) -> str:

@@ -78,13 +78,22 @@
     {"id": "circumnavigation", "slot": "technology", "technology": "Circumnavigation", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.33}
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.33},
+        {"do": "as_game", "stat": "map_explored"}
       ],
       "improved": [
-        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.66}
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 1.66},
+        {"do": "as_game", "stat": "map_explored"}
       ],
       "perfect": [
-        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 2}
+        {"do": "faster", "stat": "train_time", "on": ["@warships", "Fishing Ship", "Trade Cog", "Transport Ship"], "value": 2},
+        {"do": "as_game", "stat": "map_explored"}
+      ]
+     }},
+    {"id": "fast_research", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "fast_research"}
       ]
      }}
   ]

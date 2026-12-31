@@ -103,15 +103,18 @@
      "versions": {
       "normal": [
         {"do": "add", "stat": "range", "on": ["Castle"], "value": 3},
-        {"do": "add", "stat": "line_of_sight", "on": ["Castle"], "value": 3}
+        {"do": "add", "stat": "line_of_sight", "on": ["Castle"], "value": 3},
+        {"do": "as_game", "stat": "garrison_arrows"}
       ],
       "improved": [
         {"do": "add", "stat": "range", "on": ["Castle", "@towers"], "value": 3},
-        {"do": "add", "stat": "line_of_sight", "on": ["Castle", "@towers"], "value": 3}
+        {"do": "add", "stat": "line_of_sight", "on": ["Castle", "@towers"], "value": 3},
+        {"do": "as_game", "stat": "garrison_arrows"}
       ],
       "perfect": [
         {"do": "add", "stat": "range", "on": ["Castle", "@towers"], "value": 4},
-        {"do": "add", "stat": "line_of_sight", "on": ["Castle", "@towers"], "value": 4}
+        {"do": "add", "stat": "line_of_sight", "on": ["Castle", "@towers"], "value": 4},
+        {"do": "as_game", "stat": "garrison_arrows"}
       ]
      }},
     {"id": "ironclad", "slot": "technology", "technology": "Ironclad", "age": "castle",

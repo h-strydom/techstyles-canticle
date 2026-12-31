@@ -1,4 +1,4 @@
-"""`python -m crucible.bench make|read`: writes the matches of the bench, and reads what the game wrote."""
+"""`python -m crucible.bench make|read|ally`: writes the matches of the bench, and keeps what was seen in them."""
 
 import argparse
 import json
@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import cast
 
 from crucible.battle import new_mark
-from crucible.bench import arrival, castle, castle_judge, fresh, result, scenario
+from crucible.bench import ally, arrival, castle, castle_judge, fresh, look, result, scenario
 from crucible.bench.fresh import StaleError
 from crucible.bench.group import CONTROL, Chosen, Match, Refused, choose, matches, together
 from crucible.bench.judge import PROVEN
@@ -17,7 +17,7 @@ from crucible.bench.measures import ATTRIBUTE, RESOURCE, Key
 from crucible.bench.plan import Line, Plan, load_plan, plan, probing, stored
 from crucible.bench.record import Places, TrapError, record
 from crucible.bench.result import UnreadableError
-from crucible.civs.load import Catalogue, load
+from crucible.civs.load import DATA, BadDataError, Catalogue, load
 from crucible.civs.offer import proof_fault
 from crucible.civs.official import PLAYER_RESOURCES
 from crucible.give.commands import UndeliverableError
@@ -42,7 +42,7 @@ def _say_probes(found: Plan, file: Path) -> None:
 
 
 # Versions that loaded and measured as expected in a first match, so that a trap that says no shows a working match.
-TRAPS = ("franks/mounted_hp:normal", "armenians/warrior_priest:normal", "bulgarians/free_militia:normal")
+TRAPS = ("franks/mounted_hp:normal", "armenians/warrior_priest:normal", "bulgarians/stirrups:normal")
 
 
 # Tried first: the items that needed no new way of giving, those of kinds that do not meet side by side.
@@ -202,6 +202,13 @@ def _make_arrival(catalogue: Catalogue, key: str, out: Path) -> None:
     _say(f"{name}: a Grand Melee battle in which Britons train {key}")
 
 
+def _make_look(catalogue: Catalogue, out: Path) -> None:
+    fresh.check(catalogue)
+    out.mkdir(parents=True, exist_ok=True)
+    look.write(catalogue, out / f"{NAME}-look.aoe2scenario")
+    _say(f"{NAME}-look: {', '.join(look.LOOKED)}")
+
+
 def _say_arrival(found: castle.CastlePlan, result_file: Path) -> None:
     """Say what a look into a battle showed. It writes no proof."""
     values = result.read(result_file.read_bytes(), found.mark)
@@ -215,6 +222,16 @@ def _plan_of(plan_file: Path) -> Plan | castle.CastlePlan:
     if raw.get("kind") == castle.KIND:
         return castle.from_stored(cast("castle.Stored", cast("object", raw)))
     return load_plan(plan_file)
+
+
+def _ally(catalogue: Catalogue, name: str, match: str, saw: str) -> int:
+    try:
+        ally.write(catalogue, DATA, name if ":" in name else f"{name}:normal", match, saw)
+    except (ally.NoTeamPartError, BadDataError, UndeliverableError) as problem:
+        _say(f"Nothing was written. {problem}")
+        return 1
+    _say(f"{name}: written to {DATA / 'allies.json'}; commit it")
+    return 0
 
 
 def _read(catalogue: Catalogue, plan_file: Path, result_file: Path, game: str) -> int:
@@ -259,6 +276,12 @@ def main(arguments: list[str] | None = None) -> int:
     arrive = commands.add_parser("arrival", help="write a Grand Melee battle that looks whether a borrowed unit came")
     _ = arrive.add_argument("piece", nargs="?", default="goths/huskarl")
     _ = arrive.add_argument("--out", type=Path, required=True)
+    looking = commands.add_parser("look", help="write the match in which a person looks at what no script can read")
+    _ = looking.add_argument("--out", type=Path, required=True)
+    seen = commands.add_parser("ally", help="record that a person saw an ally get his part of a version")
+    _ = seen.add_argument("piece", help="key:version, such as berbers/kasbah:normal")
+    _ = seen.add_argument("--match", required=True, help="the match that showed it")
+    _ = seen.add_argument("--saw", required=True, help="what was seen")
     read = commands.add_parser("read", help="judge a result, and write the proofs")
     _ = read.add_argument("plan", type=Path)
     _ = read.add_argument("result", type=Path, help="the .xsdat file of the match")
@@ -268,6 +291,11 @@ def main(arguments: list[str] | None = None) -> int:
     catalogue = items.with_items(civilizations, items.load())  # A plan of the other matches may name items.
     if found["command"] == "read":
         return _read(catalogue, cast("Path", found["plan"]), cast("Path", found["result"]), str(found["game"]))
+    if found["command"] == "ally":
+        return _ally(catalogue, str(found["piece"]), str(found["match"]), str(found["saw"]))
+    if found["command"] == "look":
+        _make_look(catalogue, cast("Path", found["out"]))
+        return 0
     if found["command"] == "arrival":
         _make_arrival(civilizations, str(found["piece"]), cast("Path", found["out"]))
         return 0

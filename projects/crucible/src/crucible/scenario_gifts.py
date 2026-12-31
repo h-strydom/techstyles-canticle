@@ -10,6 +10,7 @@ from crucible.give.caps import capped
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command, Gift
 from crucible.give.scenario import add as add_commands
+from crucible.give.team import shared
 from crucible.give.versions import of_versions
 from crucible.places import closed_to, closest_free, gift_spots
 from scenarios.library import Scenario
@@ -37,14 +38,19 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
 
 def given(battle: Battle, field: Field) -> tuple[dict[int, list[Command]], dict[int, list[tuple[int, int]]]]:
     """Give what the script does for each player, and the tiles on which what he is given stands."""
-    catalogue = load()
-    gifts = {number: _of(catalogue, battle, number, each) for number, each in enumerate(battle.players, start=YOU)}
+    gifts = gifts_of(load(), battle)
     spots: dict[int, list[tuple[int, int]]] = {}
     for number, commands_of in gifts.items():
         start = next(thing for thing in field.things if thing.player == number)
         count = sum(each.count for each in commands_of if isinstance(each, Gift))
         spots[number] = gift_spots(closed_to(field, start), field.size, start, count)
     return gifts, spots
+
+
+def gifts_of(catalogue: Catalogue, battle: Battle) -> dict[int, list[Command]]:
+    """Give the commands of each player, with what he has of his allies."""
+    own = {number: _of(catalogue, battle, number, each) for number, each in enumerate(battle.players, start=YOU)}
+    return shared(own, battle.teams)
 
 
 def add(scenario: Scenario, battle: Battle, field: Field) -> None:

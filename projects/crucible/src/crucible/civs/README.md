@@ -26,7 +26,7 @@ A higher version is at least as strong as the one below it, takes nothing away a
 
 ## The words on a card
 
-They are made from the effects, never written by hand, so that they are true. Each part is `number word: who, from the age`, such as `+1/+2 range: Foot Archers except Skirmisher-line, from the Castle/Imperial Age`. Parts are separated by `;`, in the order of the effects, so the most important effect stands first in the data. Nothing is explained or justified.
+They are made from the effects, never written by hand, so that they are true. The one exception is `as_game` (see [the game's own commands](#the-games-own-commands)). Each part is `number word: who, from the age`, such as `+1/+2 range: Foot Archers except Skirmisher-line, from the Castle/Imperial Age`. Parts are separated by `;`, in the order of the effects, so the most important effect stands first in the data. Nothing is explained or justified.
 
 - A slash between two signed numbers of one age is melee and pierce armour; with ages it is one value per age.
 - One word for one thing: gather rate, training speed, research speed, attack speed, build time, hit points, armour, starting food.
@@ -84,6 +84,16 @@ uv run python -m crucible.civs costs
 | in the game only | A command of the civilization or of its technology that none of our effects speaks of |
 
 "same" covers only the effects that we list. It does not say that the game's bonus has no other part.
+
+## The game's own commands
+
+`{"do": "as_game", "stat": NAME}` is a list of commands of the game's data, sent as they are. [`borrowed_list.py`](borrowed_list.py) says for each name which technology or team bonus of the data the commands are, by its number, and what the card says. It is also where the player numbers without a name come from. A few things the data does with no command of its own, such as switching a technology off, are written there by hand. A borrower gets what the owner of the bonus gets, drawbacks included.
+
+```
+uv run python -m crucible.civs.borrowed TREE
+```
+
+writes `data/borrowed.json`. Take it anew with every version of the game.
 
 ## Where the data came from
 

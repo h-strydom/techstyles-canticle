@@ -88,6 +88,12 @@
       "perfect": [
         {"do": "attack_mul", "on": ["@siege", "Lou Chuan", "Mounted Trebuchet", "Traction Trebuchet"], "value": 1.3}
       ]
+     }},
+    {"id": "bimaristan", "slot": "technology", "technology": "Bimaristan", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "bimaristan"}
+      ]
      }}
   ]
 }

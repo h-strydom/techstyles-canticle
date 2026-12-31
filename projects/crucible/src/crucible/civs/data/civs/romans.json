@@ -83,13 +83,22 @@
     {"id": "comitatenses", "slot": "technology", "technology": "Comitatenses", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "faster", "stat": "train_time", "on": ["@militia_line", "@knight_line", "Centurion", "Elite Centurion"], "value": 1.5}
+        {"do": "faster", "stat": "train_time", "on": ["@militia_line", "@knight_line", "Centurion", "Elite Centurion"], "value": 1.5},
+        {"do": "as_game", "stat": "charged_blow"}
       ],
       "improved": [
-        {"do": "faster", "stat": "train_time", "on": ["@barracks_units", "@knight_line", "Centurion", "Elite Centurion"], "value": 1.5}
+        {"do": "faster", "stat": "train_time", "on": ["@barracks_units", "@knight_line", "Centurion", "Elite Centurion"], "value": 1.5},
+        {"do": "as_game", "stat": "charged_blow"}
       ],
       "perfect": [
-        {"do": "faster", "stat": "train_time", "on": ["@barracks_units", "@knight_line", "Centurion", "Elite Centurion"], "value": 2}
+        {"do": "faster", "stat": "train_time", "on": ["@barracks_units", "@knight_line", "Centurion", "Elite Centurion"], "value": 2},
+        {"do": "as_game", "stat": "charged_blow"}
+      ]
+     }},
+    {"id": "scorpion_min_range", "slot": "team",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "scorpion_min_range"}
       ]
      }}
   ]
