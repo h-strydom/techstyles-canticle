@@ -12,7 +12,6 @@ from xs_report import Match
 
 from crucible.achievements import held
 from crucible.achievements.book import achievements
-from crucible.feats.book import BOOK
 from crucible.field import Field
 from crucible.melee import glory
 from crucible.melee.battle_of import battle_of
@@ -57,4 +56,4 @@ def test_no_written_battle_puts_an_object_into_a_building(tmp_path: Path, monkey
 
 def test_what_no_match_has_shown_is_not_offered() -> None:
     against = next(each for each in achievements() if each.id == "against_the_world")
-    assert not held.usable(against, BOOK.seen)
+    assert not held.usable(against, frozenset())

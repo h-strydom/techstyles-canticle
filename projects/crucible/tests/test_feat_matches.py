@@ -64,63 +64,63 @@ def test_the_reader_of_the_numbers_match_says_what_is_as_expected() -> None:
     ]
 
 
-def test_both_of_the_buffs_match_get_the_same_orders(tmp_path: Path) -> None:
+def test_the_buffs_match_orders_once_before_the_buffs_and_once_after(tmp_path: Path) -> None:
     scenario = opened(buff_match.write(tmp_path))
-    for kind in (EffectId.TRAIN_UNIT, EffectId.INITIATE_RESEARCH, EffectId.TASK_OBJECT):
-        found = effects_of(scenario, kind)
-        assert [what for player, what in found if player == 1] == [what for player, what in found if player == 2]
-        assert found
+    ordered: list[int] = []
+    for trigger in scenario.trigger_manager.triggers:
+        if any(each.effect_type == EffectId.TRAIN_UNIT for each in trigger.effects):
+            ordered.append(trigger.conditions[0].timer)
+    assert ordered[0] < buff_match.BUFFS < ordered[1]
     assert "rule matchSays" in checked(scenario, tmp_path)
 
 
-def test_the_script_of_the_buffs_match_notes_the_second_at_which_each_is_done() -> None:
-    state = {"now": 1}
-    counts: dict[tuple[int, object], int] = {(1, "v"): 4, (2, "v"): 4, (1, 125): 1, (2, 125): 0}
-    ages = {1: 2, 2: 2}
-    researched: set[int] = set()
-    text = buff_match.script((10, 11))
-    names = {line.split()[1] for line in text.splitlines() if line.startswith("int match")}
+def test_the_script_of_the_buffs_match_notes_each_value_before_and_after() -> None:
+    state = {"now": 0, "food": 2000, "gold": 2000, "sheep": 4}
+    researched: dict[int, bool] = {}
+    given: list[int] = []
+    text = buff_match.script((10, 10))
+    names = {line.split()[1] for line in text.splitlines() if line.startswith(("int match", "float match"))}
     space: dict[str, object] = dict.fromkeys(names, 0)
 
     def game_time() -> int:
         return state["now"]
 
-    def object_count(player: int, kind: object) -> int:
-        return counts.get((player, kind), 0)
+    def object_count(player: int, kind: int) -> int:
+        assert (player, kind) == (1, 594)  # your sheep
+        return state["sheep"]
 
-    def tech_state(_: int, player: int) -> int:
-        return int(player in researched)
+    def tech_state(tech: int, _: int) -> int:
+        return int(researched.get(tech, False))
 
-    def attribute(player: int, _: str) -> int:
-        return ages[player]
+    def attribute(_: int, which: int) -> int:
+        return state["food" if which == 0 else "gold"]
+
+    def give() -> None:
+        given.append(state["now"])
+        state["sheep"] += 1
 
     space |= {
         "xsGetGameTime": game_time,
         "xsGetObjectCount": object_count,
         "xsGetTechState": tech_state,
         "xsPlayerAttribute": attribute,
-        "cVillagerClass": "v",
         "cTechStateDone": 1,
-        "cAttributeCurrentAge": "age",
+        "matchGive": give,
     }
     exec(function_of(text, "matchLook", names), space)
     look = cast("Callable[[], None]", space["matchLook"])
-    for now, change in ((3, None), (25, (1, "v")), (30, (2, "v")), (40, (1, 125))):
+    for now in range(1, 120):
         state["now"] = now
-        if change:
-            counts[change] = counts.get(change, 0) + 1
+        if now == buff_match.FIRST + 1:
+            state["food"] -= 60
+            state["gold"] -= 75
+        if now == buff_match.SECOND + 1:
+            state["food"] -= 54
+            state["gold"] -= 68
+        researched[200] = now >= 40
+        researched[68] = now >= 110
         look()
-    researched.add(2)
-    ages[1] = 3
-    state["now"] = 160
-    look()
-    state["now"] = 200
-    look()  # nothing is noted twice
-    found = {name: space[name] for name in names if "At" in name and space[name]}
-    assert found == {
-        "matchVillagerAt1": 25,
-        "matchVillagerAt2": 30,
-        "matchMonkAt1": 40,
-        "matchFletchingAt2": 160,
-        "matchImperialAt1": 160,
-    }
+        look()  # the rule runs many times in a second
+    assert given == [buff_match.BUFFS]
+    noted = [space[f"match{name}"] for name in ("Sheep", "Food1", "Gold1", "Food2", "Gold2", "BodkinAt", "CastingAt")]
+    assert noted == [4, 60, 75, 54, 68, 40, 110]

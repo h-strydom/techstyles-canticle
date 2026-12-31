@@ -8,6 +8,7 @@ from melee_battles import PRICES, battle, curse
 from run_rules import RULES, opened, won
 from test_melee_save import played
 
+from crucible.achievements.book import achievements
 from crucible.feats.book import BOOK, Book, Feat, load
 from crucible.feats.counts import COUNTS, NEEDS, counted
 from crucible.feats.pay import earned, paid, standing
@@ -149,7 +150,8 @@ def test_a_feat_of_a_number_that_no_match_has_shown_waits_for_it() -> None:
 def test_the_shipped_numbers_count_only_with_a_result_that_names_them(tmp_path: Path) -> None:
     repository = Path(__file__).parents[3]
     assert load(repository=tmp_path).seen == frozenset()
-    assert load(repository=repository).seen <= set(NEEDS.values())
+    asked = {*NEEDS.values(), *(name for each in achievements() for name in each.needs)}
+    assert load(repository=repository).seen <= asked
 
 
 def test_what_a_goal_cleared_away_is_not_slain_or_razed() -> None:

@@ -87,10 +87,10 @@ The feats are in `src/crucible/feats/`, the page in `screens/src/feats/` (`scree
 | Page | In the menu once a battle has a result: the feats, a tab by civilisation, and the achievements in four tiers. A feat of runs comes with the first run, one of items with the first item. Pictures are in `borrowed/game-art/feats/`, `modes/`, `signs/`, `store/` and `boons/` |
 | Achievement | A goal on the kept battles, run battles included, met once: `src/crucible/achievements/`, the list in its `data/achievements.json`. One that asks for a number or a run that cannot be had yet is not shown |
 | Its buff | In a battle only once a match has shown it (`seen`, or that of the store upgrade it goes into). The store shows the value with it. A boon more, a Crown more and a piece swap more act in the menus alone |
-| Monk with a Relic | `relic_monk.py`: the script creates him beside your first finished Monastery. Not yet seen, so Against the World is not offered. A trigger that puts a Relic inside closed the game (F-0060). `python -m crucible.achievement_match` writes the matches |
-| Short matches | `python -m crucible.number_match` shows the numbers that several achievements count, `python -m crucible.buff_match` measures the buffs that wait, both without a move of the player |
+| Monk with a Relic | `relic_monk.py`: the script creates him beside your first finished Monastery (F-0064). A trigger that puts a Relic inside closed the game (F-0060) |
+| Short matches | `python -m crucible.number_match` shows numbers that achievements count, `python -m crucible.buff_match` measures the buffs that wait, both without a move of the player. What they showed: `proofs/numbers-20261231.json`, `proofs/buffs-20261231.json` |
 
-The feats count no battle of a Crucible run; the achievements do, from `run_battles` in the save. The numbers that the game is asked for were not yet seen in a match.
+The feats count no battle of a Crucible run; the achievements do, from `run_battles` in the save. Of the numbers that the game is asked for, some were seen in a match (`proofs/relic-20261231.json`, `proofs/numbers-20261231.json`).
 
 ## Saves
 
