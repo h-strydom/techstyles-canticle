@@ -3,6 +3,7 @@
 import json
 from dataclasses import replace
 from pathlib import Path
+from typing import cast
 
 import pytest
 from bench_matches import GAME, repository
@@ -29,6 +30,10 @@ TARKAN = "huns/tarkan"
 
 def _plan(*keys: str) -> CastlePlan:
     return castle.plan(load(), keys or (TARKAN,), "canticle-bench-castle-1", 77)
+
+
+def _planned(path: Path) -> CastlePlan:
+    return castle.from_stored(cast("castle.Stored", json.loads(path.read_text(encoding="utf-8"))))
 
 
 def _said(found: CastlePlan, change: Otherwise | None = None) -> dict[str, str]:
@@ -137,8 +142,12 @@ def test_the_commands_write_matches_and_read_them(tmp_path: Path, monkeypatch: p
 
     root, _ = repository(tmp_path / "repository")
     monkeypatch.setattr("crucible.bench.__main__.REPOSITORY", root)
-    monkeypatch.setattr("crucible.bench.__main__.Places", lambda at: Places(at, tmp_path / "data-written"))
-    found = castle.from_stored(json.loads(plans[0].read_text(encoding="utf-8")))
+
+    def places(at: Path) -> Places:
+        return Places(at, tmp_path / "data-written")
+
+    monkeypatch.setattr("crucible.bench.__main__.Places", places)
+    found = _planned(plans[0])
     result = tmp_path / "match.xsdat"
     _ = result.write_bytes(played(found))
 
@@ -149,7 +158,7 @@ def test_the_commands_write_matches_and_read_them(tmp_path: Path, monkeypatch: p
 def test_the_units_still_to_prove_are_put_two_in_a_match(tmp_path: Path) -> None:
     assert main(["castle", "--todo", "--out", str(tmp_path)]) == 0
 
-    plans = [castle.from_stored(json.loads(p.read_text(encoding="utf-8"))) for p in tmp_path.glob("*.plan.json")]
+    plans = [_planned(p) for p in tmp_path.glob("*.plan.json")]
     keys = [unit.key for plan in plans for unit in plan.units]
     assert len(set(keys)) == len(keys)
     assert TARKAN in keys
@@ -165,7 +174,7 @@ def test_a_look_into_a_battle_says_whether_the_unit_came_and_writes_no_proof(
 ) -> None:
     assert main(["arrival", "--out", str(tmp_path)]) == 0
     plan = tmp_path / "canticle-bench-arrival.plan.json"
-    found = castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
+    found = _planned(plan)
     assert found.arrival
     assert (tmp_path / "canticle-bench-arrival.aoe2scenario").is_file()
     monkeypatch.setattr("crucible.bench.__main__.record", _never)
@@ -231,7 +240,7 @@ def test_a_unit_that_the_allies_of_its_civilization_get_too_is_left_out() -> Non
 def _arrival(folder: Path) -> tuple[Path, CastlePlan]:
     assert main(["arrival", "--out", str(folder)]) == 0
     plan = folder / "canticle-bench-arrival.plan.json"
-    return plan, castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
+    return plan, _planned(plan)
 
 
 def test_the_battle_of_a_look_holds_the_borrowed_unit_and_takes_the_own_one(tmp_path: Path) -> None:
@@ -261,7 +270,7 @@ def test_a_look_judges_the_way_that_the_battle_was_given(
     plan, found = _arrival(tmp_path)
     result = tmp_path / "match.xsdat"
 
-    def by_way(_: str, stage: int, field: str, value: float) -> float:
+    def by_way(_: str, stage: int, field: str, _value: float) -> float:
         role = BY_ITSELF if way == elite.BY_ITSELF else BORROWED
         return working(role, stage, field)
 

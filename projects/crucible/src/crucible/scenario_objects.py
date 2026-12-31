@@ -1,4 +1,4 @@
-"""The numbers of the game for what a map is made of."""
+"""The numbers of the game for what a map is made of, and for the pictures of its units."""
 
 from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.other import OtherInfo  # pyright: ignore[reportMissingTypeStubs] it has none
@@ -62,3 +62,7 @@ TERRAINS: dict[Ground, int] = {
     Ground.BEACH: TerrainId.BEACH,
     Ground.WATER: TerrainId.WATER_SHALLOW,
 }
+
+
+def icon_of(unit: int) -> int:
+    return UnitInfo.from_id(unit).ICON_ID

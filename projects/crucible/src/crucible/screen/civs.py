@@ -3,8 +3,6 @@
 from functools import cached_property
 from typing import final
 
-from AoE2ScenarioParser.datasets.units import UnitInfo
-
 from crucible.civs.load import load
 from crucible.civs.model import VERSIONS, Piece
 from crucible.civs.parts import TEAM
@@ -15,6 +13,7 @@ from crucible.mixing.have import Have, have, main_civ
 from crucible.mixing.places import FIXED, Place, best
 from crucible.mixing.stock import Stock
 from crucible.mixing.versions import owned
+from crucible.scenario_objects import icon_of
 from crucible.screen import values
 from crucible.screen.board import art
 from crucible.screen.melee import Melee
@@ -90,7 +89,7 @@ class Civs:
     def _picture(self, piece: Piece, age: str = "") -> str:
         if piece.slot == "unit":
             number = self._stock.catalogue.things[piece.versions["normal"][0].on[0]][0]
-            return f"u{UnitInfo.from_id(number).ICON_ID}"
+            return f"u{icon_of(number)}"
         return TECH_SIGNS.get(age or piece.age, "")
 
     def _tag(self, piece: Piece) -> tuple[str, str]:

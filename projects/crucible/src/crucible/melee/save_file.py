@@ -170,7 +170,7 @@ def in_todays_form(raw: dict[str, object]) -> dict[str, object]:
         return found
     # The civilization that was played is the main one, and no screen could open a run then.
     before = cast("dict[str, object]", found.get("mixing", {}))
-    kept = {"civ": before.get("civ", FIRST), "mixes": [], "raised": {}, "beaten": {}}
+    kept: dict[str, object] = {"civ": before.get("civ", FIRST), "mixes": [], "raised": {}, "beaten": {}}
     kept["unlocked"] = before.get("unlocked", [])
     return {**found, "mixing": kept, "run": None}
 
