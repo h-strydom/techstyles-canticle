@@ -1,5 +1,6 @@
 """Your Civs as the screen asks for it: the words of each place and piece, and what the player does with them."""
 
+from dataclasses import replace
 from functools import cached_property
 from typing import final
 
@@ -9,6 +10,7 @@ from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
 from crucible.melee.save import Save
 from crucible.mixing import beside, change, facts, limits, lost
+from crucible.mixing.double import in_all
 from crucible.mixing.have import Have, have, main_civ
 from crucible.mixing.places import ADDABLE, Place, best
 from crucible.mixing.stock import Stock
@@ -70,6 +72,13 @@ class Civs:
             return piece.technology, card.split(" Age). ", 1)[-1]
         return "", card.replace(TEAM, "") if piece.slot == "team" else card  # labelled as a team bonus
 
+    def _counted(self, slot: Place) -> Piece:
+        """Give the piece of a place with the numbers that the game is given, where it counts twice."""
+        if not slot.twice:
+            return slot.piece
+        given = in_all(slot.piece.versions[slot.version], self._stock.catalogue.prices)
+        return replace(slot.piece, versions={**slot.piece.versions, slot.version: given})
+
     def _gone_with(self, save: Save, slot: Place) -> str:
         """Name your unit if it is swapped out and this own technology of yours goes with it.
 
@@ -121,7 +130,7 @@ class Civs:
         piece = slot.piece
         kind = KINDS[slot.own.slot]
         label = f"{slot.own.age.capitalize()} tech" if kind == "ut" else LABELS[kind]
-        name, text = self._said(piece, slot.version)
+        name, text = self._said(self._counted(slot), slot.version)
         if gone := self._gone_with(save, slot):
             text = f"{text}. Gone while your {gone} is swapped out."
         tiers: tuple[values.Level, ...] = (

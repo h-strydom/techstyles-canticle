@@ -15,6 +15,7 @@ from run_rules import RULES
 from crucible import window
 from crucible.melee import save_file
 from crucible.mixing.model import Mixing
+from crucible.run.rules import Rules
 from crucible.screen import start
 
 _SECONDS = 20  # a door that waits for a lock that it holds never comes back
@@ -41,11 +42,17 @@ def answer(door: Callable[[], object]) -> object:
 @pytest.fixture
 def table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> window.Table:
     """Open a save with Crowns, two civilizations, a Glory upgrade and a run that waits."""
-    monkeypatch.setattr(start, "Rules", lambda *_, **__: RULES)  # the made-up themes of the tests fill a run
+
+    def made_up(*_given: object, **_named: object) -> Rules:
+        return RULES
+
+    monkeypatch.setattr(start, "Rules", made_up)  # the made-up themes of the tests fill a run
     _ = start.desk(None, tmp_path, POOL_FILE).new_game()
     saved = next(tmp_path.rglob("*.json"))
     upgrades = {"second_thoughts": 1, "granary": 1, "lives": 1, "swaps": 1, "civ_bonuses": 1, "unique_techs": 5}
-    save = replace(save_file.read(saved).save, purse={"crowns": 30}, upgrades=upgrades, runs=1)
+    read = save_file.read(saved).save
+    assert read
+    save = replace(read, purse={"crowns": 30}, upgrades=upgrades, runs=1)
     save_file.write(replace(save, mixing=Mixing(unlocked=("Franks",))), saved)
     found = window.Table(start.desk(None, tmp_path, POOL_FILE))
     _ = found.open(saved.stem)

@@ -7,21 +7,21 @@ from crucible.give.commands import commands
 from crucible.give.model import Change, Command
 from crucible.give.take import effects_of, removal
 from crucible.mixing import lost
-from crucible.mixing.double import again
+from crucible.mixing.double import Prices, again
 from crucible.mixing.model import Mix, Mixing
 from crucible.mixing.places import Place, in_order, standing
 from crucible.mixing.stock import Stock
 
 
-def _given(place: Place) -> tuple[Effect, ...]:
+def _given(place: Place, prices: Prices) -> tuple[Effect, ...]:
     """Give what the script gives of one place, a second time over where it counts twice."""
     effects = effects_of(replace(place.piece, age=place.age), place.version)
     once = effects if place.replaced or place.added else ()  # the own one in Normal is there already
-    return once + (again(effects) if place.twice else ())
+    return once + (again(effects, prices) if place.twice else ())
 
 
 def _commands(stock: Stock, place: Place) -> list[Command]:
-    found = [c for effect in _given(place) for c in commands(stock.catalogue, effect)]
+    found = [c for effect in _given(place, stock.catalogue.prices) for c in commands(stock.catalogue, effect)]
     if place.piece.slot != "team":
         return found
     # A team bonus is the allies' too, as the game does it with a civilization's own.
