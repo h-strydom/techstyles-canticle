@@ -306,3 +306,52 @@ def test_an_ally_of_your_own_civilization_keeps_the_team_bonus_that_you_swapped(
     assert all(isinstance(each, Change) and each.shared for each in taken)
     # What stands in its place is the allies' too, whoever they are.
     assert any(isinstance(each, Change) and each.shared for each in found)
+
+
+def _unshown(made_up: Stock, *keys: str) -> Stock:
+    """Give the stock with the Normal version of these pieces never shown, and their removal shown all the same."""
+    return replace(
+        made_up, offered=made_up.offered - {(key, "normal") for key in keys}, removable=made_up.removable | set(keys)
+    )
+
+
+def _technologies(made_up: Stock, civ: str = "Britons") -> dict[str, str]:
+    return {each.age: each.key for each in made_up.own(civ) if each.slot == "technology"}
+
+
+def test_an_age_is_not_moved_of_a_technology_that_no_match_showed_given(made_up: Stock) -> None:
+    save = rich(unique_techs=5, grand_design=3)
+    castle = _technologies(made_up)["castle"]
+    stock = _unshown(made_up, castle)
+
+    with pytest.raises(ValueError, match="Not seen working"):
+        _ = change.set_age(save, stock, mine(save), castle, "imperial")
+
+
+def test_a_moved_age_is_left_out_once_its_proof_is_gone(made_up: Stock) -> None:
+    save = rich(unique_techs=4, grand_design=3)
+    civ, ages = next(
+        (civ, ages)
+        for civ in sorted(EVERY)
+        if len(ages := _technologies(made_up, civ)) == 2  # both ages, and each shown given
+        if all((key, "normal") in made_up.offered for key in ages.values())
+    )
+    save = replace(save, mixing=Mixing(civ=civ, main=civ))
+    stock = replace(made_up, removable=made_up.removable | set(ages.values()))
+    moved = change.set_age(save, stock, mine(save), ages["castle"], "imperial")
+    assert yours(moved.mixing, stock).commands
+
+    later = _unshown(stock, ages["castle"])
+
+    # Both go back, as one alone would leave two technologies of one age.
+    assert not yours(moved.mixing, later).commands
+
+
+def test_a_bonus_counts_once_again_when_its_proof_is_gone(made_up: Stock) -> None:
+    save = rich(twice_blessed=1, grand_design=3)
+    base = _doubled(made_up, save)
+    after = beside.twice(save, made_up, mine(save), base)
+
+    later = replace(made_up, offered=made_up.offered - {(base, "normal")})
+
+    assert not yours(after.mixing, later).commands

@@ -159,9 +159,17 @@ def set_age(save: Save, stock: Stock, have: Have, base: str, age: str) -> Save:
         raise ValueError("Only a unique tech has an age.")
     if slot.own.slot not in have.places:
         raise ValueError(NOT_OPEN)
-    mix = _aged(stock, save.mixing, _exchanged(stock, have, save.mixing, slot, age))
-    if said := limits.not_open(have, standing(stock, save.mixing, mix), slot.own.slot):
+    ages = _exchanged(stock, have, save.mixing, slot, age)
+    mix = _aged(stock, save.mixing, ages)
+    now = places(stock, save.mixing, save.mixing.civ)
+    # What the level does not allow is said first, as if every technology could be delivered.
+    shown = replace(stock, offered=stock.offered | {(each.piece.key, each.version) for each in now})
+    if said := limits.not_open(have, standing(shown, save.mixing, mix), slot.own.slot):
         raise ValueError(said)
+    for each in now:
+        moved = ages.get(each.own.key, each.piece.age) != each.piece.age
+        if moved and (each.piece.key, each.version) not in stock.offered:
+            raise ValueError(UNSEEN)  # in another age the script gives it
     return _kept(save, mix)
 
 
