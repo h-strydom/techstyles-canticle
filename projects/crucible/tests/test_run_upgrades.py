@@ -221,7 +221,7 @@ def test_all_in_is_spent_once_its_battle_was_fought_and_lost_with_a_life_left(tm
     for place in (0, 1):
         with pytest.raises(ValueError, match="one battle"):
             _ = crown.all_in(after, RULES, place)
-    assert not run_crown.actions(after.run, RULES, NUMERALS)
+    assert not run_crown.actions(after, RULES, NUMERALS)
 
 
 def test_all_in_does_not_leave_a_battle_that_is_out() -> None:
@@ -230,14 +230,14 @@ def test_all_in_does_not_leave_a_battle_that_is_out() -> None:
     with pytest.raises(ValueError, match="being fought"):
         _ = crown.all_in(save, RULES, 1)
     assert save.run
-    assert not run_crown.actions(save.run, RULES, NUMERALS)
+    assert not run_crown.actions(save, RULES, NUMERALS)
 
 
 def test_the_dialog_says_on_which_battle_all_in_stands() -> None:
     save = crown.all_in(_with(all_in=1), RULES, 2)
     assert save.run
 
-    found = next(each for each in run_crown.actions(save.run, RULES, NUMERALS) if each.id == "all_in")
+    found = next(each for each in run_crown.actions(save, RULES, NUMERALS) if each.id == "all_in")
 
     assert found.name == "All In on Battle III: x2 pay, one difficulty higher"
     assert found.left == 0  # nothing more to put it on; it can be moved

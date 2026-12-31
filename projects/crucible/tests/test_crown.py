@@ -272,19 +272,19 @@ def test_a_lost_art_is_opened_in_the_imperial_age_and_only_one_that_you_lack(mad
 def test_a_run_offers_what_was_bought_and_no_more() -> None:
     save = opened()
     assert save.run
-    assert run_crown.actions(save.run, RULES, NUMERALS) == ()
+    assert run_crown.actions(save, RULES, NUMERALS) == ()
 
     bought = {"swaps": 1, "retheme": 1, "bans": 1, "first_boon": 1, "all_in": 1}
     run = replace(save.run, upgrades=bought)
 
-    found = {each.id: each for each in run_crown.actions(run, RULES, NUMERALS)}
+    found = {each.id: each for each in run_crown.actions(replace(save, run=run), RULES, NUMERALS)}
     assert set(found) == set(bought)
     swapped = run_crown.use(replace(save, run=run), RULES, "swaps", "0")
     assert swapped.run
-    assert "swaps" not in {each.id for each in run_crown.actions(swapped.run, RULES, NUMERALS)}
+    assert "swaps" not in {each.id for each in run_crown.actions(swapped, RULES, NUMERALS)}
     started = progress.play(replace(save, run=run), RULES)
     assert started.run
-    assert {each.id for each in run_crown.actions(started.run, RULES, NUMERALS)} == {"all_in"}
+    assert {each.id for each in run_crown.actions(started, RULES, NUMERALS)} == {"all_in"}
 
 
 def test_a_new_theme_where_there_is_no_other_is_said_and_uses_nothing_up() -> None:

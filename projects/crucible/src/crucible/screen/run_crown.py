@@ -5,7 +5,7 @@ from collections.abc import Callable, Sequence
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.yours import yours
-from crucible.run import crown
+from crucible.run import crown, progress
 from crucible.run.model import Run
 from crucible.run.picks import boons, offerable_now
 from crucible.run.rules import Rules
@@ -27,7 +27,7 @@ def _boon(name: str, fallback: str) -> str:
     return f"{title.title}: {fallback}" if title else fallback
 
 
-def _choices(run: Run, rules: Rules, name: str, numerals: Sequence[str]) -> list[RunChoice]:
+def _choices(save: Save, run: Run, rules: Rules, name: str, numerals: Sequence[str]) -> list[RunChoice]:
     battles = [f"Battle {numerals[place]}" for place in range(len(run.battles))]
     if name == "swaps":
         return [RunChoice(str(place), battles[place]) for place in range(len(run.battles))]
@@ -39,11 +39,11 @@ def _choices(run: Run, rules: Rules, name: str, numerals: Sequence[str]) -> list
     if name == "bans":
         return [RunChoice(each.id, _boon(each.id, each.name)) for each in boons(rules) if each.id not in run.banned]
     if name == "first_boon":
-        mine = yours(run.mixing, rules.stock)
+        mine = yours(save.mixing, rules.stock)  # the run takes on its civilization when it starts
         found = offerable_now(rules, run, mine)
         return [RunChoice(each.id, _boon(each.id, each.name)) for each in found]
     later = [place for place in range(run.stage, len(run.battles)) if not (place == run.stage and run.mark)]
-    return [RunChoice(str(place), battles[place]) for place in later]
+    return [RunChoice(str(place), battles[place]) for place in later if progress.has_room(run, place)]
 
 
 def _left(run: Run, rules: Rules, name: str) -> int:
@@ -70,8 +70,11 @@ def _all_in(run: Run, rules: Rules, said: str, numerals: Sequence[str]) -> tuple
     return f"{name} on Battle {numerals[run.all_in - 1]}: {gives}", 0
 
 
-def actions(run: Run, rules: Rules, numerals: Sequence[str]) -> tuple[RunCrown, ...]:
-    """Give what can be used on this run now. All but All In end when the run is started."""
+def actions(save: Save, rules: Rules, numerals: Sequence[str]) -> tuple[RunCrown, ...]:
+    """Give what can be used on the run now. All but All In end when the run is started."""
+    run = save.run
+    if run is None:
+        return ()
     found: list[RunCrown] = []
     for name, said in _NAMES.items():
         if name == "all_in":
@@ -79,7 +82,7 @@ def actions(run: Run, rules: Rules, numerals: Sequence[str]) -> tuple[RunCrown, 
         else:
             left = 0 if run.started else _left(run, rules, name)
             shown = (said, left) if left > 0 else None
-        if shown and (choices := _choices(run, rules, name, numerals)):
+        if shown and (choices := _choices(save, run, rules, name, numerals)):
             found.append(RunCrown(name, *shown, tuple(choices)))
     return tuple(found)
 

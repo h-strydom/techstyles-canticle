@@ -246,7 +246,7 @@ class RunTable:
             action="Start the run" if not run.started else f"Play battle {NUMERALS[run.stage]}",
             prizes=len(save.prizes),
             brings_item=self._brings_item(save),
-            crown=run_crown.actions(run, self._rules, NUMERALS),
+            crown=run_crown.actions(save, self._rules, NUMERALS),
         )
 
     def _wins(self) -> int:

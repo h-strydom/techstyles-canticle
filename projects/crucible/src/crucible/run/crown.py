@@ -14,7 +14,7 @@ from crucible.melee.yours import yours
 from crucible.run.deal import deal, fits, map_of
 from crucible.run.model import Run
 from crucible.run.picks import boons, offerable_now
-from crucible.run.progress import asked, raised
+from crucible.run.progress import has_room, with_room
 from crucible.run.rules import Rules
 
 _TRIES = 200  # seeds from which the other map of a swap is taken
@@ -115,7 +115,7 @@ def first_boon(save: Save, rules: Rules, boon: str) -> Save:
     found = next((each for each in free if each.id == boon), None)
     if found is None:
         raise ValueError(f"There is no boon {boon} to take.")
-    return replace(save, run=replace(run, picks=(chosen(found),)))
+    return replace(save, run=with_room(replace(run, picks=(chosen(found),))))
 
 
 def all_in(save: Save, rules: Rules, place: int) -> Save:
@@ -128,7 +128,6 @@ def all_in(save: Save, rules: Rules, place: int) -> Save:
         raise ValueError("The battle with All In is being fought.")
     if not run.stage <= place < len(run.battles) or (place == run.stage and run.mark):
         raise ValueError("Only a battle that is still to come can be picked.")
-    played = asked(run, run.battles[place].difficulty)  # Greedy already asks a step more
-    if raised(played) == played:
+    if not has_room(run, place):  # Greedy already asks a step more
         raise ValueError("Nothing is one step higher than this difficulty.")
     return replace(save, run=replace(run, all_in=place + 1))

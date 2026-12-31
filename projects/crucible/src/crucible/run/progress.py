@@ -67,8 +67,7 @@ def set_difficulty(save: Save, difficulty: str) -> Save:
     if run.started or difficulty not in DIFFICULTIES:
         raise ValueError(f"The difficulty of this run cannot be set to {difficulty}.")
     battles = tuple(replace(each, difficulty=difficulty) for each in run.battles)
-    all_in = 0 if difficulty == DIFFICULTIES[-1] else run.all_in  # nothing is one step above the highest
-    return replace(save, run=replace(run, battles=battles, all_in=all_in))
+    return replace(save, run=with_room(replace(run, battles=battles)))
 
 
 def _own_civilization(mixing: Mixing) -> Mixing:
@@ -183,7 +182,7 @@ def pick(save: Save, stage: int, place: int, rules: Rules) -> Save:
     run = save.run
     if run is None or stage != run.stage or not 0 <= place < len(run.cards):
         return save
-    return replace(save, run=picked(rules, run, place))
+    return replace(save, run=with_room(picked(rules, run, place)))
 
 
 def claim(save: Save, place: int, rules: Rules) -> Save:
@@ -218,8 +217,25 @@ def next_difficulty(run: Run) -> str:
 
 
 def chosen_difficulty(run: Run, shown: str) -> str:
-    """Give the difficulty to set on the run, so that the next battle shows `shown`: Greedy raises what is set."""
-    return DIFFICULTIES[max(DIFFICULTIES.index(shown) - 1, 0)] if _greedy(run) else shown
+    """Give the difficulty to set on the run, so that the next battle shows `shown`.
+
+    Greedy and All In on that battle each raise what is set by a step.
+    """
+    steps = _greedy(run) + (run.all_in == run.stage + 1)
+    return DIFFICULTIES[max(DIFFICULTIES.index(shown) - steps, 0)]
+
+
+def has_room(run: Run, place: int) -> bool:
+    """Say whether All In could play this battle a step higher."""
+    found = asked(run, run.battles[place].difficulty)
+    return raised(found) != found
+
+
+def with_room(run: Run) -> Run:
+    """Take All In off a battle that is still to come and that it cannot raise any more. It is then not spent."""
+    if run.all_in > run.stage and not has_room(run, run.all_in - 1):
+        return replace(run, all_in=0)
+    return run
 
 
 def _share(rewards: list[Reward], percent: int) -> list[Reward]:
@@ -250,7 +266,7 @@ def _paid(run: Run, result: Result, rules: Rules) -> tuple[Rolled, list[Reward]]
     battle = run.battles[run.stage]
     battle = replace(battle, difficulty=asked(run, battle.difficulty))
     played = result.difficulty if result.difficulty in DIFFICULTIES else ""
-    twice = run.all_in == run.stage + 1 and bool(played)
+    twice = run.all_in == run.stage + 1 and bool(played) and has_room(run, run.stage)
     twice = twice and DIFFICULTIES.index(played) >= DIFFICULTIES.index(raised(battle.difficulty))
     if played and not twice:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=played)
