@@ -20,7 +20,7 @@ def _tile(at: Start, number: int) -> tuple[int, int]:
     return at[number % len(at)]
 
 
-def _line(command: Command, player: int, at: Start, given: int) -> list[str]:
+def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
     if isinstance(command, Change):
         value = f"{command.value:.6f}"
         return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"]
@@ -45,7 +45,7 @@ def script(gifts: Mapping[int, Sequence[Command]], starts: Mapping[int, Start], 
             flags.append(f"bool {flag} = false;")
             body: list[str] = []
             for each in (c for c in all_of_his if c.age == age):
-                body += _line(each, player, starts[player], given)
+                body += line(each, player, starts[player], given)
                 given += each.count if isinstance(each, Gift) else 0
             condition = f"({flag} == false) && (xsPlayerAttribute({player}, cAttributeCurrentAge) >= {age}.0)"
             steps += [f"    if ({condition}) {{", f"        {flag} = true;"]

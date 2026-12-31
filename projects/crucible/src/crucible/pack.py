@@ -12,6 +12,11 @@ from collections.abc import Callable, Sequence
 from importlib.resources import files
 from pathlib import Path
 
+from crucible import packed_proofs
+from crucible.civs import load as civs
+from crucible.melee import pool
+from crucible.screen import start
+
 NAME = "Crucible"
 # What is read as a file at run time, or imported by a name in a string.
 BROUGHT = (
@@ -29,6 +34,17 @@ def _run(command: Sequence[str]) -> int:
     return subprocess.run(command, check=False).returncode
 
 
+def _list_proofs(folder: Path, repository: Path) -> str:
+    """Write the list of proofs that the packed program reads. Give what stops the packing, or nothing."""
+    try:
+        found = packed_proofs.checked(civs.load(), pool.load(), repository)
+    except packed_proofs.LapsedProofError as problem:
+        return str(problem)
+    packed_proofs.write(folder / "build" / packed_proofs.FILE_NAME, found)
+    print(f"Proofs: {len(found)} matches that are named in result files.")
+    return ""
+
+
 def command(folder: Path) -> list[str]:
     """Return the call of PyInstaller. It writes only into `dist` and `build` in this folder."""
     letters = folder.parents[1] / "borrowed" / "tex-gyre-pagella"
@@ -44,6 +60,7 @@ def command(folder: Path) -> list[str]:
         f"--specpath={folder / 'build'}",
         *BROUGHT,
         *licences,
+        f"--add-data={folder / 'build' / packed_proofs.FILE_NAME}{os.pathsep}crucible",
         str(files("crucible") / "__main__.py"),
     ]
 
@@ -54,6 +71,9 @@ def main(run: Run = _run, folder: Path | None = None) -> int:
     if not folder.is_dir():
         print("Run this in the top folder of Canticle.")
         return 2
+    if problem := _list_proofs(folder, start.results_folder()):
+        print(problem)
+        return 1
     if run(["uv", "run", "pages"]):
         print("The screens could not be built.")
         return 1
@@ -61,12 +81,12 @@ def main(run: Run = _run, folder: Path | None = None) -> int:
         print("PyInstaller failed. Its last lines above say why.")
         return 1
     packed = folder / "dist" / (f"{NAME}.exe" if sys.platform == "win32" else NAME)
-    for start in ("first", "second"):
+    for turn in ("first", "second"):
         began = time.monotonic()
         if run([str(packed), "--self-test"]):
-            print(f"The packed file failed its self-test at the {start} start.")
+            print(f"The packed file failed its self-test at the {turn} start.")
             return 1
-        print(f"Self-test, {start} start: {time.monotonic() - began:.1f} s")
+        print(f"Self-test, {turn} start: {time.monotonic() - began:.1f} s")
     print(f"{packed}: {packed.stat().st_size / 1_000_000:.1f} MB")
     print(f"SHA-256: {hashlib.sha256(packed.read_bytes()).hexdigest()}")
     return 0

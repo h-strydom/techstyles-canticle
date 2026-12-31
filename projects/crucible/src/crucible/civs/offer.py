@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from dataclasses import asdict
+from functools import lru_cache
 from pathlib import Path
 from typing import cast
 
@@ -34,14 +35,31 @@ def _names(text: str, match: str) -> bool:
     return bool(match) and re.search(rf"(?<![\w-]){re.escape(match)}(?![\w-]|\.\w)", text) is not None
 
 
+@lru_cache
+def _listed(packed: Path) -> frozenset[tuple[str, str]]:
+    """Read what the packing found in the result files, each as the file and the match."""
+    listed = cast("list[list[str]]", json.loads(packed.read_text(encoding="utf-8")))
+    return frozenset((results, match) for results, match in listed)
+
+
+def _written(proof: Proof, repository: Path) -> bool:
+    """Say whether the result file names the match. The packed program has the list of its packing instead."""
+    if repository.is_file():
+        return (proof.results, proof.match) in _listed(repository)
+    results = repository / proof.results
+    return results.is_file() and _names(results.read_text(encoding="utf-8"), proof.match)
+
+
 def fault(proof: Proof | None, effects: tuple[Effect, ...] | None, repository: Path) -> str:
-    """Say what is wrong with a proof, or nothing. `effects` is None where a match only had to show a player."""
+    """Say what is wrong with a proof, or nothing. `effects` is None where a match only had to show a player.
+
+    `repository` is the top folder of the repository, or the list of the packed program.
+    """
     if proof is None:
         return "was not seen in the game"
     if effects is not None and proof.effects != digest(effects):
         return "has other effects than the match showed"
-    results = repository / proof.results
-    if not results.is_file() or not _names(results.read_text(encoding="utf-8"), proof.match):
+    if not _written(proof, repository):
         return f"names a result that is not there: {proof.match} in {proof.results}"
     return ""
 

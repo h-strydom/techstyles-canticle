@@ -3,6 +3,7 @@
 from dataclasses import replace
 from pathlib import Path
 
+from crucible import packed_proofs
 from crucible.civs import load as civs
 from crucible.melee import pool, prices
 from crucible.mixing.stock import stock, unproven
@@ -17,9 +18,11 @@ from crucible.session import Session
 def results_folder() -> Path:
     """Return the top folder of the repository, where the result files of the proofs are.
 
-    The packed file has none, and gets the folder of this file, in which no result is.
+    The packed program has none. It gets the list that its packing wrote, and without one a folder with no result.
     """
     here = Path(__file__)
+    if (listed := here.parents[1] / packed_proofs.FILE_NAME).is_file():
+        return listed
     return next((each for each in here.parents if (each / "research").is_dir()), here.parent)
 
 

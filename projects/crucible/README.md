@@ -50,7 +50,7 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 ### Proofs in the packed file
 
-Proposed and not built: `crucible-pack` checks every proof against the result files, as `offered` does now, and writes what passed into one data file that the packed program reads. The program then needs no result files, and packing fails if a proof no longer holds.
+The packed program has no result files. `crucible-pack` checks every proof against them, of the pool and of the pieces, and writes each result file and match that they name into one list that the program carries. Where the repository opens the result file, the program looks the proof up there; effects, targets and the version of the game are checked as always. Packing fails, and names each, when a proof does not hold.
 
 ## Saves
 
@@ -84,7 +84,7 @@ and yield in `melee/data/prices.json`, to be tuned while playing.
 
 **Glory Store.** The owner's 40 upgrades, their values and prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. `values` says what each level gives in all, on top of `base`; an endless upgrade adds `then` for each level past them, and one with a mastery ends and can be mastered once. Prices are first guesses.
 
-**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. Nothing was seen yet, so the store sells nothing to a real save and has no entry; with sample data it sells all that can be given. Set `seen` once a match below has shown it.
+**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. Nothing was seen yet, so the store sells nothing to a real save and has no entry; with sample data it sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
 
 Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500 (the 100 is the player's alone: computer players start with 200, as in the original), a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder), who works faster counted in. Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
 
@@ -269,6 +269,19 @@ Without units it writes two matches, with Huskarl and Tarkan, then Ratha and Kon
 `uv run python -m crucible.bench arrival --out FOLDER [goths/huskarl]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
 
 What a proof does not show: any price, neither of training a unit nor of its Elite research, that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
+
+## Test matches of the Grand Melee
+
+A battle can only be rolled from enemies, goals and modifiers that a match has shown. These matches show many at once. The rules that judge them are in [decision 0047](../../standards/decisions/0047-crucible-melee-seen-in-shared-matches.md).
+
+```
+uv run python -m crucible.melee.seen make --out FOLDER                  # fourteen civilizations, two matches
+uv run python -m crucible.melee.seen make --rest --out FOLDER           # all others, six matches
+uv run python -m crucible.melee.seen make Franks Goths --out FOLDER     # these, filled up to seven
+uv run python -m crucible.melee.seen read FOLDER/canticle-melee-1.plan.json PROFILE/canticle-melee-1.xsdat --game 101.103.57257
+```
+
+Copy a scenario into `resources/_common/scenario` of the player's folder, start it in Single Player on Hard, and watch nothing: the chat says "Seen: the modifiers are read" after some seconds, the minute every five minutes, and "Seen: done" after 26 minutes of the game. Then leave, and keep `profile/canticle-melee-1.xsdat`. `read` needs the plan that was written with the scenario. When a trap passed or the match was left early, it keeps the numbers as `proofs/melee-NUMBER-not-judged.json` and writes no proof. It writes the record to `proofs/` and the proofs into `melee/data/pool.json`. Commit both.
 
 ## Start it
 

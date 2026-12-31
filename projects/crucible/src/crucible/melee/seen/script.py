@@ -1,0 +1,176 @@
+"""Writes the XS of a match: it reads the numbers, gives the modifiers, and reads once a minute how each one does.
+
+The file has the form of the bench's: magic, version and mark, then records of line, stage and value, and a record of
+line -1 closes its stage. So `bench/result.py` reads it, and a file that is cut short gives only whole stages.
+"""
+
+from crucible.bench.measures import ATTRIBUTE, COUNT, RESOURCE
+from crucible.bench.reading import MAGIC, VERSION
+from crucible.civs.load import Catalogue
+from crucible.give.commands import commands
+from crucible.give.script import Start
+from crucible.give.script import line as give_line
+from crucible.melee.pool import Pool
+from crucible.melee.seen.plan import (
+    AFTER,
+    ALL_GONE,
+    AT_ONCE,
+    BEFORE,
+    END,
+    FIRST_GONE,
+    KINGS_GONE,
+    MINUTE,
+    PLAY,
+    Plan,
+)
+
+GIVE_AT = 5  # seconds of the game
+# Seconds of the game at which the triggers act, and at which the script reads what came of it.
+KINGS_FALL_AT = END * 60 + 5  # also when a second Town Center is made for those who will be razed
+FIRST_FALLS_AT = KINGS_FALL_AT + 20
+ALL_FALL_AT = KINGS_FALL_AT + 40
+_READ_AFTER = 15  # seconds: an enemy who is out is cleared after three
+_PER_FUNCTION = 40  # A long function is a risk that no source speaks of.
+
+
+def _chunks(body: list[str]) -> list[list[str]]:
+    return [body[first : first + _PER_FUNCTION] for first in range(0, len(body), _PER_FUNCTION)]
+
+
+# One short function for each kind of number, so that a match with thousands of them stays a small script.
+_READERS = {
+    ATTRIBUTE: ("seenAttribute", "xsGetObjectAttribute(p, number, attribute, damage)"),
+    RESOURCE: ("seenResource", "xsPlayerAttribute(p, number)"),
+    COUNT: ("seenCount", "xsGetObjectCount(p, number)"),
+}
+
+
+def _readers() -> list[str]:
+    text: list[str] = []
+    for name, call in _READERS.values():
+        given = "int line = 0, int stage = 0, int p = 1, int number = 0, int attribute = 0, int damage = -1"
+        text += [f"void {name}({given}) {{", "    float v = 0.0;", f"    v = v + {call};"]
+        text += ["    xsWriteInt(line);", "    xsWriteInt(stage);", "    xsWriteFloat(v);", "}"]
+    return text
+
+
+def _numbers(found: Plan) -> list[str]:
+    """Give the function that writes all numbers at a stage."""
+    body: list[str] = []
+    for number, read in enumerate(found.lines):
+        name, _ = _READERS[read.key.kind]
+        key = read.key
+        rest = f"{read.player}, {key.number}, {key.attribute}, {key.damage_class or -1}"
+        body.append(f"{name}({number}, stage, {rest});")
+    text = _readers()
+    parts = _chunks(body)
+    for part, chunk in enumerate(parts):
+        text += [f"void seenNumbersPart{part}(int stage = 0) {{", *(f"    {each}" for each in chunk), "}"]
+    text += ["void seenNumbers(int stage = 0) {", "    xsCreateFile(true);"]
+    text += [f"    seenNumbersPart{part}(stage);" for part in range(len(parts))]
+    return [*text, *_close(), "}"]
+
+
+def _close() -> list[str]:
+    return ["    xsWriteInt(-1);", "    xsWriteInt(stage);", "    xsWriteFloat(0.0);", "    xsCloseFile();"]
+
+
+def _play(found: Plan) -> list[str]:
+    """Give the function that writes how each player is doing."""
+    attributes = {
+        "age": "cAttributeCurrentAge",
+        "villagers": "cAttributeCivilianPopulation",
+        "soldiers": "cAttributeMilitaryPopulation",
+        "kills": "cAttributeKills",
+        "razings": "cAttributeRazings",
+    }
+    text: list[str] = []
+    for player in range(1, len(found.civs) + 1):
+        text += [f"void seenPlay{player}(int stage = 0) {{", "    float v = 0.0;"]
+        for what in PLAY:
+            if what == "out":
+                call = f"xsTriggerVariable({player - 1})"
+            elif what.startswith("tc"):
+                call = f"xsGetObjectCount({player}, {what.removeprefix('tc')})"
+            elif what == "buildings":
+                call = f"xsGetObjectCount({player}, cBuildingClass)"
+            else:
+                call = f"xsPlayerAttribute({player}, {attributes[what]})"
+            text += ["    v = 0.0;", f"    v = v + {call};", f"    xsWriteInt({found.play_line(player, what)});"]
+            text += ["    xsWriteInt(stage);", "    xsWriteFloat(v);"]
+        text.append("}")
+    text += ["void seenPlay(int stage = 0) {", "    xsCreateFile(true);"]
+    text += [f"    seenPlay{player}(stage);" for player in range(1, len(found.civs) + 1)]
+    return [*text, *_close(), "}"]
+
+
+def _gifts(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Start]) -> list[str]:
+    """Give one function for each modifier and level, for any player, and the function that gives all of them.
+
+    Units are made for one player at a known place, so their lines name him.
+    """
+    modifiers = {each.id: each for each in pool.modifiers}
+    text: list[str] = []
+    calls: list[str] = []
+    made: set[str] = set()
+    units = 0
+    for each in (g for g in found.given if not g.withheld):
+        effects = modifiers[each.id].effects * each.level
+        given = [command for effect in effects for command in commands(catalogue, effect)]
+        of_units = any(effect.do == "start_units" for effect in effects)
+        name = f"seenGive_{each.id}_{each.level}" + (f"_for{each.player}" if of_units else "")
+        calls.append(f"    {name}({each.player});")
+        if name in made:
+            continue
+        made.add(name)
+        body: list[str] = []
+        for command in given:
+            who = each.player if of_units else "p"
+            body += give_line(command, who, starts[each.player], units)
+            units += getattr(command, "count", 0)
+        parts = _chunks(body)
+        for part, chunk in enumerate(parts):
+            text += [f"void {name}Part{part}(int p = 1) {{", *(f"    {one}" for one in chunk), "}"]
+        text += [f"void {name}(int p = 1) {{", *(f"    {name}Part{part}(p);" for part in range(len(parts))), "}"]
+    return [*text, "void seenGive() {", *calls, "}"]
+
+
+def _difficulty(found: Plan) -> list[str]:
+    text = ["void seenDifficulty(int stage = 0) {", "    float v = 0.0;", "    v = v + xsGetDifficulty();"]
+    text += ["    xsCreateFile(true);", f"    xsWriteInt({found.difficulty_line()});"]
+    return [*text, "    xsWriteInt(stage);", "    xsWriteFloat(v);", *_close(), "}"]
+
+
+def _steps() -> list[tuple[int, list[str]]]:
+    steps = [
+        (GIVE_AT, [f"seenDifficulty({BEFORE});", f"seenNumbers({BEFORE});", "seenGive();", f"seenNumbers({AT_ONCE});"]),
+        (GIVE_AT + 1, [f"seenNumbers({AFTER});", 'xsChatData("Seen: the modifiers are read.");']),
+    ]
+    for minute in range(1, END + 1):
+        said = [f'xsChatData("Seen: minute {minute} of {END}.");'] if minute % 5 == 0 else []
+        steps.append((minute * 60, [f"seenPlay({MINUTE + minute});", *said]))
+    done = 'xsChatData("Seen: done. You can leave the match.");'
+    ends = [(KINGS_FALL_AT, KINGS_GONE), (FIRST_FALLS_AT, FIRST_GONE), (ALL_FALL_AT, ALL_GONE)]
+    steps += [(second + _READ_AFTER, [f"seenPlay({stage});"]) for second, stage in ends]
+    steps[-1][1].append(done)
+    return steps
+
+
+def script(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Start]) -> str:
+    """Return the script of a match. `starts` says where each player's gifts stand."""
+    text = [
+        "int seenStep = 0;",
+        *_difficulty(found),
+        *_numbers(found),
+        *_play(found),
+        *_gifts(catalogue, pool, found, starts),
+    ]
+    text += ["rule seenRule", "    active", "    highFrequency", "{", "    int now = xsGetGameTime();"]
+    text += ["    if (seenStep == 0) {", "        xsCreateFile(false);", f"        xsWriteInt({MAGIC});"]
+    text += [f"        xsWriteInt({VERSION});", f"        xsWriteInt({found.mark});", "        xsCloseFile();"]
+    text += ["        seenStep = 1;", "    }"]
+    for place, (second, body) in enumerate(_steps(), start=1):
+        text += [f"    if ((seenStep == {place}) && (now >= {second})) {{"]
+        text += [f"        {each}" for each in body]
+        text += [f"        seenStep = {place + 1};", "    }"]
+    return "\n".join([*text, "}", ""])

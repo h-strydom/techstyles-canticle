@@ -31,7 +31,7 @@ def self_test() -> int:
         written.parent.mkdir(parents=True)
         if Session(Path(folder)).play().error or not written.is_file():
             return 1
-        if packed() and not window.SCREENS.is_file():
+        if packed() and not (window.SCREENS.is_file() and start.results_folder().is_file()):
             return 1
         _ = start.desk(Path(folder), Path(folder)).home()
     # On Windows this also loads .NET and the parts of WebView2, which the window is made of.
