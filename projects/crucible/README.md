@@ -48,6 +48,15 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 
 Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.
 
+### The King of a free for all
+
+Who killed each King is told by the report ([decision 0062](../../standards/decisions/0062-crucible-who-killed-a-king.md)). In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus before a match has shown it. That match is made and read with:
+
+```
+uv run python -m crucible.king_match write
+uv run python -m crucible.king_match read
+```
+
 ### Proofs in the packed file
 
 The packed program has no result files. `crucible-pack` checks every proof against them, of the pool and of the pieces, and writes each result file and match that they name into one list that the program carries. Where the repository opens the result file, the program looks the proof up there; effects, targets and the version of the game are checked as always. Packing fails, and names each, when a proof does not hold.

@@ -1,0 +1,22 @@
+{
+ "guess": "The numbers of the game that a feat or an achievement counts. None was seen in a match yet, so none is used. A number counts once it names the result file and the match that showed it, as \"proof\": {\"results\": \"...\", \"match\": \"...\"}. For kills and razings the match has to show that what a goal clears away is taken off.",
+ "numbers": {
+  "kills": {},
+  "razings": {},
+  "king_killed_by": {},
+  "food_gathered": {},
+  "wood_gathered": {},
+  "gold_gathered": {},
+  "stone_gathered": {},
+  "villagers_created": {},
+  "technologies": {},
+  "most_relics": {},
+  "explored": {},
+  "most_military": {},
+  "buildings_lost": {},
+  "units_lost": {},
+  "most_unique_units": {},
+  "relics": {},
+  "age": {}
+ }
+}

@@ -4,6 +4,7 @@ from dataclasses import dataclass, replace
 
 from crucible.battle import new_mark
 from crucible.feats import pay as feats
+from crucible.field import YOU
 from crucible.melee.fought import Fought, Taken
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pay import Reward, lost, won
@@ -13,6 +14,7 @@ from crucible.melee.purse import paid_into
 from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.save import Save
 from crucible.report import Tally
+from crucible.report_numbers import KILLER
 
 
 @dataclass(frozen=True)
@@ -94,6 +96,12 @@ def load_again(save: Save) -> Save:
     return replace(save, mark=new_mark())
 
 
+def _kings_taken(battle: Rolled, taken: Taken, players: tuple[Tally, ...]) -> list[int]:
+    """Name the places of the enemies whose King you killed, once for each draw that this pays."""
+    enemies = players[1 + bool(battle.ally) :]
+    return [place for place, each in enumerate(enemies) if each.numbers.get(KILLER) == YOU] * taken.king_draws
+
+
 def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Reward]]:
     """Count a result once, and pay it with the feats that it reaches. A result of another load changes nothing."""
     battle = save.playing
@@ -101,10 +109,15 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         return save, []
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
-    rewards = won(battle, prices, dry=save.dry) if result.won else lost(battle, prices, defeated=result.defeated)
+    taken = save.playing_as or Taken()
+    more = _kings_taken(battle, taken, result.players)
+    if result.won:
+        rewards = won(battle, prices, dry=save.dry, more=more)
+    else:
+        rewards = lost(battle, prices, defeated=result.defeated, more=more)
     record = Fought(
         rolled=battle,
-        taken=save.playing_as or Taken(),
+        taken=taken,
         won=result.won,
         played=result.played,
         defeated=result.defeated,

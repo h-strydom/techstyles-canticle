@@ -12,11 +12,11 @@ import pytest
 from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[reportMissingTypeStubs] it has none
 from melee_battles import battle
 
-from crucible import report
 from crucible.civs import load as civs
 from crucible.give.commands import commands
 from crucible.give.model import Change
 from crucible.goals import GOALS
+from crucible.king import KingBonus
 from crucible.melee import glory, pool
 from crucible.melee.battle_of import battle_of
 from crucible.melee.model import Chosen, Enemy, Side
@@ -36,7 +36,8 @@ def every(kind: str) -> tuple[Chosen, ...]:
     return tuple(Chosen(each.id, each.name, 1, each.points) for each in modifiers)
 
 
-def test_the_script_with_every_modifier_and_eight_players_is_sound(tmp_path: Path) -> None:
+@pytest.mark.parametrize("goal", ["raze", "king"])
+def test_the_script_with_every_modifier_and_eight_players_is_sound(tmp_path: Path, goal: str) -> None:
     others = ("Franks", "Goths", "Teutons", "Japanese", "Chinese", "Persians")
     rolled = replace(
         battle(side=Side.ALLY),
@@ -44,9 +45,10 @@ def test_the_script_with_every_modifier_and_eight_players_is_sound(tmp_path: Pat
         enemies=tuple(Enemy(civ, every("curse")) for civ in others),
         globals=every("global"),
         boons=every("boon"),
-        goal="raze",
+        goal=goal,
     )
-    write(battle_of(rolled, pool.load(), 5), tmp_path / "battle.aoe2scenario")
+    bonus = KingBonus(stock=True, trickle=10, room=10, line=True, draws=1)  # every line that the script can have
+    write(replace(battle_of(rolled, pool.load(), 5), king_bonus=bonus), tmp_path / "battle.aoe2scenario")
     effects = opened(tmp_path / "battle.aoe2scenario").trigger_manager.triggers[0].effects
     script = tmp_path / "battle.xs"
     _ = script.write_text("\n".join(each.message for each in effects), encoding="utf-8")
@@ -82,7 +84,9 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
     checker = str(files("AoE2ScenarioParser") / CHECKER)
     found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
     assert found.returncode == 0, found.stdout
-    assert report.script(made.mark, made.teams) in said  # the report, of today's version, beside what is given
+    assert f"const int cMark = {made.mark};" in said  # the report beside what is given
+    assert "const int cCrucibleYours = 100;" in said
+    assert "const int cCrucibleLimit = 200;" in said
     caps_of = [scenario.player_manager.players[PlayerId(n)].population_cap for n in range(1, players + 1)]
     assert caps_of == [100, *[200] * (players - 1)]
     # Yours come in this order, age by age: the swapped unit, what was bought, then the modifiers of the battle.

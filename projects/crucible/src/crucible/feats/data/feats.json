@@ -7,7 +7,7 @@
   {"id": "victor", "name": "Victor", "counts": "wins", "text": "Win {} battles", "one": "Win a battle", "art": "war_trophies", "steps": [1, 10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]},
   {"id": "slayer", "name": "Slayer", "counts": "kills", "text": "Defeat {} units", "art": "squires", "steps": [1000, 2500, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1000000]},
   {"id": "razer", "name": "Razer", "counts": "razings", "text": "Raze {} buildings", "art": "arson", "steps": [250, 500, 1000, 2500, 5000, 10000, 25000, 50000, 100000]},
-  {"id": "kingslayer", "name": "Kingslayer", "counts": "kings", "text": "See {} enemy Kings fall", "one": "See an enemy King fall", "art": "regicide", "steps": [1, 10, 25, 50, 100, 250, 500, 1000, 2500]},
+  {"id": "kingslayer", "name": "Kingslayer", "counts": "kings", "text": "Kill {} Kings", "one": "Kill a King", "art": "regicide", "steps": [1, 10, 25, 50, 100, 250, 500, 1000, 2500]},
   {"id": "conqueror", "name": "Conqueror", "counts": "fallen", "text": "Bring down {} enemies", "one": "Bring down an enemy", "art": "conquest", "steps": [25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]},
   {"id": "streak", "name": "Streak", "counts": "streak", "text": "Win {} battles in a row", "art": "swords", "steps": [5, 10, 15, 20, 30, 40, 50, 75, 100]},
   {"id": "woodcutter", "name": "Woodcutter", "counts": "wood", "text": "Gather {} wood", "art": "wood", "steps": [100000, 250000, 500000, 1000000, 2500000, 5000000, 10000000, 25000000]},

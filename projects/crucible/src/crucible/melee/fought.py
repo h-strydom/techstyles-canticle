@@ -28,6 +28,7 @@ class Taken(Record):
     civ: str = ""  # yours
     swaps: tuple[Swapped, ...] = ()
     map: str = ""
+    king_draws: int = 0  # more draws that a King that you kill pays; 0 without the bonus for it
 
 
 @dataclass(frozen=True)

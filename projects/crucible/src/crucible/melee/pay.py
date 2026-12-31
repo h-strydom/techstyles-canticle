@@ -69,24 +69,30 @@ def _random(rolled: Rolled, what: str) -> random.Random:
     return random.Random(f"{rolled.seed}:{rolled.number}:pay:{what}")
 
 
-def lost(rolled: Rolled, prices: Prices, *, defeated: Sequence[bool] = ()) -> list[Reward]:
-    """Pay what the fallen enemies pay. `defeated` says for each enemy whether he fell."""
+def lost(rolled: Rolled, prices: Prices, *, defeated: Sequence[bool] = (), more: Sequence[int] = ()) -> list[Reward]:
+    """Pay what the fallen enemies pay. `defeated` says for each enemy whether he fell.
+
+    `more` names the places of those who pay another draw, once for each time that they stand in it.
+    """
     weights = draw_weights(rolled, prices)
     share = worth(rolled, prices) / len(rolled.enemies)
     found: list[Reward] = []
     for place, (enemy, fell) in enumerate(zip(rolled.enemies, defeated, strict=False)):
-        if fell:
-            drawn = _drawn(rolled, prices, weights, _random(rolled, str(place)), civ=enemy.civ, value=share)
-            found.append(_regional(replace(drawn, by=place), rolled, prices, str(place)))
+        if not fell:
+            continue
+        for extra in range(1 + more.count(place)):
+            what = f"{place}:{extra}" if extra else str(place)
+            drawn = _drawn(rolled, prices, weights, _random(rolled, what), civ=enemy.civ, value=share)
+            found.append(_regional(replace(drawn, by=place), rolled, prices, what))
     return found
 
 
-def won(rolled: Rolled, prices: Prices, *, dry: int = 0) -> list[Reward]:
+def won(rolled: Rolled, prices: Prices, *, dry: int = 0, more: Sequence[int] = ()) -> list[Reward]:
     """Pay a win. `dry` counts the wins in a row before this one without an item."""
     sure = _with_potential(rolled, prices, prices.win_sure)
     if dry >= prices.item_certain_after:
         sure = {"item": 1}
-    found = lost(rolled, prices, defeated=[True] * len(rolled.enemies))
+    found = lost(rolled, prices, defeated=[True] * len(rolled.enemies), more=more)
     for what, weights in (("sure", sure), ("more", draw_weights(rolled, prices))):
         rng = _random(rolled, what)
         civ = rng.choice(rolled.enemies).civ

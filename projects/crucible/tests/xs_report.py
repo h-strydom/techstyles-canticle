@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import cast
 
 from crucible import report
+from crucible.king import KingBonus
 
 _DECLARED = re.compile(r"^(?:int|float|bool) (\w+) = (.+);$")
 
@@ -64,8 +65,12 @@ def _function(text: str, name: str, names: set[str]) -> str:
 class Match:
     """A match as far as the report sees it: who is defeated, who is in the game, and what you have."""
 
-    def __init__(self, teams: tuple[int, ...]) -> None:
-        text = report.script(1, teams)
+    def __init__(
+        self, teams: tuple[int, ...], kings: KingBonus | None = None, population: tuple[int, int] = (200, 200)
+    ) -> None:
+        text = report.script(1, teams, kings, population)
+        self.variables: dict[int, int] = {}  # the trigger variables that the script set
+        self._now: int = 0  # the game time
         self._units: float = 0.0
         self.written: list[bytes] = []
         self._arrays: list[list[int]] = []
@@ -87,6 +92,8 @@ class Match:
         declared = cast("list[tuple[str, str]]", re.findall(r"(?m)^(?:const )?(?:int|float) (\w+) = ([-\d.]+);", text))
         self._space |= {name: float(value) if "." in value else int(value) for name, value in declared}
         names = {name for name, _ in declared}
+        switches = cast("list[tuple[str, str]]", re.findall(r"(?m)^const bool (\w+) = (true|false);", text))
+        self._space |= {name: value == "true" for name, value in switches}
         found = cast("list[str]", re.findall(r"\bc(?:Attribute\w+|\w+Class)\b", text))
         self._space |= {name: name for name in found}
         self._space |= {"cAttributeValueCurrentUnits": "units", "cAttributeValueCurrentBuildings": "buildings"}
@@ -97,11 +104,25 @@ class Match:
             "xsGetObjectCount": self._objects,
             "xsWriteInt": self._write_int,
             "xsWriteFloat": self._write_float,
+            "xsEffectAmount": self._effect,
+            "xsSetTriggerVariable": self.variables.__setitem__,
+            "xsGetGameTime": lambda: self._now,
         }
+        self._space |= {"cModResource": "cModResource"}
         self.counts: dict[tuple[int, str | int], float] = {}  # what the game counts: by player and attribute or object
         for name in (
             *("crucibleTeam", "crucibleHold", "crucibleNote", "crucibleNow", "crucibleMost"),
             *("crucibleFirst", "crucibleCount", "crucibleTally", "crucibleMinute", "crucibleWriteTally"),
+            *(
+                "crucibleMake",
+                "crucibleBase",
+                "crucibleLimit",
+                "crucibleKillsOf",
+                "crucibleKingReward",
+                "crucibleKingWatch",
+            ),
+            *("crucibleKingFell", "crucibleKings", "crucibleKingStart", "crucibleKingTrickle", "crucibleRazedOf"),
+            *("crucibleStock", "crucibleGathered", "crucibleKeep", "crucibleShares", "crucibleCleared"),
         ):
             exec(_function(text, name, names), self._space)
 
@@ -115,6 +136,11 @@ class Match:
 
     def _write_float(self, value: float) -> None:
         self.written.append(struct.pack("<f", value))
+
+    def _effect(self, _how: str, what: int, way: str, amount: float, player: int) -> None:
+        """Change a resource of a player, as the game would."""
+        held = self.counts.get((player, what), 0.0) if way == "cAttributeAdd" else 0.0
+        self.counts[player, what] = held + amount
 
     def _objects(self, player: int, name: str | int) -> int:
         return int(self.counts.get((player, name), 0))
@@ -139,9 +165,16 @@ class Match:
         """Let the game reach a second."""
         self._space["crucibleSecond"] = now
         cast("Callable[[], None]", self._space["crucibleHold"])()
+        cast("Callable[[], None]", self._space["crucibleShares"])()
         cast("Callable[[], None]", self._space["crucibleNote"])()
         cast("Callable[[], None]", self._space["crucibleTally"])()
         cast("Callable[[], None]", self._space["crucibleMinute"])()
+
+    def tick(self, now: int | None = None) -> None:
+        """Let the game take one step, at this second, as far as the rule for the Kings goes."""
+        self._now = self._now if now is None else now
+        cast("Callable[[], None]", self._space["crucibleKings"])()
+        cast("Callable[[], None]", self._space["crucibleKingTrickle"])()
 
     def tail(self) -> bytes:
         """Give what the script writes behind the start of its file."""

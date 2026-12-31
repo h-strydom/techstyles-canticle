@@ -3,12 +3,13 @@
 import math
 import secrets
 from contextlib import suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 
 from crucible.civs.model import Effect
 from crucible.field import ENEMY, NOBODY, YOU, Field, Kind, Thing
 from crucible.give.model import Command
 from crucible.goals import CONQUER, KING
+from crucible.king import KingBonus
 from crucible.maps.make import Spec, make
 from crucible.places import NoRoomError, closed_to, closest_free, taken
 
@@ -79,6 +80,7 @@ class Battle:
     goal: str = CONQUER.id
     woods: bool = True
     stands: tuple[tuple[Kind, int], ...] = ()  # more on the map than it was drawn with, each with its player
+    king_bonus: KingBonus = field(default_factory=KingBonus)  # for who kills a King, in a battle for the King
 
     @property
     def teams(self) -> tuple[int, ...]:

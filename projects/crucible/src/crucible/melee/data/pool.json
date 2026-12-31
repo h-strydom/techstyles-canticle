@@ -1,6 +1,7 @@
 {
  "test": false,
  "goals": [],
+ "king_bonus": {"stock": true, "trickle": 10, "room": 10, "line": true, "draws": 1},
  "enemies": [],
  "modifiers": [
   {"id": "full_stores", "name": "High resources", "kind": "global", "points": -20, "effects": [

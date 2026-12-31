@@ -37,6 +37,7 @@ class StoredTaken(TypedDict):
     civ: str
     swaps: list[_Swapped]
     map: str
+    king_draws: NotRequired[int]
 
 
 class _Tally(TypedDict):
@@ -66,7 +67,7 @@ def item(raw: StoredItem) -> Item:
 def taken(raw: StoredTaken) -> Taken:
     """Convert what a battle had besides its roll."""
     swaps = tuple(Swapped(str(s["base"]), str(s["piece"]), str(s["version"])) for s in raw["swaps"])
-    return Taken(str(raw["civ"]), swaps, str(raw["map"]))
+    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)))
 
 
 def _reward(raw: _Reward) -> Reward:

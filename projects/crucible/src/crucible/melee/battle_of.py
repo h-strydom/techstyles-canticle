@@ -5,8 +5,10 @@ from crucible.civs.load import Catalogue, load
 from crucible.civs.model import Effect
 from crucible.field import NOBODY, YOU, Kind
 from crucible.give.able import why_not
+from crucible.goals import KING
+from crucible.king import KingBonus
 from crucible.melee import field_map
-from crucible.melee.model import Chosen, Rolled
+from crucible.melee.model import Chosen, Rolled, Side
 from crucible.melee.pool import Pool
 from crucible.melee.yours import Yours
 
@@ -56,6 +58,7 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
     )
     mine = mine or Yours()
     you = Player(mine.civ, 1, (*everyone, *_effects(catalogue, pool, found.boons)), mine.commands)
+    hunted = found.side is Side.APART and found.goal == KING.id
     return Battle(
         seed=found.seed,
         mark=mark,
@@ -68,4 +71,5 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
             *((Kind(name.lower()), YOU) for name in mine.builds),
             *((Kind(name.lower()), NOBODY) for name in mine.wild),
         ),
+        king_bonus=(pool.king_bonus if hunted else None) or KingBonus(),
     )

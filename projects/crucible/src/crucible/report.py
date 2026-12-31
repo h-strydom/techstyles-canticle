@@ -21,8 +21,9 @@ from enum import Enum
 from importlib.resources import files
 from typing import cast
 
+from crucible.king import MOST_POPULATION, VARIABLE, KingBonus, per_player
 from crucible.record import Record
-from crucible.report_numbers import COURSE, MINUTES, NAMES, reading
+from crucible.report_numbers import COURSE, KILLER, MINUTES, NAMES, reading
 
 MAGIC, VERSION = 7341, 7  # The old Crucible wrote version 1.
 MOST = 8  # players, all of whom the file always holds
@@ -82,8 +83,12 @@ class Report:
     players: tuple[Tally, ...] = ()  # in the order of the players, from version 7 on
 
 
-def script(mark: int, teams: Sequence[int] = (1, 2)) -> str:
-    """Return the XS script of a battle.
+def script(
+    mark: int, teams: Sequence[int] = (1, 2), kings: KingBonus | None = None, population: tuple[int, int] = (200, 200)
+) -> str:
+    """Return the XS script of a battle. `kings` is given for a battle for the King.
+
+    `population` is the limit of the scenario, yours and that of a computer player.
 
     Raises:
         ValueError: the number does not fit into a script, or the script has no place for what is filled in.
@@ -96,7 +101,25 @@ def script(mark: int, teams: Sequence[int] = (1, 2)) -> str:
     cases = "".join(
         f"    if (p == {n}) {{\n        return ({team});\n    }}\n" for n, team in enumerate(teams, start=1)
     )
+    hunt = (
+        ()
+        if kings is None
+        else (
+            (r"(?m)^const bool cKings = false;", "const bool cKings = true;"),
+            (r"(?m)^const bool cKingStock = false;", f"const bool cKingStock = {str(kings.stock).lower()};"),
+            (r"(?m)^const int cKingTrickle = 0;", f"const int cKingTrickle = {kings.trickle};"),
+            (r"(?m)^const int cKingRoom = 0;", f"const int cKingRoom = {kings.room};"),
+        )
+    )
     for pattern, new in (
+        *hunt,
+        (r"(?ms)^float crucibleKillsOf\(.*?^\}\n", per_player("crucibleKillsOf", "Kills")),
+        (r"(?ms)^float crucibleRazedOf\(.*?^\}\n", per_player("crucibleRazedOf", "Razings")),
+        (r"(?m)^const int cKingVariable = 8;", f"const int cKingVariable = {VARIABLE};"),
+        (r"(?m)^const int cCrucibleLimit = 200;", f"const int cCrucibleLimit = {population[1]};"),
+        (r"(?m)^const int cCrucibleYours = 200;", f"const int cCrucibleYours = {population[0]};"),
+        (r"(?m)^const int cCrucibleMost = 500;", f"const int cCrucibleMost = {MOST_POPULATION};"),
+        (r"(?m)^const int cKillerAt = 0;", f"const int cKillerAt = {NAMES.index(KILLER)};"),
         (r"(?m)^const int cNumbers = 1;", f"const int cNumbers = {len(NAMES)};"),
         (r"(?ms)^void crucibleCount\(.*?^\}\n", reading()),
         (r"(?m)^const int cMark = 0;", f"const int cMark = {mark};"),

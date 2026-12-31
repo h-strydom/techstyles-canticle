@@ -6,8 +6,9 @@ from pathlib import Path
 from AoE2ScenarioParser.datasets.trigger_lists import Operation, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible import report, scenario_gifts, scenario_goals, scenario_players
-from crucible.battle import Battle
+from crucible.battle import COMPUTER_POPULATION, POPULATION, Battle
 from crucible.field import YOU, Field, Ground, Kind
+from crucible.goals import KING
 from crucible.scenario_objects import OBJECTS, TERRAINS
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
@@ -45,28 +46,32 @@ def defeat_triggers(scenario: Scenario, players: int) -> None:
 type Probe = Callable[[Scenario, Field], None]
 
 
-def write(battle: Battle, path: Path, probe: Probe | None = None) -> None:
+def write(battle: Battle, path: Path, probe: Probe | None = None, *, also: Probe | None = None) -> None:
     """Save the scenario of a battle. A file that stands there is replaced in one step.
 
     `probe` adds what the test bench reads. It takes the place of the report, as a scenario has one result file.
+    `also` adds what only a test match has, beside the report.
     """
     field = battle.field()
     scenario = blank()
     scenario.map_manager.map_size = field.size
     ground_of(scenario, field)
     scenario_players.set_up(scenario, battle, field)
-    kings, towns = objects(scenario, field)
+    kings_of, towns = objects(scenario, field)
     scenario.option_manager.victory_condition = VictoryCondition.CONQUEST
     scenario.option_manager.lock_teams = True
     scenario.option_manager.allow_players_choose_teams = False
     scenario.xs_manager.initialise_xs_trigger(insert_index=0)
     if not probe:
-        scenario.xs_manager.add_script(xs_string=report.script(battle.mark, battle.teams))
+        kings = battle.king_bonus if battle.goal == KING.id else None
+        limits = (POPULATION, COMPUTER_POPULATION)
+        scenario.xs_manager.add_script(xs_string=report.script(battle.mark, battle.teams, kings, limits))
     scenario_gifts.add(scenario, battle, field)
-    scenario_goals.add(scenario, battle, kings, towns)
+    scenario_goals.add(scenario, battle, kings_of, towns)
     defeat_triggers(scenario, len(battle.players))
-    if probe:
-        probe(scenario, field)
+    for each in (probe, also):
+        if each:
+            each(scenario, field)
     part = path.with_name(f"{path.stem}-new{path.suffix}")
     try:
         saved(scenario, part)

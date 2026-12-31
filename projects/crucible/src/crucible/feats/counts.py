@@ -6,10 +6,11 @@ toward the runs themselves.
 
 from collections.abc import Callable, Mapping
 
-from crucible.goals import KING
+from crucible.field import YOU
 from crucible.melee.fought import Fought
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
+from crucible.report_numbers import KILLER
 
 _MANY = 4  # enemies from which a win counts as outnumbered
 _HOUR = 3600
@@ -23,6 +24,17 @@ def mine(fought: Fought) -> Mapping[str, int]:
 
 def _total(name: str) -> Callable[[Save], int]:
     return lambda save: sum(mine(each).get(name, 0) for each in save.battles)
+
+
+def _not_cleared(name: str) -> Callable[[Save], int]:
+    """Total a count without what a goal cleared away. A battle that does not say what that was adds nothing."""
+    cleared = f"{name}_cleared"
+
+    def count(save: Save) -> int:
+        told = (mine(each) for each in save.battles)
+        return sum(max(each[name] - each[cleared], 0) for each in told if name in each and cleared in each)
+
+    return count
 
 
 def _most(name: str) -> Callable[[Save], int]:
@@ -47,8 +59,8 @@ def _fallen(save: Save) -> int:
 
 
 def _kings(save: Save) -> int:
-    """Count them in battles for the King. The game does not tell who killed one."""
-    return sum(sum(each.defeated) for each in save.battles if each.rolled.goal == KING.id)
+    """Count the Kings that the player killed himself. A battle from before that was recorded counts none."""
+    return sum(tally.numbers.get(KILLER) == YOU for each in save.battles for tally in each.players)
 
 
 def _cursed(save: Save) -> int:
@@ -73,8 +85,8 @@ COUNTS: Mapping[str, Callable[[Save], int]] = {
     "hard_wins": _hard_wins,
     "outnumbered": lambda save: sum(len(each.rolled.enemies) >= _MANY for each in _wins(save)),
     "hours": lambda save: sum(each.length or 0 for each in save.battles) // _HOUR,
-    "kills": _total("kills"),
-    "razings": _total("razings"),
+    "kills": _not_cleared("kills"),
+    "razings": _not_cleared("razings"),
     "wood": _total("wood_gathered"),
     "food": _total("food_gathered"),
     "gold": _total("gold_gathered"),
@@ -87,6 +99,23 @@ COUNTS: Mapping[str, Callable[[Save], int]] = {
     "runs_started": lambda save: save.runs_started,
     "runs_finished": lambda save: save.runs_finished,
     "items": lambda save: len(save.items),
+}
+
+
+# The number of the game that each count is made from. A count that is not here needs only what the app knows itself.
+NEEDS: Mapping[str, str] = {
+    "kings": KILLER,
+    "kills": "kills",
+    "razings": "razings",
+    "wood": "wood_gathered",
+    "food": "food_gathered",
+    "gold": "gold_gathered",
+    "stone": "stone_gathered",
+    "villagers": "villagers_created",
+    "technologies": "technologies",
+    "relics": "most_relics",
+    "explored_maps": "explored",
+    "army": "most_military",
 }
 
 

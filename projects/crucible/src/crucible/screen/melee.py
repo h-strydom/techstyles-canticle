@@ -249,17 +249,19 @@ class Melee:
         return replace(said, watch=self._save.playing is not None)
 
     def _start(self, started: Save, found: Rolled) -> Match:
+        king_draws = 0
         if not self._sample:
             try:
                 battle = battle_of(found, self._pool, started.mark, glory.with_upgrades(self._mine(), self._save))
             except CannotPlayError as error:
                 return Match("refused", sample=False, title="Not playable yet", lines=(str(error),))
+            king_draws = battle.king_bonus.draws
             failed = self._session.play(battle=battle).error
             if failed:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
         self._pretended_left = None
         mine = self._mine()
-        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype)
+        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype, king_draws)
         self._keep(replace(started, playing_as=had))
         return result.waiting(found.difficulty, sample=self._sample)
 

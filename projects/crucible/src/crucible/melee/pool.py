@@ -15,6 +15,7 @@ from crucible.civs.model import Effect, Proof
 from crucible.civs.offer import fault
 from crucible.give.able import why_not
 from crucible.goals import GOALS
+from crucible.king import KingBonus
 from crucible.melee.model import Kind
 
 FILE = Path(__file__).parent / "data" / "pool.json"
@@ -60,6 +61,8 @@ class Pool:
     modifiers: tuple[Modifier, ...] = ()
     test: bool = False
     goals: tuple[Aim, ...] = ()  # besides Conquer, which every battle can have
+    king_bonus: KingBonus | None = None  # for who kills a King, in a free for all for the King
+    king_proof: Proof | None = None
 
 
 class _Modifier(TypedDict):
@@ -84,11 +87,21 @@ class _Aim(TypedDict):
     proof: NotRequired[dict[str, str]]
 
 
+class _KingBonus(TypedDict):
+    stock: bool
+    trickle: int
+    room: int
+    line: bool
+    draws: int
+    proof: NotRequired[dict[str, str]]
+
+
 class _Pool(TypedDict):
     test: bool
     goals: NotRequired[list[_Aim]]
     enemies: list[_Opponent]
     modifiers: list[_Modifier]
+    king_bonus: NotRequired[_KingBonus]
 
 
 def _proof(raw: Mapping[str, str]) -> Proof | None:
@@ -140,7 +153,11 @@ def load(path: Path = FILE) -> Pool:
     goals = tuple(Aim(each["id"], _proof(each.get("proof", {}))) for each in raw.get("goals", []))
     if unknown := [each.id for each in goals if each.id not in GOALS]:
         raise BadDataError(f"There is no goal {unknown[0]}.")
-    return Pool(opponents, modifiers, raw["test"], goals)
+    bonus, proof = None, None
+    if found := raw.get("king_bonus"):
+        bonus = KingBonus(found["stock"], found["trickle"], found["room"], found["line"], found["draws"])
+        proof = _proof(found.get("proof", {}))
+    return Pool(opponents, modifiers, raw["test"], goals, bonus, proof)
 
 
 def _up_to_seen(modifier: Modifier, proof: Proof) -> Modifier:
@@ -173,4 +190,5 @@ def offered(pool: Pool, repository: Path) -> Pool:
         for each in pool.opponents
         if not fault(each.proof, None, repository)
     )
-    return Pool(opponents, modifiers, goals=goals)
+    bonus = None if fault(pool.king_proof, None, repository) else pool.king_bonus
+    return Pool(opponents, modifiers, goals=goals, king_bonus=bonus, king_proof=pool.king_proof)

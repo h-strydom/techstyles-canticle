@@ -11,6 +11,7 @@ from crucible import pack, packed_proofs
 from crucible.civs.load import load
 from crucible.civs.model import Proof
 from crucible.civs.offer import digest, offered
+from crucible.feats import book
 from crucible.melee import glory
 from crucible.melee import pool as pools
 from crucible.melee.pool import Aim, Opponent, Pool
@@ -96,3 +97,16 @@ def test_an_upgrade_that_names_no_finding_stops_the_packing(repository: Path, mo
     (repository / "research" / "findings").mkdir(parents=True)
     _ = (repository / "research" / "findings" / "F-0001-seen.md").write_text("", encoding="utf-8")
     assert packed_proofs.checked(CATALOGUE, _pool(), repository)
+
+
+@pytest.mark.parametrize("which", ["king_bonus", "kills"])
+def test_the_bonus_of_the_king_and_the_numbers_of_the_feats_go_into_the_list(
+    which: str, repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proof = Proof("results.md", "match of the game", "")
+    held = replace(_pool(), king_proof=proof if which == "king_bonus" else None)
+    monkeypatch.setattr(book, "proofs", lambda: {"kills": proof} if which == "kills" else {})
+    with pytest.raises(packed_proofs.LapsedProofError, match=which):
+        _ = packed_proofs.checked(CATALOGUE, held, repository)
+    _ = (repository / "results.md").write_text("match one, match piece, match of the game\n", encoding="utf-8")
+    assert ("results.md", "match of the game") in packed_proofs.checked(CATALOGUE, held, repository)

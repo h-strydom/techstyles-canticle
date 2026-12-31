@@ -12,10 +12,27 @@ from dataclasses import dataclass
 from functools import cache
 
 from crucible.civs.load import load
+from crucible.king import KING
 
 _MOST, _NOW, _COUNT, _AGE, _LOST = "most", "now", "count", "age", "lost"
 _UNIQUE = "unique"  # the units that only one civilization has, all of them together
-_KING, _MARKET = "434", "84"  # the numbers of these in the game
+_KING, _MARKET = str(KING), "84"  # the numbers of these in the game
+_SCRIPT = "script"  # written by the script itself, not by the lines that are made here
+# The number of the player who killed this one's King, or 0 where nobody is named. Missing while the King stands.
+KILLER = "king_killed_by"
+# What the taking of Kings did, the limit of population, and of the kills and razings what a goal cleared away. The
+# script finds each by its place behind the killer, so the order is that of its constants.
+_BY_THE_SCRIPT = (
+    KILLER,
+    "king_stock_before",
+    "king_stock_after",
+    "king_gathered_before",
+    "king_gathered_after",
+    "king_trickle",
+    "population_limit",
+    "kills_cleared",
+    "razings_cleared",
+)
 
 _GROWS = {
     "kills": "Kills",
@@ -103,6 +120,7 @@ _ALL = (
     *(_Number(name, _AGE, str(age)) for name, age in _AGES.items()),
     _Number("second_of_losing_every_king", _LOST, _KING),
     *(_Number(f"{name}_of_player_{n}", _MOST, f"Player{n}{of}") for name, of in _AGAINST.items() for n in range(1, 9)),
+    *(_Number(name, _SCRIPT, "") for name in _BY_THE_SCRIPT),
 )
 
 NAMES = tuple(each.name for each in _ALL)
@@ -133,6 +151,8 @@ def _count(of: str) -> list[str]:
 
 def _lines(place: int, number: _Number) -> list[str]:
     at = f"at + {place}"
+    if number.how == _SCRIPT:
+        return []
     if number.how == _COUNT:
         if number.name.startswith("most_"):
             return []  # kept by the lines of the count itself

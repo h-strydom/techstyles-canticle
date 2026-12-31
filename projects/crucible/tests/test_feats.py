@@ -8,12 +8,13 @@ from melee_battles import PRICES, battle, curse
 from run_rules import RULES, opened, won
 from test_melee_save import played
 
-from crucible.feats.book import BOOK, Book, Feat
-from crucible.feats.counts import COUNTS, counted
+from crucible.feats.book import BOOK, Book, Feat, load
+from crucible.feats.counts import COUNTS, NEEDS, counted
 from crucible.feats.pay import earned, paid, standing
 from crucible.melee import progress, save_file
 from crucible.melee.model import Enemy
 from crucible.melee.save import Save
+from crucible.report import Tally
 from crucible.saves import transfer
 
 
@@ -81,7 +82,9 @@ def test_a_civilisation_pays_its_own_shards_for_wins_with_it() -> None:
 
 
 def test_a_number_that_was_not_recorded_counts_nothing() -> None:
-    have = counted(save_of(fought(), fought({"kills": 30, "explored": 70}), fought({"explored": 60})))
+    have = counted(
+        save_of(fought(), fought({"kills": 30, "kills_cleared": 0, "explored": 70}), fought({"explored": 60}))
+    )
     assert (have["kills"], have["explored_maps"], have["hours"]) == (30, 1, 0)
 
 
@@ -97,9 +100,17 @@ def test_what_is_counted_from_the_battles() -> None:
             fought(rolled=cursed),
         )
     )
-    expected = {"wins": 3, "streak": 2, "fallen": 6, "kings": 1, "hard_wins": 1, "outnumbered": 1, "cursed": 1}
+    expected = {"wins": 3, "streak": 2, "fallen": 6, "hard_wins": 1, "outnumbered": 1, "cursed": 1}
     assert {name: have[name] for name in expected} == expected
     assert have["hours"] == 1
+
+
+def test_only_the_kings_that_you_killed_count() -> None:
+    king = replace(battle(enemies=3), goal="king")
+    who = (Tally(), Tally({"king_killed_by": 1}), Tally({"king_killed_by": 3}), Tally({"king_killed_by": 0}))
+    told = replace(fought(rolled=king, defeated=(True,) * 3), players=who)
+    before = fought({}, rolled=king, defeated=(True,))  # from before the killer was recorded
+    assert counted(save_of(told, before))["kings"] == 1
 
 
 def test_a_run_counts_when_it_starts_and_when_it_is_won() -> None:
@@ -121,3 +132,31 @@ def test_every_feat_of_the_book_can_be_counted_and_paid() -> None:
         assert len(feat.steps) <= len(BOOK.glory)
     assert list(BOOK.civ_steps) == sorted(set(BOOK.civ_steps))
     assert len(BOOK.civ_steps) <= len(BOOK.shards)
+
+
+def test_a_feat_of_a_number_that_no_match_has_shown_waits_for_it() -> None:
+    feat = Feat("slayer", "Slayer", "kills", "Defeat {} units", "squires", (10,), "glory")
+    unseen = Book((feat,), (), glory=(5,), shards=(1,))
+    save = save_of(fought({"kills": 30, "kills_cleared": 0}))
+    assert standing(save, book=unseen) == ()
+    assert paid(save, unseen) == save
+    seen = replace(unseen, seen=frozenset({"kills"}))
+    after = paid(save, seen)  # with the next result after the match showed it
+    assert [each.need for each in earned(save, after, seen)] == [10]
+    assert [each.have for each in standing(after, book=seen)] == [30]
+
+
+def test_the_shipped_numbers_count_only_with_a_result_that_names_them(tmp_path: Path) -> None:
+    repository = Path(__file__).parents[3]
+    assert load(repository=tmp_path).seen == frozenset()
+    assert load(repository=repository).seen <= set(NEEDS.values())
+
+
+def test_what_a_goal_cleared_away_is_not_slain_or_razed() -> None:
+    have = counted(
+        save_of(
+            fought({"kills": 40, "kills_cleared": 15, "razings": 9, "razings_cleared": 9}),
+            fought({"kills": 99, "razings": 99}),  # nothing says what of these was cleared away
+        )
+    )
+    assert (have["kills"], have["razings"]) == (25, 0)

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TypedDict, cast
 
+from crucible.feats.book import BOOK
 from crucible.feats.counts import mine
 from crucible.goals import KING
 from crucible.melee.fought import Fought
@@ -68,6 +69,16 @@ _WON: Mapping[str, Callable[[Fought], bool]] = {
 }
 
 
+# The number of the game that a condition asks, for those that ask one.
+NEEDS: Mapping[str, str] = {
+    "untouched": "buildings_lost",
+    "frugal": "units_lost",
+    "common_folk": "most_unique_units",
+    "faithful": "relics",
+    "late_to_the_feast": "age",
+}
+
+
 def _holds(name: str, save: Save) -> bool:
     if name == "first_crown":
         return save.runs_finished > 0
@@ -92,6 +103,7 @@ def load(path: Path = FILE) -> tuple[Achievement, ...]:
 ACHIEVEMENTS = load()
 
 
-def done(save: Save) -> frozenset[str]:
-    """Name the achievements whose condition a battle of this save has met."""
-    return frozenset(each.id for each in ACHIEVEMENTS if _holds(each.id, save))
+def done(save: Save, seen: frozenset[str] = BOOK.seen) -> frozenset[str]:
+    """Name the achievements that a battle of this save has met. `seen` names the numbers that may be used."""
+    known = (*seen, "")
+    return frozenset(each.id for each in ACHIEVEMENTS if NEEDS.get(each.id, "") in known and _holds(each.id, save))

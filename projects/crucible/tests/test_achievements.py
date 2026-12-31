@@ -6,11 +6,12 @@ import pytest
 from feat_battles import fought, save_of
 from melee_battles import battle, curse
 
-from crucible.feats.achievements import ACHIEVEMENTS, done
+from crucible.feats.achievements import ACHIEVEMENTS, NEEDS, done
 from crucible.melee.fought import Fought
 from crucible.melee.model import Enemy, Rolled, Side
 from crucible.melee.save import Save
 
+SEEN = frozenset(NEEDS.values())
 CURSED = Rolled(1, 7, "moderate", 0, Side.ALONE, (Enemy("Civ 0", (curse(), curse(), curse())),))
 
 MET: dict[str, Fought] = {
@@ -43,14 +44,14 @@ NOT_MET: dict[str, Fought] = {
 
 @pytest.mark.parametrize("name", MET)
 def test_a_battle_meets_its_condition_or_not(name: str) -> None:
-    assert name in done(save_of(MET[name]))
-    assert name not in done(save_of(NOT_MET[name]))
+    assert name in done(save_of(MET[name]), SEEN)
+    assert name not in done(save_of(NOT_MET[name]), SEEN)
 
 
 @pytest.mark.parametrize("name", ["untouched", "frugal", "common_folk", "faithful", "lightning", "late_to_the_feast"])
 def test_a_battle_that_told_no_number_meets_nothing_that_asks_for_one(name: str) -> None:
-    assert name not in done(save_of(fought()))
-    assert name not in done(save_of(fought({})))
+    assert name not in done(save_of(fought()), SEEN)
+    assert name not in done(save_of(fought({})), SEEN)
 
 
 def test_the_first_crown_is_a_finished_run() -> None:
@@ -60,3 +61,7 @@ def test_the_first_crown_is_a_finished_run() -> None:
 
 def test_every_achievement_has_a_condition_that_a_test_shows() -> None:
     assert {each.id for each in ACHIEVEMENTS} == {*MET, "first_crown"}
+
+
+def test_a_number_that_no_match_has_shown_meets_nothing() -> None:
+    assert "frugal" not in done(save_of(MET["frugal"]), frozenset())
