@@ -1,3 +1,4 @@
 {
+ "armenians/warrior_priest:normal": [{"do": "train", "on": ["Warrior Priest"]}],
  "bulgarians/free_militia:normal": [{"do": "techs_cost", "technologies": ["@militia_line_upgrades"], "value": 0}]
 }

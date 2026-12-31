@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.civs.model import AGES, SLOTS, VERSIONS, AllySeen, Borrowed, Effect, Elite, Group, Piece, Proof
+from crucible.civs.model import AGES, SLOTS, VERSIONS, AllySeen, Borrowed, Effect, Elite, Group, Piece, Proof, Trained
 
 DATA = Path(__file__).parent / "data"
 CLASS = "class:"
@@ -36,13 +36,20 @@ class Catalogue:
 
     elites: Mapping[str, Elite] = field(default_factory=dict[str, Elite])  # By the first unit that the piece names.
     elites_game: str = ""  # The version of the game whose data `elites` comes from.
+    trained: Mapping[str, Trained] = field(default_factory=dict[str, Trained])  # By the first unit the piece names.
+    trained_game: str = ""  # The version of the game whose data `trained` comes from.
 
     # What a version did when a match used it as a trap, by "key:version", so that the match can still be judged.
     retired: Mapping[str, tuple[Effect, ...]] = field(default_factory=dict[str, tuple[Effect, ...]])
+    then: bool = False  # Set where an earlier match is judged, for which a trap is given as it was then.
 
     borrowed: Mapping[str, Borrowed] = field(default_factory=dict[str, Borrowed])  # By the `stat` of `as_game`.
 
     allies: Mapping[str, AllySeen] = field(default_factory=dict[str, AllySeen])  # By "key:version".
+
+    def trained_of(self, units: tuple[str, ...]) -> Trained | None:
+        """Find where the units that an effect names are trained, if they have no Elite form."""
+        return next((self.trained[name] for name in units if name in self.trained), None)
 
     def elite_of(self, units: tuple[str, ...]) -> Elite | None:
         """Find the Elite form of the units that an effect names, if the game has one."""
@@ -175,6 +182,7 @@ class _Elite(TypedDict):
     made_by: list[int]
     units: list[int]
     at: int
+    places: list[tuple[int, int]]
     does: list[tuple[int, int, int, int, float]]
 
 
@@ -194,8 +202,31 @@ def _elites(folder: Path) -> tuple[str, dict[str, Elite]]:
             tuple(each["made_by"]),
             tuple(each["units"]),
             each["at"],
+            tuple((unit, place) for unit, place in each["places"]),
             tuple((kind, a, b, c, d) for kind, a, b, c, d in each["does"]),
         )
+        for name, each in found["units"].items()
+    }
+
+
+class _Trained(TypedDict):
+    at: int
+    age: int
+    places: list[tuple[int, int]]
+
+
+class _AllTrained(TypedDict):
+    version: str
+    units: dict[str, _Trained]
+
+
+def _trained(folder: Path) -> tuple[str, dict[str, Trained]]:
+    path = folder / "trained.json"
+    if not path.exists():
+        return "", {}
+    found = cast("_AllTrained", _read(path))
+    return found["version"], {
+        name: Trained(each["at"], tuple((unit, place) for unit, place in each["places"]), each["age"])
         for name, each in found["units"].items()
     }
 
@@ -286,6 +317,7 @@ def load(folder: Path = DATA) -> Catalogue:
     }
     lacks = _lacks(folder)
     elites_game, elites = _elites(folder)
+    trained_game, trained = _trained(folder)
     return Catalogue(
         pieces=pieces,
         groups=groups,
@@ -298,6 +330,8 @@ def load(folder: Path = DATA) -> Catalogue:
         retired=_retired(folder),
         borrowed=_borrowed(folder),
         allies=ally_records(folder),
+        trained=trained,
+        trained_game=trained_game,
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

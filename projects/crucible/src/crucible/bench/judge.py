@@ -155,7 +155,7 @@ def _as_played(catalogue: Catalogue, subject: Subject) -> Catalogue:
     if not (subject.trap and piece and before and digest(before) == subject.effects):
         return catalogue
     then = replace(piece, versions={**piece.versions, subject.version: before})
-    return replace(catalogue, pieces={**catalogue.pieces, subject.key: then})
+    return replace(catalogue, pieces={**catalogue.pieces, subject.key: then}, then=True)
 
 
 def _judge(catalogue: Catalogue, match: _Match, subject: Subject) -> Verdict:

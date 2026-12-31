@@ -1,11 +1,11 @@
 """Writes the XS of a castle match: it orders the training and the research, and writes down what came of it.
 
-The file is that of the other matches (`reading.py`). A line is one field of one unit of one player. Nothing here was
-yet seen in the game. Functions: https://ugc.aoe2.rocks/general/xs/functions/functions/
+The file is that of the other matches (`reading.py`). A line is one field of one unit of one player. Seen in the
+game on 2026-12-31: the orders work, and say yes also to a player who can do nothing with them. Functions: https://ugc.aoe2.rocks/general/xs/functions/functions/
 """
 
 from crucible.bench.castle import CastlePlan, Holder, Unit
-from crucible.bench.reading import GIVE_AT, MAGIC, VERSION
+from crucible.bench.reading import GIVE_AT, timed
 
 # What is read of each unit of each player, in this order.
 # By its number of the game, and the damage class where one is needed.
@@ -27,11 +27,14 @@ FIELDS = (
     *(FORM + each for each in SHOWN),
 )
 CASTLE_STAGE, TRAINED_STAGE, IMPERIAL_STAGE, RESEARCHED_STAGE, AGAIN_STAGE = 1, 2, 3, 4, 5
+DARK_STAGE, FEUDAL_STAGE = 6, 7  # Only in a match of units without an Elite form, which may come before the Castle Age.
 _STOCK = 20000
+_CASTLE_BUILDING = 82
 # The second, and what happens then. A Castle unit takes less than 60 seconds, a research less than 100.
 _AGES = {8: (101,), 11: (102,), 78: (103,)}
 _TRAIN, _RESEARCH, _AGAIN = 16, 88, 192
 _STAGES = {17: CASTLE_STAGE, 75: TRAINED_STAGE, 86: IMPERIAL_STAGE, 190: RESEARCHED_STAGE, 260: AGAIN_STAGE}
+_EARLY = {7: DARK_STAGE, 10: FEUDAL_STAGE}  # after the gifts, before the Feudal and before the Castle Age
 
 type Slot = tuple[Holder, Unit, int]  # The last is which building of its kind the player uses for the unit.
 
@@ -39,10 +42,15 @@ type Slot = tuple[Holder, Unit, int]  # The last is which building of its kind t
 def slots(found: CastlePlan) -> list[Slot]:
     """Give each unit of each player, in the order of the lines."""
     return [
-        (holder, found.unit(key), [found.unit(k).at for k in holder.units[:place]].count(found.unit(key).at))
+        (holder, found.unit(key), _which(found, holder.units[:place], found.unit(key).at))
         for holder in found.holders
         for place, key in enumerate(holder.units)
     ]
+
+
+def _which(found: CastlePlan, before: tuple[str, ...], at: int) -> int:
+    """Give which building of its kind. Only of the Castle does a player have a second one."""
+    return [found.unit(k).at for k in before].count(at) if at == _CASTLE_BUILDING else 0
 
 
 def _helpers() -> list[str]:
@@ -127,6 +135,8 @@ def _order(found: list[Slot], name: str, call: str) -> list[str]:
     """Order at each unit's building, and keep whether the game took the order."""
     text = [f"void {name}() {{", "    int building = -1;"]
     for n, (holder, unit, which) in enumerate(found):
+        if "{research}" in call and not unit.research:
+            continue
         text += [f"    building = crucibleBuilding({holder.player}, {unit.at}, {which});"]
         text += [f"    if ({call.format(base=unit.base, research=unit.research)}) {{ {name}Kept{n}(); }}"]
     text.append("}")
@@ -162,7 +172,8 @@ def script(found: CastlePlan) -> str:
     text += _order(units, "crucibleResearch", "xsInitiateResearch(building, {research})")
     text += _find(units, "crucibleFirst", newer=False) + _find(units, "crucibleNewest", newer=True)
     text += _reader()
-    for stage in _STAGES.values():
+    stages = _STAGES if any(unit.research for unit in found.units) else {**_EARLY, **_STAGES}
+    for stage in stages.values():
         text += _stage(units, stage)
     stock = [
         f"xsEffectAmount(cModResource, cAttribute{each}, cAttributeSet, {_STOCK}, {p});"
@@ -177,17 +188,7 @@ def script(found: CastlePlan) -> str:
     steps[_TRAIN] = ["crucibleTrain();"]
     steps[_RESEARCH] = ["crucibleResearch();"]
     steps[_AGAIN] = ["crucibleTrain();"]
-    for second, stage in _STAGES.items():
+    for second, stage in stages.items():
         found_first = {TRAINED_STAGE: ["crucibleFirst();"], AGAIN_STAGE: ["crucibleNewest();"]}.get(stage, [])
         steps[second] = [*found_first, f"crucibleStage{stage}();"]
-    text += ["rule crucibleBench", "    active", "    highFrequency", "{", "    int now = xsGetGameTime();"]
-    text += ["    if (crucibleStep == 0) {", "        xsCreateFile(false);", f"        xsWriteInt({MAGIC});"]
-    text += [f"        xsWriteInt({VERSION});", f"        xsWriteInt({found.mark});", "        xsCloseFile();"]
-    text += ["        crucibleStep = 1;", "    }"]
-    for place, (second, body) in enumerate(sorted(steps.items()), start=1):
-        text += [f"    if ((crucibleStep == {place}) && (now >= {second})) {{"]
-        text += [f"        {each}" for each in body]
-        if second == max(steps):
-            text.append('        xsChatData("Crucible bench: done. You can leave the match.");')
-        text += [f"        crucibleStep = {place + 1};", "    }"]
-    return "\n".join([*text, "}", ""])
+    return "\n".join([*text, *timed("crucibleBench", found.mark, steps)])

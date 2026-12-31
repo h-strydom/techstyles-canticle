@@ -183,12 +183,23 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
         return [Lasting(age_of(effect), n, how) for each in things.values() for n in each]
     if effect.do in ("train", "forbid") and (found := catalogue.elite_of(effect.on)):
         if effect.do == "train":
+            if found.at != elite.CASTLE:
+                raise UndeliverableError("only a Castle is known to have a free button for it")
+            if elite.HELD.intersection(found.units) and way not in elite.TRIED:
+                raise UndeliverableError("the game was not seen to train it for another civilization")
             return list(elite.given(found, way))
         return list(elite.taken(found, (n for each in things.values() for n in each)))
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):
         raise UndeliverableError("the data names no research for its Elite form")
     how = "cAttributeEnable" if effect.do in ("train", "elite") else "cAttributeDisable"
-    return [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
+    moved: list[Command] = []
+    age = age_of(effect)
+    if effect.do == "train" and not catalogue.then:  # An earlier match was given the unit as soon as it began.
+        if not (where := catalogue.trained_of(effect.on)):
+            raise UndeliverableError("the data names no building that trains it")
+        age = max(age, where.age)  # no sooner than its own civilization has it
+        moved = list(elite.placed(where, age))
+    return moved + [Change(age, "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
 def _as_game(catalogue: Catalogue, effect: Effect) -> list[Command]:

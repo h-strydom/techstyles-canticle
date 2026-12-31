@@ -1,0 +1,22 @@
+{
+ "britons/longbowman": {
+  "normal": {
+   "date": "2026-12-31",
+   "delivered": "d3862b645c0b588d",
+   "effects": "a37bc35b5f36710c",
+   "game": "101.103.57257",
+   "match": "bench-565478753 britons/longbowman normal",
+   "results": "projects/crucible/proofs/bench-565478753.json",
+   "targets": "6df9a83e8ed6413a"
+  },
+  "removed": {
+   "date": "2026-12-31",
+   "delivered": "f1a6d2caffd038fd",
+   "effects": "e809310c4176e74c",
+   "game": "101.103.57257",
+   "match": "bench-565478753 britons/longbowman removed",
+   "results": "projects/crucible/proofs/bench-565478753.json",
+   "targets": "6df9a83e8ed6413a"
+  }
+ }
+}

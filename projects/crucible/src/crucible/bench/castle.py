@@ -5,8 +5,8 @@ players of one match are:
 
 - control: the civilization of the unit, with nothing. It shows that the orders work, and what the Elite form changes.
 - taken: the same civilization, with the unit taken away.
-- borrowed: another civilization, given the unit with the research of its Elite form.
-- by itself: another civilization, given the unit with the Elite form that comes by itself.
+- borrowed: another civilization, given one unit with the research of its Elite form, as a player of a battle has
+  one. With `elite.WAY` set to the other way it is "by itself", without the research.
 - nothing: another civilization with nothing. It must not be able to train the unit, else the match proves nothing.
 """
 
@@ -26,12 +26,15 @@ from crucible.give.take import REMOVED, effects_of
 
 CONTROL, TAKEN, BORROWED, BY_ITSELF, NOTHING = "control", "taken", "borrowed", "by itself", "nothing"
 KIND = "castle"
-# Two units in a match: a foot and a mounted one that are also trained elsewhere, then two that have two forms.
-DEFAULT = (("goths/huskarl", "huns/tarkan"), ("bengalis/ratha", "bulgarians/konnik"))
+# The usual one (the Longbowman, whose taking away a new save needs), one of the large group that only a Castle trains,
+# one of two kinds, and one with a second building.
+DEFAULT = (("britons/longbowman", "franks/throwing_axeman"), ("bengalis/ratha", "bulgarians/konnik"))
+HELD = ("goths/huskarl", "huns/tarkan")  # the units of `elite.HELD`
 PER_MATCH = 2
-_DOCK = 45  # The bench has no water.
+PLAIN_PER_MATCH = 6  # units without an Elite form: one borrower each, and the player with nothing
+_WATER = 45  # The Dock. A match stands on grass alone.
 _UPGRADE = 3  # The number of this effect in the game's data.
-_BORROWERS = ("BRITONS", "FRANKS")  # The first that is not the unit's own civilization.
+_BORROWERS = ("BRITONS", "FRANKS", "GOTHS")  # The first that owns none of the units of the match.
 _PARSER_NAMES = {"INCA": "INCAS", "MAYA": "MAYANS"}
 
 
@@ -44,6 +47,7 @@ class Unit:
     form: int  # The Elite form.
     research: int
     at: int
+    age: int = 0  # Of a unit without an Elite form: before this age nobody may be able to train it.
 
 
 @dataclass(frozen=True)
@@ -70,7 +74,7 @@ class CastlePlan:
     @property
     def arrival(self) -> bool:
         """Say whether this is a look into a real battle, which has no control and proves no piece."""
-        return all(each.role != CONTROL for each in self.holders)
+        return all(each.role not in (CONTROL, NOTHING) for each in self.holders)
 
     def unit(self, key: str) -> Unit:
         """Find a unit of the match."""
@@ -82,7 +86,7 @@ def civilization(piece: Piece) -> str:
     return _PARSER_NAMES.get(piece.civ.upper(), piece.civ.upper())
 
 
-def unit_of(catalogue: Catalogue, key: str) -> Unit:
+def unit_of(catalogue: Catalogue, key: str, *, held: bool = False) -> Unit:
     """Give the numbers of a unit piece.
 
     Raises:
@@ -91,17 +95,18 @@ def unit_of(catalogue: Catalogue, key: str) -> Unit:
     piece = catalogue.piece(key)
     trained = [each for each in piece.versions["normal"] if each.do == "train"]
     found = catalogue.elite_of(trained[0].on) if trained else None
+    if trained and not found and (where := catalogue.trained_of(trained[0].on)):
+        if where.at == _WATER:
+            raise UndeliverableError(f"{key} is a ship, and a match has no water")
+        base = where.places[0][0]
+        return Unit(key, base, base, 0, where.at, where.age)  # no Elite form, and so no research
     if piece.slot != "unit" or not found or not found.units:
-        raise UndeliverableError(f"{key} is not a unit with an Elite form")
-    if found.at == _DOCK:
-        raise UndeliverableError(f"{key} comes from the Dock, and the bench has no water")
-    names = set(trained[0].on)
-    if any(
-        each.civ == piece.civ and each.slot == "team" and any(names & set(e.on) for e in each.versions["normal"])
-        for each in catalogue.pieces.values()
-    ):
-        raise UndeliverableError(f"{key} comes to all allies by a team bonus, and the players of a match are allies")
+        raise UndeliverableError(f"{key} is not a unit that a castle match can try")
+    if found.at != elite.CASTLE:
+        raise UndeliverableError(f"{key} is not trained at the Castle, where alone a free button is known")
     base = found.units[0]
+    if base in elite.HELD and not held:
+        raise UndeliverableError(f"{key} is not given: the game was not seen to train it, `castle --held` tries it")
     form = next(second for kind, first, second, *_ in found.does if first == base and kind == _UPGRADE)
     return Unit(key, base, form, found.research, found.at)
 
@@ -115,11 +120,13 @@ def subject(catalogue: Catalogue, player: int, key: str, version: str, way: str 
 
 def way_of(role: str) -> str:
     """Give the way of the Elite form that a player of this role is given."""
+    if role in elite.TRIED:
+        return role
     return elite.BY_ITSELF if role == BY_ITSELF else elite.RESEARCH
 
 
 def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> CastlePlan:
-    """Give the plan of a match for up to two units.
+    """Give the plan of a match for up to two units with an Elite form, or up to six without.
 
     Raises:
         UndeliverableError: a castle match cannot try one of them.
@@ -127,10 +134,17 @@ def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> Cas
     units = tuple(unit_of(catalogue, key) for key in keys)
     owners = [civilization(catalogue.piece(key)) for key in keys]
     borrower = next(each for each in _BORROWERS if each not in owners)
+    plain = [not unit.research for unit in units]
+    if any(plain) != all(plain):
+        raise UndeliverableError("units with and without an Elite form are tried in matches of their own")
     seats: list[tuple[str, str, tuple[str, ...]]] = []
+    # Without an Elite form there is nothing to compare with: the player with nothing alone shows what counts.
     for key, owner in zip(keys, owners, strict=True):
-        seats += [(CONTROL, owner, (key,)), (TAKEN, owner, (key,))]
-    seats += [(role, borrower, tuple(keys)) for role in (BORROWED, BY_ITSELF, NOTHING)]
+        if not all(plain):
+            seats += [(CONTROL, owner, (key,)), (TAKEN, owner, (key,))]
+    role = BY_ITSELF if elite.WAY == elite.BY_ITSELF else BORROWED  # as a battle gives it
+    seats += [(role, borrower, (key,)) for key in keys]
+    seats += [(NOTHING, borrower, tuple(keys))]
     holders = tuple(Holder(number, *seat) for number, seat in enumerate(seats, start=2))
     subjects: list[Subject] = []
     for each in holders:
@@ -140,6 +154,22 @@ def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> Cas
             way = way_of(each.role)
             subjects += [subject(catalogue, each.player, key, "normal", way) for key in each.units]
     return CastlePlan(name, mark, units, holders, tuple(subjects))
+
+
+def held_plan(catalogue: Catalogue, name: str, mark: int) -> CastlePlan:
+    """Give the match for the units that are not given: each way tried for each, beside their own civilizations."""
+    units = tuple(unit_of(catalogue, key, held=True) for key in HELD)
+    seats = [(CONTROL, civilization(catalogue.piece(key)), (key,)) for key in HELD]
+    seats += [(way, _BORROWERS[0], (key,)) for way in elite.TRIED for key in HELD]
+    seats += [(NOTHING, _BORROWERS[0], HELD)]
+    holders = tuple(Holder(number, *seat) for number, seat in enumerate(seats, start=2))
+    subjects = tuple(
+        subject(catalogue, each.player, key, "normal", each.role)
+        for each in holders
+        if each.role in elite.TRIED
+        for key in each.units
+    )
+    return CastlePlan(name, mark, units, holders, subjects)
 
 
 class Stored(TypedDict):

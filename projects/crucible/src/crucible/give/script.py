@@ -87,7 +87,8 @@ def _change(command: Change, player: int | str) -> str:
         below = f"xsPlayerAttribute({player}, {command.target}) < {value}"
         raised = f"xsEffectAmount(cModResource, {command.target}, {command.what}, {value}, {player});"
         return f"if ({below}) {{ {raised} }}"
-    return f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"
+    where = "" if command.place is None else f", {command.place}"
+    return f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player}{where});"
 
 
 def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
