@@ -12,8 +12,8 @@ from typing import cast
 
 from ror_missions.contents import files_in, fingerprint
 from ror_missions.documents import campaign_slug
+from userfolder.marker import MARKER
 
-MARKER = "canticle-install.json"
 OURS = "Canticle"
 SOUND = "canticle_"  # The name of every sound of ours begins like this.
 FORMER_NAMES: dict[str, tuple[str, ...]] = {}  # Folders that we gave a campaign before. A rename of ours adds here.
@@ -44,13 +44,14 @@ def _files(mod: Path) -> dict[str, Path]:
     return {name: path for name, path in files_in(mod).items() if name != MARKER}
 
 
-def write_marker(mod: Path, campaign: str, inputs: str) -> None:
+def write_marker(mod: Path, campaign: str, inputs: str, version: str | None = None) -> None:
     """Mark a built mod as ours, with its name, what it was built from, and every file that it has."""
     marker = {
         "installed_by": OURS,
         "campaign": campaign,
         "folder": mod.name,
         "inputs": inputs,
+        "version": version,
         "files": {name: fingerprint(path) for name, path in _files(mod).items()},
     }
     _ = (mod / MARKER).write_text(json.dumps(marker, indent=1) + "\n", encoding="utf-8")
@@ -69,6 +70,15 @@ def _marker(mod: Path) -> dict[str, object] | None:
     return values
 
 
+def installed_version(mod: Path) -> str:
+    """Return the version that our marker names. Nothing for a folder without one, or an older install."""
+    try:
+        marker = _marker(mod)
+    except OSError:
+        return ""
+    return str((marker or {}).get("version") or "")
+
+
 def _stays(mod: Path, why: str) -> InstallError:
     return InstallError(STAYS.format(title=mod.name, why=why, folder=mod))
 
@@ -77,6 +87,18 @@ def _nothing_added(mod: Path, there: dict[str, Path], ours: set[str]) -> None:
     added = sorted(there.keys() - ours)
     if added:
         raise _stays(mod, ADDED.format(file=there[added[0]].relative_to(mod).as_posix()))
+
+
+def added_files(mod: Path) -> list[str]:
+    """Name the files in a mod of ours that we did not put there. None when the folder cannot be read."""
+    try:
+        marker, there = _marker(mod), _files(mod)
+    except OSError:
+        return []
+    if marker is None:
+        return []
+    added = there.keys() - cast("dict[str, object]", marker["files"]).keys()
+    return sorted(there[name].relative_to(mod).as_posix() for name in added)
 
 
 def _looked_at(mod: Path, built: Path | None) -> Old | None:

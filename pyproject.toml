@@ -4,6 +4,7 @@
 [tool.uv.workspace]
 members = [
     "checks",
+    "cli",
     "projects/crucible",
     "projects/ror-missions",
     "research/first-tests",
@@ -12,6 +13,7 @@ members = [
     "tools/orders",
     "tools/scenarios",
     "tools/techtree",
+    "tools/userfolder",
 ]
 
 [tool.ruff]
@@ -57,6 +59,7 @@ exclude = [".venv", "borrowed/*"]
 enableTypeIgnoreComments = false # only "pyright: ignore[rule]", which names its rule
 extraPaths = [
     "checks/tests",
+    "cli/tests",
     "projects/crucible/tests",
     "projects/ror-missions/tests",
     "research/first-tests/tests",
@@ -70,7 +73,7 @@ exclude_lines = ["if TYPE_CHECKING:"]
 
 [tool.pytest.ini_options]
 # The check runs each test file apart. These folders are for `uv run pytest` by hand.
-testpaths = ["ai", "checks", "projects", "research", "tools"]
+testpaths = ["ai", "checks", "cli", "projects", "research", "tools"]
 norecursedirs = [".*"]
 addopts = ["--strict-markers", "--strict-config", "-p", "no:cacheprovider"]
 xfail_strict = true

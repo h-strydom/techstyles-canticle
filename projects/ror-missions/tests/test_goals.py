@@ -6,7 +6,7 @@ from functools import cache
 
 import pytest
 
-from ror_missions import loading, raids
+from ror_missions import forage, loading, raids, two_shores
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
@@ -15,6 +15,7 @@ from ror_missions.settings import all_settings
 
 # From 29 on, a goal has one name in every script. Below that, each script deals them out to the numbers of its levels.
 FIXED = 29
+CALL_GOALS = {"gl-step", "gl-due"}  # And those that begin with what names a call.
 
 
 @cache
@@ -52,7 +53,18 @@ def test_a_goal_of_one_part_is_not_that_of_another() -> None:
 
 
 def _alternatives(names: set[str]) -> bool:
-    """Say whether these are one goal of a landing and one of the raids, which never stand in one script."""
+    """Say whether these are one goal of a landing and one of raids or foraging, which never stand in one script."""
+    if len(names) == 2 and len(names & set(two_shores.GOALS)) == 1 and len(names & set(forage.GOALS)) == 1:
+        return True
+    # Siege weapons for a wall come to nobody with calls either (siege.py).
+    breach = {each for each in names if each.startswith(("gl-breach-", "gl-throwers", "gl-siege-top"))}
+    calls = {
+        each
+        for each in names
+        if each.startswith(("gl-call-", "gl-post-", "gl-next-", "gl-over-")) or each in CALL_GOALS
+    }
+    if len(names) == 2 and len(breach) == 1 and len(calls) == 1:  # A script with calls has no breach (waves.py).
+        return True
     of_raids = set(raids.GOALS | raids.POINTS | raids.OF_A_PARTY)
     of_raids |= {f"{name[:-2]}-y" for name in raids.POINTS if name.endswith("-x")}
     of_raids |= {f"{name}-{party}" for name in raids.OF_A_PARTY for party in raids.PARTIES}
@@ -69,3 +81,17 @@ def test_no_player_has_both_of_two_alternatives() -> None:
             if "raids" in his:
                 with pytest.raises(UnreadableError):
                     _ = raids.raids({**his, raids.NEVER_WITH: {}}, {})
+
+
+def test_no_town_forages_and_has_a_landing() -> None:
+    both = [
+        his
+        for players in all_settings().values()
+        for his in players.values()
+        if his.get("town", {}).get("forages") and forage.NEVER_WITH in his
+    ]
+    assert not both
+    (mission,) = (each for each in all_missions(KEPT) if short_name(each) == "glory-of-greece-1")
+    player = load(mission).players[2]
+    with pytest.raises(UnreadableError):
+        _ = forage.forage(player, {"town": {"forages": True}, "landing": {}}, 100)

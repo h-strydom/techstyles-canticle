@@ -9,7 +9,7 @@ from made_mods import BUILT, EGYPT, HITTITES, SOUND, build_writes, built_from, f
 from ror_missions import install
 from ror_missions.campaigns import Mission
 from ror_missions.cursor import UnreadableError
-from ror_missions.installed import MARKER
+from userfolder.marker import MARKER
 
 
 def test_installs_the_finished_campaigns_and_replaces_ours_whole(

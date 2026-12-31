@@ -22,7 +22,17 @@ GOALS = {
     **{"gl-living": 506},  # Both searches write four numbers.
 }
 ON_FOOT = ("siege-weapon", "infantry", "archery", "cavalry", "cavalry-archer")
+# A Slinger has a class of his own, and boards as well. Uncounted, the ship sailed while he walked (4354).
+ALL_ON_FOOT = (*ON_FOOT, "slinger")  # For a brisk landing. The perfect missions keep their scripts.
 DUE = ["timer-triggered 6", "goal gl-landing-step 3", "up-compare-goal gl-time g:>= gl-landing-at"]
+# Seen 2026-12-30: the loaded ship lay still for 50 to 60 seconds, the empty one half a minute at the beach, and the
+# escort came behind. All three waited for the turn of the script, every 20 seconds. So a brisk landing has a timer of
+# its own for what has to be seen at once. The two missions that are perfect as they were keep the old pace (4354).
+LOOK = 8  # The timer.
+EVERY = 5  # Seconds.
+NOW = f"timer-triggered {LOOK}"
+SOON = f"or (timer-triggered 6) ({NOW})"  # Either turn: what is counted then is fresh.
+AT_THE_HARBOUR = 6  # So near to its place beside the harbour a warship waits for the boarding, in tiles.
 
 
 def the_ship() -> list[str]:
@@ -73,7 +83,34 @@ def _harbour_and_others() -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _emptied() -> str:
+def _to_the_harbour(aside: tuple[int, int]) -> str:
+    """Return the rule that brings the idle warships of an escort beside the transport while the men board."""
+    rules = Rules()
+    rules.rule(
+        [NOW, "goal gl-landing-step 3"],
+        [
+            "up-full-reset-search",
+            "up-find-local c: warship-class c: 10",
+            "up-remove-objects search-local object-data-group-flag == wave",
+            "up-remove-objects search-local object-data-action != -1",
+            f"set-goal gl-ship-x {aside[0]}",  # A point that every count sets before it reads it.
+            f"set-goal gl-ship-y {aside[1]}",
+            "up-set-target-point gl-ship-x",
+            f"up-remove-objects search-local object-data-distance c:<= {AT_THE_HARBOUR}",
+            "up-target-point gl-ship-x action-move -1 -1",
+        ],
+    )
+    return "\n".join(rules.lines) + "\n\n"
+
+
+def turn() -> str:
+    """Return the rule that winds the timer of a brisk landing. It stands behind all that waits for it."""
+    rules = Rules()
+    rules.rule([NOW], [f"disable-timer {LOOK}", f"enable-timer {LOOK} {EVERY}"])
+    return "\n".join(rules.lines) + "\n"
+
+
+def _emptied(*, brisk: bool) -> str:
     """Return the rules that send the ship home as soon as nobody is left aboard.
 
     That is when all who live stand ashore, or when those ashore have become no more since the last look: one who fell
@@ -81,16 +118,17 @@ def _emptied() -> str:
     """
     rules = Rules()  # `gl-emptied` has its number from the rules of loading, which stand before these.
     at_beach = [
-        "timer-triggered 6",
+        SOON if brisk else "timer-triggered 6",
         "goal gl-landing-step 4",
         "goal gl-emptied 0",
         "up-compare-goal gl-time g:< gl-landing-at",
     ]
     living = ["up-full-reset-search", "up-set-group search-local c: landing", "up-get-search-state gl-living"]
-    rules.rule(at_beach, ["up-modify-goal gl-ashore-before g:= gl-onshore", *living])
+    before = "up-modify-goal gl-ashore-before g:= gl-onshore"
+    rules.rule(at_beach, living if brisk else [before, *living])
     ashore = [*the_ship(), "up-set-target-object search-local c: 0", "up-get-point position-object gl-ship-x"]
     ashore += ["up-reset-search 1 1 0 0"]
-    ashore += [f"up-find-local c: {kind}-class c: 40" for kind in ON_FOOT]
+    ashore += [f"up-find-local c: {kind}-class c: 40" for kind in (ALL_ON_FOOT if brisk else ON_FOOT)]
     first = len(ashore)  # In two rules, or one is longer than the game takes.
     ashore += ["up-remove-objects search-local object-data-group-flag != landing"]
     ashore += ["up-set-target-point gl-ship-x", "up-remove-objects search-local object-data-distance c:<= 1"]
@@ -101,23 +139,29 @@ def _emptied() -> str:
     home = ["set-goal gl-emptied 1", *the_ship(), "up-target-point gl-harbour-x action-move -1 -1"]
     some = [*at_beach, "up-compare-goal gl-onshore > 0"]
     rules.rule([*some, "up-compare-goal gl-onshore g:>= gl-living"], home)
-    rules.rule([*some, "up-compare-goal gl-onshore g:== gl-ashore-before"], home)
+    slow = ["timer-triggered 6"] if brisk else []  # Over 20 seconds, or one who is still getting off is taken home.
+    rules.rule([*some, *slow, "up-compare-goal gl-onshore g:== gl-ashore-before"], home)
+    if brisk:  # The count of this turn of 20 seconds, for the next one.
+        rules.rule(["timer-triggered 6", *at_beach[1:]], [before])
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _departure() -> str:
+def _departure(*, brisk: bool) -> str:
     """Return the rules that stand where the ship left, whoever was aboard."""
     rules = Rules()
+    counting = [SOON, "goal gl-landing-step 3"] if brisk else DUE
+    if brisk:
+        rules.rule([NOW, "goal gl-landing-step 3"], ["up-modify-goal gl-ashore-before g:= gl-onshore"])
     living = ["up-full-reset-search", "up-set-group search-local c: landing", "up-get-search-state gl-living"]
-    rules.rule(DUE, living)
+    rules.rule(counting, living)
     count = [*the_ship(), "up-set-target-object search-local c: 0"]
     count += ["up-get-point position-object gl-ship-x", "up-reset-search 1 1 0 0"]
-    count += [f"up-find-local c: {kind}-class c: 40" for kind in ON_FOOT]
+    count += [f"up-find-local c: {kind}-class c: 40" for kind in (ALL_ON_FOOT if brisk else ON_FOOT)]
     count += ["up-remove-objects search-local object-data-group-flag != landing"]
     count += ["up-set-target-point gl-ship-x", "up-remove-objects search-local object-data-distance c:<= 1"]
-    rules.rule(DUE, count)
+    rules.rule(counting, count)
     rules.rule(
-        DUE,
+        counting,
         [
             "up-get-search-state gl-onshore",
             "up-modify-goal gl-aboard g:= gl-living",  # Who fell on the way is not aboard.
@@ -138,8 +182,17 @@ def _departure() -> str:
         "set-goal gl-onshore 0",
         "up-modify-goal gl-landing-at c:+ landing-sails",
     ]
+    if brisk:  # The voyage counts from now, and nothing of the count at the harbour is left for the beach.
+        sails.insert(-1, "up-modify-goal gl-landing-at g:= gl-time")
+        sails.append("set-goal gl-ashore-before 0")
     sails += [*the_ship(), "up-target-point gl-beach-x action-unload -1 -1"]
-    rules.rule([*DUE, "up-compare-goal gl-aboard g:>= gl-least"], sails)
+    if brisk:  # Nobody of them stands on land, now and five seconds ago.
+        nobody = ["up-compare-goal gl-onshore < 1", "up-compare-goal gl-ashore-before < 1"]
+        rules.rule([NOW, "goal gl-landing-step 3", *nobody, "up-compare-goal gl-living > 0"], sails)
+    # Half a ship, when the time to board is over. A brisk landing gives who still walks that time once more: with 3 of
+    # 6 aboard the ship left the others (Vengeance). All aboard sail at once, by the rule above.
+    once_more = ["up-compare-goal gl-tries >= 1"] if brisk else []
+    rules.rule([*DUE, "up-compare-goal gl-aboard g:>= gl-least", *once_more], sails)
     later = ["up-modify-goal gl-landing-at g:= gl-time"]
     again = ["up-modify-goal gl-tries c:+ 1", *later, f"up-modify-goal gl-landing-at c:+ {AGAIN}", *_board_again()]
     rules.rule([*DUE, f"up-compare-goal gl-tries < {WAITS}"], again)
@@ -150,7 +203,7 @@ def _departure() -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def loaded(part: str) -> str:
+def loaded(part: str, *, brisk: bool, aside: tuple[int, int] | None) -> str:
     """Write the rules of loading into the script of a landing, at the marks of `general/landing.per`."""
     rules = Rules()
     for name, goal in GOALS.items():
@@ -158,6 +211,8 @@ def loaded(part: str) -> str:
     first = ["set-goal gl-tries 0", "set-goal gl-kept 0", "set-goal gl-aboard 0", "set-goal gl-least 0"]
     rules.constant("gl-emptied", EMPTIED)
     rules.rule(["true"], [*first, "set-goal gl-emptied 0", "set-goal gl-onshore 0", "disable-self"])
+    if brisk:
+        rules.rule(["true"], [f"enable-timer {LOOK} {EVERY}", "disable-self"])
     rules.rule(
         ["true"],
         [
@@ -178,9 +233,14 @@ def loaded(part: str) -> str:
     rules.rule(["goal gl-landing-step 2", "goal gl-kept 0"], _chosen())
     marks = {
         "; loading\n": "\n".join(rules.lines) + "\n\n" + _harbour_and_others(),
-        "; departure\n": _emptied() + _departure(),
+        # Behind the departure: a ship that sails in this pass takes its escort along, and no order to the harbour.
+        "; departure\n": _emptied(brisk=brisk)
+        + _departure(brisk=brisk)
+        + (_to_the_harbour(aside) if brisk and aside else ""),
         "    ; the-ship-to-board\n": "".join(f"    ({each})\n" for each in the_ship()),
-        "    ; picked\n": "    (up-get-search-state gl-picked)\n",
+        # As many on land as a ship holds, so that the first count after this is not believed alone.
+        "    ; picked\n": "    (up-get-search-state gl-picked)\n"
+        + ("    (up-modify-goal gl-onshore g:= gl-landing-size)\n" if brisk else ""),
         "    ; the-ship-at-sea\n": "".join(f"    ({each})\n" for each in the_ship()),
     }
     for mark, text in marks.items():

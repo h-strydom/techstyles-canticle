@@ -81,6 +81,7 @@ Read from the original with the SHA-256 `6e67cfce5a822e3244d04f2c7f7840a07623bf3
 
 ### Differences from the original
 
+- **Red trains, researches and builds nothing**, villagers included. The owner: "Red should not be able to train any units." Its script has no such order.
 - **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when both are gone and an Artifact lies on an island where you have nothing. A ship of war may be able to take an Artifact near the water (our guess: within 5 tiles), so for those the War Galleys must be gone too. Else the message says only that no Transport is left.
 
 ## 4. Intended behaviour
@@ -90,19 +91,20 @@ Status: proposed
 ### Shikoku (2), red, Shang
 
 - **Goal** (shown): Keep the six Artifacts on the islands.
-- **Does** (shown): Small garrisons on many islands, and War Galleys. Four Docks can build more ships, but it owns no wood.
-- **Does** (assumed): The garrisons are guards. The ships attack who crosses the water.
-- **Does** (described, Full guide): Builds its War Galleys at the Dock in the south. When that Dock is gone, no new ones come.
+- **Does** (shown): Small garrisons on many islands, three War Galleys and four Docks. It has no wood.
+- **Does** (assumed): The garrisons are guards. The ships attack who crosses the water. It trains, researches and builds nothing, villagers included.
+- **Does** (described, Full guide): Builds its War Galleys at the Dock in the south. When that Dock is gone, no new ones come. Not here.
 - **You** (shown): Shoot from the water or across it with siege weapons, and destroy the Docks quickly.
-- **Settings** (assumed): first attack minute 4; size 1 to 2 ships, one ship stays; target your ships and transports; never lands soldiers.
+- **Settings** (assumed): first attack minute 4; size 1 to 2 ships, one ship stays, so at most two of the three sail, and none once only one is left; target your ships and transports; never lands soldiers.
 
-**Watch in the original:** how often a new ship comes from the Dock in the south.
+**Watch in the original:** whether a new ship ever comes from the Dock in the south.
 
 ## 5. Open doubts and known faults
 
 - All your forces are 11 units. The file calls their loss no defeat. We do, where nothing can win any more.
-- Shikoku has no wood at the start, only three villagers. The guide says that it builds ships, so the villagers must bring the wood. StrategyWiki tells the same of the game of 1997.
-- A script cannot say at which Dock a ship is trained. So new ships may come from any of its Docks, and not only the one in the south. They stop when no Dock is left.
-- The garrisons stand guard. Their three villagers go for wood and reach it: 262 at 3:40, 1325 at 13:53, seen on 2026-12-28.
+- The guide says that it builds ships, and StrategyWiki tells the same of the game of 1997. Here it does not, by the owner's word.
+- Its three villagers have nothing to work for. The script gives them no order, so they do what the game does by itself. Not seen.
+- It holds Artifacts, so it never [gives up](../README.md#giving-up), also without a ship.
+- Without a town its times are those of the sheet: on Moderate a wave every 3 minutes, not every two and a half ([attacks](../README.md#attacks-come-more-often)). Not seen.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)). One of its ships sails there a minute before its first wave, when neither its guards nor that wave need it.
-- **Seen in the game on 2026-12-28:** it is won with all six Artifacts yours at the same time, and lost when nothing of yours is left, without a script error. Guards who stand beside an Artifact take it back, and the counter goes down again. On Moderate one War Galley attacks a transport at 3:40 and stays. In a match where your boats could not sink, no second one followed until 13:53. Whether a lost ship is replaced was not seen.
+- **Seen in the game on 2026-12-28:** it is won with all six Artifacts yours at the same time, and lost when nothing of yours is left, without a script error. Guards who stand beside an Artifact take it back, and the counter goes down again. On Moderate one War Galley attacks a transport at 3:40 and stays. In a match where your boats could not sink, no second one followed until 13:53. That was before it stopped training.

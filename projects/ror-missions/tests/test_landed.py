@@ -126,7 +126,7 @@ class Shore:
         match fact.split():
             case ["true"]:
                 return True
-            case ["timer-triggered", _]:
+            case ["timer-triggered", _] | ["or", "(timer-triggered", *_]:
                 return timer
             case ["goal", name, value]:
                 return self._value(name) == int(value)

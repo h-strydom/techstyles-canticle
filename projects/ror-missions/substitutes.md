@@ -9,20 +9,21 @@ What cannot be the same in Return of Rome, over all 61 missions, counted on 2026
 | Shallows, an object that lies on shallow water | 17,626 | Decoration only. In the original this object has no size, and what makes the ford is the terrain Shallows under it (under 17,623 of them, the other 3 stand on water or beach). That terrain comes over, and both games let feet and ships cross it. Return of Rome has the object too (447), but without a picture, so nothing in it looks like them |
 | Invisible Demon | 1 | No such object. In Glory of Greece 6 |
 | Flare | 3 | Their owner does not take part in the mission. In Ave Caesar 3 |
+| Small plants: most shrubs and part of the grass clumps and desert patches | 183,028 | An exception to tile for tile. See [small plants](#small-plants). The count is of 2026-12-30 |
 | Terrain crack 1 to 5 | 404 | An exception to tile for tile. The owner saw them on our map of Farming: "The cracks seem odd, we can remove them from our maps" (2026-12-26). In 41 missions, and no goal names one |
 
-| Campaign | Exceptions |
-|---|---|
-| Ascent of Egypt | 968 |
-| Glory of Greece | 892 |
-| Voices of Babylon | 3,608 |
-| Yamato, Empire of the Rising Sun | 774 |
-| Reign of the Hittites | 2,085 |
-| The Rise of Rome | 1,502 |
-| Ave Caesar | 3,033 |
-| Imperium Romanum | 3,872 |
-| Enemies of Rome | 738 |
-| The First Punic War | 562 |
+| Campaign | Exceptions | Small plants left out, not counted before |
+|---|---|---|
+| Ascent of Egypt | 968 | 17,434 |
+| Glory of Greece | 892 | 23,277 |
+| Voices of Babylon | 3,608 | 28,012 |
+| Yamato, Empire of the Rising Sun | 774 | 17,477 |
+| Reign of the Hittites | 2,085 | 8,479 |
+| The Rise of Rome | 1,502 | 25,021 |
+| Ave Caesar | 3,033 | 12,092 |
+| Imperium Romanum | 3,872 | 20,905 |
+| Enemies of Rome | 738 | 20,363 |
+| The First Punic War | 562 | 9,968 |
 
 ## Players
 
@@ -99,6 +100,19 @@ Chosen by the pictures of Return of Rome on 2026-12-26. The pictures of the orig
 - **Paths:** a piece of path of the original fills one tile, and a path of Return of Rome is several tiles long. Broken tiles fill one tile.
 - **Beach articles:** the data names one kind with up to 22 pictures, and does not say what each shows. Driftwood has six, so the numbers are counted round them.
 - **Dead tree:** the dead tree of Return of Rome (1250) would leave every way of `reach` open. It was not taken, because it gives 80 wood: 649 of them would add 51,920 wood to the missions.
+
+## Small plants
+
+The original strews small shrubs over its maps. One for one, they became plants of Return of Rome that are far larger: a jungle plant is 86 by 53 points with 1,719 of them filled, a green shrub 51 by 40 with 655, and a villager fills 338, on a tile of 96 by 48. Yamato 1 had 10,747 plants on 9,216 tiles. The owner, 2026-12-30: "in many maps the ungrowth is way to much, the first Ymaato map makes it almost impossible to see". How large the shrubs of the original are is not known here, because its pictures are not in the repository.
+
+[undergrowth.py](src/ror_missions/undergrowth.py) says which stay out, by one rule for all maps:
+
+- A shrub keeps 0.9 tiles from the next one (`SPACING`, the one number to change), a jungle plant more by its size. Grass clumps and desert patches lie flat and keep apart among themselves. On the tile of a tree they stand closer, because nobody walks there.
+- No plant stands within 2 tiles of what a player owns, or within 1 tile of an animal, a mine, a bush, ruins, a path or whatever else of nobody is no scenery.
+
+Only plants of nobody go. Trees, berries, rocks and dead plants stay, and every other object keeps its number. Every build leaves out the same ones. 186,567 of 369,595 plants stay.
+
+The strength is our choice from pictures put together from the game's sprites, without heights. Nothing of it was seen in the game. Trees can still hide a unit that stands behind them.
 
 ## Where one can go
 

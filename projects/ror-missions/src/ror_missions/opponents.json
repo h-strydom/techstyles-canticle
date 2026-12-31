@@ -178,13 +178,13 @@
       }
     },
     "3": {
-      "town": {"villagers": 8, "gather": [60, 40, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
+      "town": {"forages": true, "villagers": 8, "gather": [60, 40, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
       "trains": {"Clubman": 10},
       "guards": 3,
       "attack": {"first": 16, "pause": 6, "size": [2, 6], "grows": 1, "at": ["buildings"]}
     },
     "4": {
-      "town": {"villagers": 10, "gather": [60, 40, 0, 0], "builds": {}, "ages": {"Tool Age": 14}},
+      "town": {"forages": true, "villagers": 10, "gather": [60, 40, 0, 0], "builds": {}, "ages": {"Tool Age": 14}},
       "trains": {"Clubman": 10},
       "guards": 3,
       "attack": {
@@ -354,7 +354,7 @@
         "gather": [45, 30, 25, 0],
         "builds": {"Siege Workshop": 1},
         "ages": {},
-        "wonder": {"latest": 25, "starts_with": 10, "paid": 1}
+        "wonder": {"latest": 35, "starts_with": 10, "paid": 1}
       },
       "researches": ["Improved Bow"],
       "trains": {"Improved Bowman": 18},

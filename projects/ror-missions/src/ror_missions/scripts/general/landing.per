@@ -84,6 +84,7 @@
 =>
     (up-full-reset-search)
     (up-set-group search-local c: errand)
+    ; errand-near
 )
 
 (defrule
@@ -382,6 +383,7 @@
     (up-find-local c: archery-class c: 40)
     (up-find-local c: cavalry-class c: 40)
     (up-find-local c: cavalry-archer-class c: 40)
+    ; slingers
     (up-remove-objects search-local object-data-group-flag != errand)
     (up-get-search-state gl-found)
 )
@@ -404,6 +406,7 @@
     (up-find-local c: archery-class c: 40)
     (up-find-local c: cavalry-class c: 40)
     (up-find-local c: cavalry-archer-class c: 40)
+    ; slingers
     (up-remove-objects search-local object-data-group-flag != landed)
     (up-remove-objects search-local object-data-action != busy)
     (up-set-target-point gl-inland-x)
@@ -432,6 +435,7 @@
     (up-find-local c: archery-class c: 40)
     (up-find-local c: cavalry-class c: 40)
     (up-find-local c: cavalry-archer-class c: 40)
+    ; slingers
     (up-remove-objects search-local object-data-group-flag < landed)
     (up-remove-objects search-local object-data-action != -1)
     (up-create-group 0 0 c: errand)
@@ -464,6 +468,7 @@
     (up-find-local c: archery-class c: 40)
     (up-find-local c: cavalry-class c: 40)
     (up-find-local c: cavalry-archer-class c: 40)
+    ; slingers
     (up-remove-objects search-local object-data-group-flag == errand)
     (up-set-target-point gl-inland-x)
     (up-remove-objects search-local object-data-distance c:<= landed-there)

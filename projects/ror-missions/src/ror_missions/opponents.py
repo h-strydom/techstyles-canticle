@@ -7,20 +7,23 @@ script waits for. Whoever is not in opponents.json stands still.
 import math
 from collections import Counter
 from collections.abc import Sequence
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
-from ror_missions import gives_up
+from ror_missions.appended import appended
+from ror_missions.approved import approved
 from ror_missions.army import count, counted, grow, kinds, train
 from ror_missions.army_defaults import with_army
-from ror_missions.boat_wood import WAIT, boat_wood, keeps
+from ror_missions.boat_wood import boat_wood, until_the_transport, wood_of_the_landings
 from ror_missions.bowmen import spared_wait
+from ror_missions.changes import only_live_there
 from ror_missions.conversion import left_out, new_object
 from ror_missions.economy import gold_of_a_wave, leaving, settle
 from ror_missions.fleet import fleet
 from ror_missions.gatherers import NO_FARM, balance, balances, farmers, feeding, starved, waits_a_while
+from ror_missions.gives_up import around_the_last_attack
 from ror_missions.guards_home import NO_SOLDIER, AtHome, Post, going_home, home_posts
 from ror_missions.home_guard import home_guard
-from ror_missions.landing import Landing, by_level, by_sea, reach
+from ror_missions.landing import by_level, by_sea
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.neighbours import calling
@@ -38,7 +41,6 @@ from ror_missions.settings import (
     RESEARCHES,
     Settings,
     Town,
-    Transport,
     all_settings,
     numbers,
     presses,
@@ -46,25 +48,11 @@ from ror_missions.settings import (
 )
 from ror_missions.shares import FIRST_VILLAGERS, gather
 from ror_missions.ship_limit import limited
-from ror_missions.shores import (
-    APART,
-    WARSHIPS,
-    beaches,
-    boarding,
-    camp,
-    circle,
-    cut_off,
-    firing,
-    looks,
-    moored,
-    offshore,
-    over_water,
-    shore,
-    voyage,
-)
-from ror_missions.signals import MOVED, WAR, signal, watch, wonder
+from ror_missions.shipping import Shipping, alone, shipping
+from ror_missions.shores import WARSHIPS, cut_off, over_water
+from ror_missions.siege import siege_rules, wants_siege
+from ror_missions.signals import watch, wonder
 from ror_missions.surplus import RICH
-from ror_missions.trickle import gift
 from ror_missions.turned import only_his_own
 from ror_missions.waves import SAVES, Leader, leader, ready, waves
 from ror_missions.wonder_hold import held
@@ -163,7 +151,7 @@ def _army(rules: Rules, settings: Settings, number: int) -> None:
     """Train up to a number of each kind. A town that is not attacked has its first villagers before its soldiers."""
     for name in settings.get("researches", []):
         rules.rule([f"can-research {RESEARCHES[name]}"], [f"research {RESEARCHES[name]}"])
-    waits = _wood_of_the_landings(settings)
+    waits = wood_of_the_landings(settings)
     # A town that never has six villagers waits for those that it can have on the easiest level, by its sheet: the
     # villagers that pay for attacks (economy.py) may never come on a small island.
     sheet = settings.copy()
@@ -246,26 +234,6 @@ def _wood_of_a_transport(settings: Settings) -> list[str]:
     return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
 
 
-def _wood_of_the_landings(settings: Settings) -> list[str]:
-    """Give what a warship or a Ballista waits for, so that the wood of a landing is not spent on it.
-
-    It is kept while he has no transport.
-    """
-    landing = settings.get("landing", {})
-    if "wood" not in landing:
-        return [WAIT] if keeps(settings) else []
-    done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
-    return [f"or ({done}) (wood-amount >= {landing['wood']})"]
-
-
-def _until_the_transport(settings: Settings) -> list[str]:
-    """Give what a Market, a Siege Workshop and the farms wait for, so that the first transport is built before them."""
-    landing = settings.get("landing", {})
-    if "wood" not in landing or not landing.get("keeps_yards"):
-        return []
-    return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
-
-
 def _town_script(waits: list[str]) -> str:
     """Return the standing rules of a town."""
     text = script("general/town")
@@ -286,80 +254,6 @@ def _monument(plan: dict[str, int]) -> str:
         ["up-set-target-point gl-monument-x", "up-build place-point 0 c: 276"],
     )
     return in_numbers("\n".join(rules.lines))
-
-
-@dataclass(frozen=True)
-class Shipping:
-    """Where a transport lands and a fleet goes. The map tells it, and only who has one of them needs it."""
-
-    landing: Landing | None = None
-    water: tuple[int, int] = (0, 0)
-
-
-def _shipping(original: Original, player: Player, settings: Settings) -> Shipping:
-    plan, landing = settings.get("landing"), None
-    if plan is not None:
-        goal = plan.get("goal")
-        first, *others = _beaches(original, player, plan)
-        haven = plan.get("harbour")
-        harbour = (haven[0], haven[1]) if haven else moored(original, player)
-        landing = Landing(
-            beach=first,
-            spare=others[0] if others else None,
-            goal=(goal[0], goal[1]) if goal else camp(original),
-            escort=plan.get("escort", False),
-            stays_with="as_in_930" not in settings,
-            looks=looks(original, (goal[0], goal[1]) if goal else camp(original)),
-            harbour=harbour,
-            waits=_waits(player, settings),
-            first=0,  # The level sets the times and the size.
-            pause=0,
-            siege=plan.get("siege", 0),
-            near=plan.get("near", 30),
-        )
-        if start := boarding(player, harbour):
-            shores = [first, *others[:1]]
-            landing = replace(
-                landing,
-                inland=circle(original, player, shores, start),
-                sails=max(landing.sails, *(voyage(original, player, start, each) for each in shores)),
-            )
-        shores = [first, *others[:1]]
-        escorts = landing.escort
-        start = boarding(player, harbour)
-        waiting = tuple(offshore(original, player, shores, each, start) for each in shores) if escorts else ()
-        coast = firing(original, player, shores, start) if escorts else ()
-        landing = replace(landing, off=tuple(cut_off(original, player, first)), waiting=waiting, firing=coast)
-    return Shipping(landing, shore(original, player) if "fleet" in settings else (0, 0))
-
-
-def _waits(player: Player, settings: Settings) -> tuple[int, ...]:
-    """Give what a transport waits for: the move of the person, and with it the war, when his army waits for one."""
-    if "moved" not in settings.get("landing", {}):
-        return ()
-    war = (signal(WAR, player.number),) if settings.get("attack", {}).get("after") == "war" else ()
-    return (signal(MOVED, player.number), *war)
-
-
-def _beaches(original: Original, player: Player, plan: Transport) -> list[tuple[int, int]]:
-    """Give where he lands, and the beach for when the person has built there.
-
-    The settings may name the first, and the place that those who are ashore go to. Without a name, both beaches lie
-    nearest to that place, or else to the camp of the person.
-    """
-    named = plan.get("beach")
-    first = (named[0], named[1]) if named else None
-    found = beaches(original, player, plan.get("goal"), first)  # A named beach also says whose water it is.
-    if first is None:
-        return found
-    return [first, *(each for each in found if max(abs(each[0] - first[0]), abs(each[1] - first[1])) >= APART)]
-
-
-def _alone(player: Player, landing: Landing, *, wet: bool) -> Landing:
-    """Say in a landing whether only a ship brings him to its goal: over the water, where nothing of his stands."""
-    far = reach(landing)
-    near = any(math.dist((each.x, each.y), landing.goal) <= far for each in player.objects)
-    return replace(landing, ships_only=wet and not near)
 
 
 def _first(settings: Settings, ships: Shipping | None) -> list[str]:
@@ -411,7 +305,7 @@ def general(
     parts.append("\n".join(rules.lines))
     if "town" in settings:
         rules = Rules()
-        waits = _until_the_transport(settings)
+        waits = until_the_transport(settings)
         _town(rules, settings["town"], waits)
         ages = settings["town"].get("ages", {})
         farms = [
@@ -451,7 +345,8 @@ def general(
             AtHome(leads.gathers, leads.doors, leads.guards, bool(guards_of(settings)), leads.slingers),
         ),
     ]
-    text = "\n".join(part.strip("\n") + "\n" for part in parts if part)
+    # The siege rules stand in front of `clearing`: their buildings are ordered like all others.
+    text = "\n".join(part.strip("\n") + "\n" for part in [*parts, siege_rules(settings)] if part)
     text = kept_out(in_numbers(text)) if "patrols" in settings else in_numbers(text)
     text = only_his_own(text, leads.number)
     text = held(text) if _paid(settings) else text
@@ -510,7 +405,9 @@ def _better(player: Player, settings: Settings) -> dict[str, int]:
 def script_for(original: Original, mission: str, number: int) -> str:
     """Return the script of an opponent, or the one that stands still when the file does not name him."""
     settings = all_settings().get(mission, {}).get(str(number))
-    return script("still") if settings is None else script_of(original, mission, number, settings)
+    if settings is not None:
+        return script_of(original, mission, number, settings)
+    return script("still") + (script("idle") if number in only_live_there(mission) else "")
 
 
 def script_of(original: Original, mission: str, number: int, settings: Settings) -> str:
@@ -526,16 +423,21 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
     if "wonder" in settings.get("town", {}):
         settings = settings.copy()
         settings["sites"] = sites(original, player)
+    if mission not in approved() and wants_siege(settings, player):
+        settings = settings.copy()
+        settings["attack"] = {**settings.get("attack", {}), "wall_siege": True}
     stops = way(original, player) if "scouts" in settings else []
-    ships = _shipping(original, player, settings)
+    ships = shipping(original, player, settings, brisk=mission not in approved())
     leads = replace(leader(original, player, mission), gold=gold_of_a_wave(player, settings))
     if ships.landing:
         spare = (ships.landing.spare,) if ships.landing.spare else ()
         by_land = settings.get("attack", {}).get("how") != "ships"
         cut = tuple(cut_off(original, player)) if by_land else ()
         wet = over_water(original, player, ships.landing.beach)
+        if other := ships.landing.other:
+            spare += (other.beach,)
         leads = replace(leads, beaches=(ships.landing.beach, *spare), cut=cut, over_water=wet)
-        ships = replace(ships, landing=_alone(player, ships.landing, wet=wet))
+        ships = replace(ships, landing=alone(player, ships.landing, wet=wet))
     # Whoever follows a thing stays with it, and mounted archers come and go by their own rules.
     attack = settings.get("attack", {})
     stays = ("follows" not in attack or "raids" in settings) and attack.get("how") != "skirmish"
@@ -548,8 +450,7 @@ def script_of(original: Original, mission: str, number: int, settings: Settings)
         guards=_guards(player, found),
     )
     text = limited(general(settings, leads, stops, ships, homes), settings)
-    if quits := gives_up.part(original, mission, number, settings, fed=gift(player, mission) is not None):
-        text = f"{text}\n{quits}\n"
-    if "calls" not in settings:
-        return text
-    return f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"
+    text = appended(text, original, mission, number, settings)
+    if "calls" in settings:
+        text = f"{text}\n{in_numbers(calling(settings['calls'], original, player, LEVELS))}\n"
+    return around_the_last_attack(text)

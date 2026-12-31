@@ -61,14 +61,16 @@ _Changes = TypedDict(
     {
         "war from the start": dict[str, list[list[int]]],
         "peace until war": dict[str, list[list[int]]],  # The first sees the second as an ally.
+        "neutral from the start": dict[str, list[list[int]]],  # Both ways.
         "handed over by a trigger": dict[str, list[list[int]]],  # A place in a camp of nobody without a building.
         "found, not yours at the start": dict[str, dict[str, list[int]]],  # Kind: your things from this row on.
-        "goes without": dict[str, dict[str, list[str]]],  # Technologies that the owner does not want in a mission.
+        "goes without": dict[str, dict[str, list[str]]],  # What the owner does not want in a mission.
         "seconds for a Wonder": dict[str, int],  # So long one villager of the person builds. The game has 3500.
         "your flags are nobody's": list[str],  # Because one stands beside a town that waits for you.
         "stands still": dict[str, list[int]],
         "holds back": dict[str, dict[str, list[str]]],  # Only these things of his stand still.
         "stands guard": dict[str, list[int]],
+        "only live there": dict[str, list[int]],  # Players whose villagers do no work.
         "Wonder victory of the game": list[str],  # Its own banner and countdown, in place of our triggers.
         "asks tribute": dict[str, Tribute],
         "ends otherwise": dict[str, Ends],
@@ -114,6 +116,16 @@ def seconds_for_wonder(mission: str) -> int | None:
 def still(mission: str) -> list[int]:
     """Give the players whose soldiers never take a step by themselves. Enemies in Return of Rome run at each other."""
     return _changes()["stands still"].get(mission, [])
+
+
+def only_live_there(mission: str) -> list[int]:
+    """Give the players whose villagers gather, build and defend nothing."""
+    return _changes()["only live there"].get(mission, [])
+
+
+def goes_without(mission: str) -> dict[str, list[str]]:
+    """Give what each player of a mission goes without, beside what the file switches off."""
+    return _changes()["goes without"].get(mission, {})
 
 
 def held_back(mission: str, player: int) -> list[str]:
@@ -206,14 +218,22 @@ def on_top_of(original: Original, mission: str) -> Original:
     pairs = _changes()["war from the start"].get(mission, [])
     at_war = {(one, other) for one, other in pairs} | {(other, one) for one, other in pairs}
     in_peace = peaceful(mission)
-    without = _changes()["goes without"].get(mission, {})
+    spared = _changes()["neutral from the start"].get(mission, [])
+    neutral = {(one, other) for one, other in spared} | {(other, one) for one, other in spared}
+    without = goes_without(mission)
     builders = {player.number for player in wonder_builders(original)}
     original = _waiting(_placed(original, mission), mission)
     players = [
         replace(
             player,
             stances=tuple(
-                ENEMY if (player.number, other) in at_war else ALLY if (player.number, other) in in_peace else stance
+                ENEMY
+                if (player.number, other) in at_war
+                else ALLY
+                if (player.number, other) in in_peace
+                else NEUTRAL
+                if (player.number, other) in neutral
+                else stance
                 for other, stance in enumerate(player.stances, start=1)
             ),
             switched_off=(

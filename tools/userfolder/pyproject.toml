@@ -1,0 +1,14 @@
+[project]
+name = "userfolder"
+version = "0.1.0"
+description = "Finds the player's folder of AoE2 DE, and clears scenarios, campaigns, data mods and banks out of it"
+license = "GPL-3.0-only"
+requires-python = ">=3.13,<3.14"
+dependencies = []
+
+[project.scripts]
+userfolder = "userfolder.command:main"
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"

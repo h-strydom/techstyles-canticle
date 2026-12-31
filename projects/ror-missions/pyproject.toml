@@ -11,6 +11,7 @@ dependencies = [
     "pillow>=13",
     "scenarios",
     "techtree",
+    "userfolder",
 ]
 
 [project.scripts]
@@ -19,6 +20,7 @@ ror-missions = "ror_missions.command:main"
 [tool.uv.sources]
 scenarios = { workspace = true }
 techtree = { workspace = true }
+userfolder = { workspace = true }
 
 [build-system]
 requires = ["uv_build>=0.12,<0.13"]

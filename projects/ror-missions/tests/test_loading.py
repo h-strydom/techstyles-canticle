@@ -6,6 +6,7 @@ finds him where the ship is.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 
 import pytest
@@ -23,6 +24,7 @@ LANDERS = [
 ]
 MISSION = ("voices-of-babylon-7", 3)
 PAUSE = 360
+pytestmark = pytest.mark.usefixtures("unapproved")  # The pace of a mission that is not yet approved.
 
 
 @dataclass
@@ -83,7 +85,7 @@ class Harbour:
 
     def _holds(self, words: list[str]) -> bool:
         match words:
-            case ["timer-triggered", _]:
+            case ["timer-triggered", _] | ["or", "(timer-triggered", *_]:
                 return True
             case ["goal", name, value]:
                 return self.goals.get(name, 0) == int(value)
@@ -189,6 +191,16 @@ def test_it_leaves_with_half_a_ship_or_all_who_were_picked(
     assert harbour.sailed == int(sails)
 
 
+def test_men_who_still_walk_when_the_time_to_board_is_over_get_once_more() -> None:
+    """With 3 of 6 aboard the ship sailed at once and left the others (Vengeance, 2026-12-30)."""
+    harbour = Harbour(picked=6, aboard=3)
+    harbour.goals |= {"gl-landing-size": 6, "gl-onshore": 6}
+    harbour.wait(_script(), seconds=20)  # The time to board is over at once.
+    assert (harbour.sailed, harbour.orders) == (0, 1)  # They are told again.
+    harbour.wait(_script())
+    assert harbour.sailed == 1  # With half a ship, at the second end.
+
+
 def test_who_is_aboard_a_ship_that_stayed_counts_for_the_next_voyage() -> None:
     text = _script()
     harbour = Harbour(picked=5, aboard=2)
@@ -204,8 +216,9 @@ def test_every_one_who_lands_counts_who_is_aboard(mission: str, number: int) -> 
     mine = rules(script_for(load(MISSIONS[mission]), mission, number))
     sailing = [r for r in mine if "(set-goal gl-landing-step 4)" in r]
     assert sailing
-    for rule in sailing:
-        assert "(up-compare-goal gl-aboard g:>= gl-least)" in rule
+    for rule in sailing:  # Half a ship at least, or nobody of the picked on land for two looks.
+        early = "(up-compare-goal gl-onshore < 1)" in rule and "(up-compare-goal gl-living > 0)" in rule
+        assert "(up-compare-goal gl-aboard g:>= gl-least)" in rule or early
 
 
 @pytest.mark.parametrize("ships", [(0.7, 3.3), (1.0, 3.0, 8.0, 15.0, 30.0)])
@@ -254,3 +267,43 @@ def test_the_transport_is_trained_before_another_warship() -> None:
     """With 1918 wood and no transport he built none: his one Dock was busy with warships."""
     text = _script()
     assert 0 <= text.find("(train 545)") < text.find("(train 539)")
+
+
+@pytest.mark.parametrize("found_aboard", [False, True])
+def test_it_sails_as_soon_as_all_are_aboard(found_aboard: bool) -> None:
+    """Seen 2026-12-30: the loaded ship lay still for 50 to 60 seconds."""
+    harbour = Harbour(picked=5, aboard=5, found_aboard=found_aboard)
+    harbour.goals |= {"gl-landing-at": 500, "gl-onshore": 5}
+    harbour.wait(_script(), seconds=40)
+    assert harbour.sailed == 1
+    waiting = Harbour(picked=5, aboard=4, found_aboard=found_aboard)
+    waiting.goals |= {"gl-landing-at": 500, "gl-onshore": 5}
+    waiting.wait(_script(), seconds=40)
+    assert waiting.sailed == 0  # One is still on his way.
+
+
+def test_the_warships_wait_at_the_harbour_while_the_men_board() -> None:
+    boarding = [r for r in rules(_script()) if "(goal gl-landing-step 3)" in r and "(up-find-local c: 922 " in r]
+    (sent,) = (r for r in boarding if "(up-target-point " in r)
+    assert "(up-target-point gl-harbour-x " not in sent  # Beside the ship, not where it loads (4354).
+
+
+@pytest.mark.parametrize(("mission", "number"), LANDERS)
+def test_every_kind_that_is_picked_for_a_ship_is_counted_and_ordered_onward(mission: str, number: int) -> None:
+    """A Slinger on his way was counted as living and never as on land, so the ship sailed without him."""
+    mine = [r.partition("(defconst")[0] for r in rules(script_for(load(MISSIONS[mission]), mission, number))]
+    picked = _kinds(r for r in mine if "(goal gl-picking 1)" in r or "(set-goal gl-picking 1)" in r)
+    counts = [_kinds([r]) for r in mine if "(up-get-point 12 gl-ship-x)" in r]  # At the harbour and at the beach.
+    assert picked
+    assert len([each for each in counts if each]) == 2
+    assert all(each >= picked for each in counts if each)
+    # A landed Slinger stayed on the beach: every rule that takes foot soldiers takes each kind, siege weapons apart.
+    ashore = [r for r in mine if "(up-compare-goal gl-ashore > 0)" in r.partition("=>")[0]]
+    takers = [_kinds([r]) for r in ashore if "(up-find-local c: 906 " in r]
+    assert takers
+    assert all(each >= picked - {"913"} for each in takers), takers
+
+
+def _kinds(found: Iterable[str]) -> set[str]:
+    named = [str(kind[1]) for rule in found for kind in re.finditer(r"\(up-find-local c: (\S+) c: \d+\)", rule)]
+    return {"slinger-class" if kind == "944" else kind for kind in named} - {"920"}  # The ship.

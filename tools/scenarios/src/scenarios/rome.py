@@ -43,6 +43,7 @@ class Seat:
     population: int = 200  # The most that he can have.
     without_buildings: tuple[int, ...] = ()
     without_technologies: tuple[int, ...] = ()
+    without_units: tuple[int, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -112,6 +113,7 @@ def _sit(scenario: Scenario, number: int, seat: Seat) -> None:
     player.starting_age = FIRST_AGE + seat.age
     player.population_cap = seat.population
     player.disabled_buildings = list(seat.without_buildings)
+    player.disabled_units = list(seat.without_units)
     player.disabled_techs = list(seat.without_technologies)
     if seat.without_ai:
         player.set_none_ai()

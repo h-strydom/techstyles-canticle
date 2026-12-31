@@ -26,6 +26,7 @@ def stand_in(monkeypatch: pytest.MonkeyPatch) -> None:
     def one_is_finished(campaign: str) -> Screen:
         return {**screen_of(campaign), "finished": campaign == "reign-of-the-hittites"}
 
+    monkeypatch.setattr(install, "live_campaigns", list)  # A test of published campaigns brings its own list.
     monkeypatch.setattr(install, "screen_of", one_is_finished)
     monkeypatch.setattr(install, "game_runs", lambda: False)
     monkeypatch.setattr(install, "find_game", as_named)

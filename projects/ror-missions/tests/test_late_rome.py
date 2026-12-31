@@ -130,7 +130,7 @@ def test_persia_goes_to_your_far_camps_before_your_town() -> None:
 
 def test_cassivellaunus_waits_until_he_sees_you() -> None:
     his = rules_of(_script("ave-caesar-2", 3))
-    (leaves,) = (rule for rule in his if "up-create-group 0 0 c: wave" in rule)
+    (leaves,) = (rule for rule in his if "up-create-group 0 0 c: wave" in rule and "gl-quit" not in rule)
     assert "(goal gl-seen 1)" in leaves
     (saw,) = (rule for rule in his if "(set-goal gl-seen 1)" in rule)
     assert "(up-compare-goal gl-found-others > 0)" in saw
@@ -141,7 +141,11 @@ def test_cassivellaunus_waits_until_he_sees_you() -> None:
     [("ave-caesar-1", 2), ("ave-caesar-1", 3), ("ave-caesar-1", 4), ("ave-caesar-2", 2), ("imperium-romanum-1", 4)],
 )
 def test_navies_send_only_warships(mission: str, number: int) -> None:
-    (leaves,) = (rule for rule in rules_of(_script(mission, number)) if "up-create-group 0 0 c: wave" in rule)
+    (leaves,) = (
+        rule
+        for rule in rules_of(_script(mission, number))
+        if "up-create-group 0 0 c: wave" in rule and "gl-quit" not in rule
+    )
     assert re.findall(r"up-find-local c: (\S+)", leaves) == ["922"]
 
 
@@ -200,7 +204,7 @@ def test_larissa_comes_with_ballistas_and_priests() -> None:
 
 def test_the_persian_raiders_chase_the_tribute() -> None:
     text = _script("imperium-romanum-3", 4)
-    (leaves,) = (rule for rule in rules_of(text) if "up-create-group 0 0 c: wave" in rule)
+    (leaves,) = (rule for rule in rules_of(text) if "up-create-group 0 0 c: wave" in rule and "gl-quit" not in rule)
     assert "(goal gl-called 1)" in leaves
     scenario = _ended("imperium-romanum-3")
     told = [each for each in scenario.trigger_manager.triggers if each.name.startswith("Persian Raiders (4) hears")]
@@ -216,8 +220,9 @@ def test_antony_keeps_his_two_opening_groups_for_the_second_minute() -> None:
     text = _script("imperium-romanum-1", 2)
     assert goal_values(text, "gl-wave-size")[:3] == [8, 8, 8]
     assert "(set-goal gl-ashore 0)" in text
-    (sails,) = (rule for rule in rules_of(text) if "(set-goal gl-landing-step 4)" in rule)
-    assert "(set-goal gl-ashore landing-inland)" in sails
+    sails = [rule for rule in rules_of(text) if "(set-goal gl-landing-step 4)" in rule]
+    assert len(sails) == 2  # As soon as all are aboard, and at the latest when his patience ends.
+    assert all("(set-goal gl-ashore landing-inland)" in rule for rule in sails)
     (charges,) = (rule for rule in rules_of(text) if "up-target-point gl-inland-x" in rule and "gl-ashore" in rule)
     assert "(up-compare-goal gl-ashore > 0)" in charges
     picks = [rule for rule in rules_of(text) if "up-set-target-point gl-shore-x" in rule]

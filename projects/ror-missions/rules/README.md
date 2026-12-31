@@ -87,7 +87,7 @@ Where a document says "General opponent", nothing in the mission asks for more t
 
 Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
 
-- An army before a closed wall or gate breaks through it.
+- An army before a closed wall or gate is meant to break through it. Where a wave has a wall within 5 tiles that is in its way and, for one order of 6 seconds (two without a tower there), nobody of it gets nearer to where it goes and nobody fights, who fights by hand attacks one piece together, a damaged one first, who shoots takes a tower or who is behind, and through the wall the towers come first. A piece is in the way only if it is nearer to the wave than the target is, so that a wave which hits a House or a tower stays on it. Soldiers near them are answered first, unless they are behind the wall; after two minutes without headway it goes home ([breach.per](../src/ror_missions/scripts/general/breach.per); the breach was seen to work with Hoplites and Bowmen ([tries 112 and 121](../tries.md))). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall: on Hard they come on top of a wave, below Hard they take places, one at most for each three men ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
 - Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
 
 #### Giving up
@@ -96,22 +96,32 @@ The owner, 2026-12-29: "no production buildings should also cause a resign. What
 
 **A town that you are meant to convert** (`converted`, yellow of [Holy Man](voices-of-babylon/1-holy-man.md)) gives up a minute after its last villager or its last building that trains, whatever soldiers and stock it has.
 
-Elsewhere **beaten** is one of these, however many Houses and other buildings stand, and Towers too:
+The owner, 2026-12-30 (ticket 4338): "No resources and no villagers: instantly give up. Production and resources: give up if no villagers and no TC. Resources and production buildings it doesn't use? Like docks or temple, instantly resign. It should only stay in the game if it has a active economy, has the ability to get back a economy, or has resources left to field an army." And: "If the army gets small to the point where they can't produce more they should do a final hail mary attack and if it fails resign."
 
-- **No villagers and no new one:** he has no Town Center with 50 food, and cannot train a soldier. Not counted for whoever gets [resources from his buildings](#resources-from-buildings).
-- **Nothing that trains:** no Town Center, Barracks, Archery Range, Stable, Siege Workshop, Temple, Academy, Government Center or Dock is left, even with villagers. Only for who had one before.
+**Who had an economy** (his sheet gives him a town, or his [buildings feed him](#resources-from-buildings)) stays only while one of these holds. A villager or a Fishing Boat that is being trained counts as there.
 
-**When he goes:**
+- He has villagers. Whom his buildings feed needs a building that trains his soldiers instead.
+- He has a Town Center and 50 food for a villager. When none comes within 3 minutes, he is beaten too, and stays so until he has one.
+- He has a Town Center, a building that trains his soldiers, and the price of one. He stays until that is spent.
 
-| What he has | He goes after |
-|---|---|
-| No soldier, no warship and nothing in training, and he is beaten | 1 minute |
-| Up to 2 soldiers and 2 warships, and he is beaten | 3 minutes |
-| No soldier, no warship, no villager and nothing in training, but food or stock that he does not turn into anything | 3 minutes |
+A building whose soldiers he never trains, such as a Dock or a Temple of a land army, counts for nothing. Whether soldiers of his still stand does not matter. Otherwise he is **beaten**:
 
-The last line does not count for whoever gets [resources from his buildings](#resources-from-buildings), as long as a building stands that trains his soldiers: a fleet may need 7 minutes for one ship.
+- **With fewer than 3 soldiers**, or without waves of his own (a town that only guards, one who goes after a thing or waits for a war), he goes at once.
+- **With 3 or more**, all of them, guards too, leave together for his usual target, ships for that of his ships, once. No message announces it. He goes when 2 or fewer of them are left. Before they have met anybody, he goes when they have not moved for a minute (a closed wall, another island) or 5 minutes after they left. Once they have met somebody, he goes when nothing has changed for 2 minutes: none of his fell, nobody came nearer and nothing of yours fell near them. 10 minutes after they left he goes in any case. No wave, raid, landing or call is picked meanwhile. Who gets a villager again calls it off and plays on; beaten again, he goes without a second one.
+- **With villagers but no building that trains**, he goes after a minute, or 3 minutes with up to 2 soldiers and 2 warships, as before.
 
-Never in the first 5 minutes, and never while a Wonder of his stands. Who has more soldiers than that plays on, and so does a town that lives, also with its army lost.
+**Who never had an economy**, because the mission only stands him there as guards, or with villagers and buildings that you are meant to convert, is no beaten economy. The owner, 2026-12-30, of red in The Great Hunt: "They don't technically have a economy, the villagers and buildings are there to be converted." He makes no last attack and goes only as before: after a minute with no soldier and no way to a new one, and 3 minutes with up to 2 soldiers and warships.
+
+Never in the first 5 minutes, and never while a Wonder of his stands.
+
+Where this is less than one might expect:
+
+- A town that only guards has no waves of its own, so it goes at once, although soldiers stand.
+- The last attack takes guards from their posts.
+- A group holds 40. Whoever is beyond that stays at home.
+- Soldiers aboard a ship do not count and join no last attack.
+- Who attacks by ship lives across the water from your town in every mission: only his warships count and sail. His soldiers stay, also the few whom a mission posts on your land, so he may resign with soldiers standing.
+- With fewer than 3 left he goes, also while a wave of his stands at your gate.
 
 **A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.
 
@@ -158,6 +168,8 @@ The owner, 2026-12-29, of Lord of the Euphrates: "yellow overbuilds navy". In ev
 ### Transports leave with soldiers
 
 The owner, 2026-12-29, of Lord of the Euphrates: "en sends empty transports". The ship sailed 40 seconds after its soldiers were told to board, whether or not anybody was aboard. Now it leaves only with half a ship or with all who were picked, when those are fewer. Otherwise they are told again, three times with 30 seconds each, then those on land go home and it is tried again after the pause; who is aboard stays aboard and counts for the next voyage. It counts as aboard whoever is no longer found on land, so one who died on the way counts too ([loading.py](../src/ror_missions/loading.py)). Every opponent who lands does this. Not seen in the game.
+
+The voyage waits less (2026-12-30): the ship leaves once nobody of the picked has stood on land for 5 seconds, and no longer only when the 40 seconds to board are over; where some still walk then, they are told again and have 30 seconds more before half a ship is enough; it turns home within 5 seconds of the last man stepping ashore; and an escort comes to the harbour while the men board and then follows the ship every 5 seconds. Not in an approved mission, at present all eight of Voices of Babylon: the owner approved them on 2026-12-30, and the scripts of their opponents stay as in version 1024 until he says otherwise ([approved.json](../src/ror_missions/approved.json)). Not seen in the game.
 
 **Survivors** of a wave hold the next one up past its time for two minutes on Standard, one on Moderate and not at all on Hard; where a town keeps its times, a weak or calm one, for one pause. Nobody calls them home: the next wave may take them along. Only who goes after a stolen thing, takes turns or waits for a war holds back until his wave is gone, at most 15 minutes. **No attacker stops for good** (2026-12-29, after Ramesses stopped): a wave that is a whole pause late goes with the men there are, from three on, and the next one is as large as planned again. A wave on land that stands for about a minute with nothing in front of it to hit goes home.
 
@@ -236,7 +248,8 @@ The owner has played every campaign of AoE1 and AoE2. What he remembers comes af
 In the original, a neutral player answers an attack, and you attack him as he is. In Return of Rome, units of players who are neutral to each other did not fight at all, as the owner saw in Skirmish. In [a rehearsal](../tries.md#what-the-rehearsal-showed) on a map of ours, soldiers did fight as soon as they met. So:
 
 - **An opponent who is neutral in the original starts as your enemy**, both ways, except where a mission is about peace. The owner, 2026-12-29: "Babylon 1: start as enemies", and of the Canaanites in [Trade](ascent-of-egypt/7-trade.md): "make them enemies here as well".
-- The one exception is the Soga in [Coup](yamato/6-coup.md): they are your ally in the original too, and ask for tribute. War begins when a payment is missed, or when you have them no longer as an ally. A test reads the built files and names this exception.
+- One exception is the Soga in [Coup](yamato/6-coup.md): they are your ally in the original too, and ask for tribute. War begins when a payment is missed, or when you have them no longer as an ally. A test reads the built files and names this exception.
+- The other is red of [The Assassins](yamato/1-the-assassins.md), neutral both ways by the owner's word: "Red can be neutral". It has no soldier and trains none, so only its buildings stand there.
 - Computer players who are neutral to each other are allies.
 
 Every stance that differs from the original stands with its reason in [alliances.json](../src/ror_missions/alliances.json), and in the facts of its mission. A test reads the built files and compares.
@@ -244,6 +257,14 @@ Every stance that differs from the original stands with its reason in [alliances
 The owner, 2026-12-26: "You'll need to by hand change diplomacy with them to enemy first, then you can attack them". So it is with the Soga: neutral or enemy ends the alliance.
 
 Nobody wins by an alliance: our maps count only the goals of the mission. In [our second look](../tries.md#the-second-look) an order to attack an ally did nothing, so attacking cannot begin the war. Not known before a test: what an ally shows you of his land.
+
+### Locked alliances
+
+**Alliances are locked in every mission** (the owner, 2026-12-30: "otherwise you can unfriend red and cheat the map"): no stance can be changed by hand. Coup is the one exception, because there you may end your alliance with the Soga yourself. The goals of every mission are triggers of ours, so a won mission does not depend on the game's allied victory, and no mission but Coup asks you to send anything or changes a stance by a trigger. What the lock does in the game must be seen ([try 119](../tries.md)).
+
+### An ally's sight
+
+**You do not see what your ally sees before you research Writing** (the owner, 2026-12-30, of Capture: "No shared vision with red"). A start in the Iron Age comes with Writing ([F-0056](../../../research/findings/F-0056-a-start-in-the-iron-age-shares-an-allys-sight.md)). So where you start so late and have an ally, Writing is off in your options, and a trigger switches it on again where you can have a Government Center. A start in an earlier age needs nothing. No trigger touches resource 50 ([F-0057](../../../research/findings/F-0057-a-change-of-resource-50-shows-an-allys-sight.md)). [writing.py](../src/ror_missions/writing.py) does it for every mission.
 
 ### Landings
 
@@ -374,6 +395,8 @@ The table shows who could build one by the file. The Fujiwara (2) never do, as t
 ### Comfort
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
+
+**Your mounted and composite archers hurt buildings.** Horse Archers and Composite Bowmen of yours do 5 more damage to buildings, walls and towers, in every mission. No opponent gets it, and no document names it.
 
 **Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
 

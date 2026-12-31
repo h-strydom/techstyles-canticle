@@ -8,13 +8,15 @@ import math
 import re
 from dataclasses import dataclass, field
 
+from rule_facts import of_goals
 from stand_in import COMPARE
 
+from ror_missions.marching import march
 from ror_missions.our_scripts import NUMBERS, script
 from ror_missions.ranges import RANGES
-from ror_missions.waves import march
 
 IDLE, ATTACKS = -1, 600
+SLINGER = 923
 THROWER, RIDER = NUMBERS["siege-weapon-class"], NUMBERS["cavalry-class"]
 WALL = (20, 0)
 
@@ -37,25 +39,41 @@ class _Round:
     here: tuple[int, int] = (0, 0)
     reach: int = 99
 
+    def _value(self, word: str) -> int:
+        known = {"breach-passes": 20}
+        return int(self.goals.get(word, 0)) if word.startswith("gl-") else known.get(word) or int(word)
+
     def holds(self, words: list[str]) -> bool:
+        if (held := of_goals(words, self._value)) is not None:
+            return held
         match words:
             case ["timer-triggered", _]:
                 return True
-            case ["goal", name, value]:
-                return self.goals.get(name, 0) == int(value)
             case ["up-group-size", _, _, how, value]:
                 return COMPARE[how](len(self.wave), int(value))
-            case ["up-compare-goal", name, how, value]:
-                return COMPARE[how.removeprefix("c:")](self.goals.get(name, 0), int(value))
             case ["up-set-target-object", side, _, _]:
                 return bool(self.local if side == str(NUMBERS["search-local"]) else self.walls)
             case _:
                 raise AssertionError(words)
 
     def does(self, words: list[str]) -> None:
-        if words[0] in {"up-target-point", "disable-timer", "enable-timer", "disable-self"}:
+        orders = {
+            "up-target-point",
+            "up-modify-group-flag",
+            "up-reset-group",
+            "up-get-object-data",
+            "set-strategic-number",
+        }
+        if words[0] in {*orders, "disable-timer", "enable-timer", "disable-self"}:
             return
-        if words[0] in {"set-goal", "up-get-point", "up-set-target-point", "up-copy-point", "up-get-point-distance"}:
+        if words[0] in {
+            "up-modify-goal",
+            "set-goal",
+            "up-get-point",
+            "up-set-target-point",
+            "up-copy-point",
+            "up-get-point-distance",
+        }:
             self._note(words)
         else:
             self._search(words)
@@ -65,14 +83,17 @@ class _Round:
         match words:
             case ["set-goal", name, value]:
                 self.goals[name] = int(value)
+            case ["up-modify-goal", name, how, value]:
+                step = {"c:+": 1, "c:-": -1}.get(how)
+                self.goals[name] = self._value(value) if step is None else self._value(name) + step * self._value(value)
             case ["up-get-point", _, name]:
                 self.points[name] = self.local[0].at
             case ["up-set-target-point", name]:
-                self.here = self.points[name]
+                self.here = self.points.get(name, (0, 0))
             case ["up-copy-point", name, other]:
-                self.points[name] = self.points[other]
+                self.points[name] = self.points.get(other, (0, 0))
             case ["up-get-point-distance", one, other, name]:
-                self.goals[name] = math.dist(self.points[one], self.points[other])
+                self.goals[name] = math.dist(self.points.get(one, (0, 0)), self.points.get(other, (0, 0)))
             case _:
                 raise AssertionError(words)
 
@@ -91,8 +112,11 @@ class _Round:
                 self.walls = []
             case ["up-set-group", *_]:
                 self.local = list(self.wave)
+            case ["up-remove-objects", "2", *_]:  # The one piece of a breach among those found around it.
+                pass
             case ["up-remove-objects", _, data, how, value]:
-                self._leave_out(data, how, float(value))
+                # The game knows this word itself, so the script keeps it. No man here is of that kind.
+                self._leave_out(data, how, float(SLINGER if value == "slinger-class" else value))
             case ["up-get-search-state", _]:
                 self.goals |= {"gl-found": len(self.local), "gl-found-others": len(self.walls)}
             case ["up-target-objects", *_]:
@@ -118,7 +142,9 @@ class _Round:
 def _told(*wave: _Man) -> list[bool]:
     """Play one round of the orders of a wave with siege weapons, and say who is told to attack the wall."""
     play = _Round(list(wave))
-    orders = march({}, siege=True).replace(script("general/stuck") + "\n", "")  # Who stands goes home: not played here.
+    orders = march({}, siege=True, breaches=True).replace(
+        script("general/stuck") + "\n", ""
+    )  # Who stands goes home: not played here.
     text = "\n".join(line.partition(";")[0] for line in orders.splitlines())
     for rule in text.split("(defrule")[1:]:
         facts, _, actions = rule.partition("=>")

@@ -9,8 +9,9 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from itertools import product
 
+from ror_missions.against_buildings import hit_buildings_harder
 from ror_missions.allowed import WONDER, wonder_builders
-from ror_missions.changes import Ends, counts_wonders_itself, ends
+from ror_missions.changes import Ends, counts_wonders_itself, ends, on_top_of
 from ror_missions.comfort import Comfort
 from ror_missions.conversion import new_object, switched
 from ror_missions.countdown import HELD_SECONDS, show_counter
@@ -29,6 +30,7 @@ from ror_missions.goals import (
 )
 from ror_missions.handover import hand_over
 from ror_missions.joined import Screen
+from ror_missions.kept_off import keep_off
 from ror_missions.limits import later_forms
 from ror_missions.names import object_name
 from ror_missions.opponents import has_town
@@ -45,6 +47,7 @@ from ror_missions.tribute import ask
 from ror_missions.trickle import trickle
 from ror_missions.waves import followed
 from ror_missions.wonder_sight import Sight, see_wonder, set_again
+from ror_missions.writing import give_back
 from scenarios.library import Scenario, Trigger, new_trigger
 
 VILLAGER, VILLAGER_GROUP = 83, 4  # A villager has another id for each kind of work, so his class is counted.
@@ -559,5 +562,8 @@ def end(scenario: Scenario, original: Original, numbers: dict[int, int], mission
             last_longer(scenario, player.number, label(player))
     fast_wonder(scenario, mission)
     find_fish(scenario, original)
+    hit_buildings_harder(scenario, you(original).number, comfort.against_buildings)
     grant(scenario, original, mission)
+    keep_off(scenario, mission)
+    give_back(scenario, on_top_of(original, mission))
     return reader

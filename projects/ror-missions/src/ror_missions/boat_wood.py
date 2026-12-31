@@ -20,6 +20,26 @@ def keeps(settings: Settings) -> bool:
     return landing is not None and "wood" not in landing
 
 
+def wood_of_the_landings(settings: Settings) -> list[str]:
+    """Give what a warship or a Ballista waits for, so that the wood of a landing is not spent on it.
+
+    It is kept while he has no transport.
+    """
+    landing = settings.get("landing", {})
+    if "wood" not in landing:
+        return [WAIT] if keeps(settings) else []
+    done = f"up-compare-goal gl-count-{list(settings.get('trains', {})).index('Light Transport') + 1} >= 1"
+    return [f"or ({done}) (wood-amount >= {landing['wood']})"]
+
+
+def until_the_transport(settings: Settings) -> list[str]:
+    """Give what a Market, a Siege Workshop and the farms wait for, so that the first transport is built before them."""
+    landing = settings.get("landing", {})
+    if "wood" not in landing or not landing.get("keeps_yards"):
+        return []
+    return [f"or (unit-type-count-total {rome_id('Light Transport')} >= 1) (wood-amount >= {landing['wood']})"]
+
+
 def boat_wood(rules: Rules, settings: Settings) -> None:
     """Write the rules that say in `gl-boat-wood` whether the wood is kept now."""
     if not keeps(settings):

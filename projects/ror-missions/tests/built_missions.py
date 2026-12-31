@@ -70,6 +70,7 @@ class Reading:
     written: Written
     triggers: tuple[Read, ...]
     owners: dict[int, int]  # The player of each object, by its number.
+    locked: bool  # Nobody can change a stance by hand.
 
 
 def readings(names: Iterable[str]) -> dict[str, Reading]:
@@ -163,6 +164,7 @@ def _read(path: Path) -> Reading:
     return Reading(
         written=read_written(path),
         triggers=tuple(_trigger(each) for each in cast("list[Trigger]", scenario.trigger_manager.triggers)),
+        locked=bool(scenario.option_manager.lock_teams),
         owners={unit.reference_id: owner for owner, units in enumerate(scenario.unit_manager.units) for unit in units},
     )
 

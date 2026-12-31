@@ -324,6 +324,17 @@
     "Walls": {"technologies": [11]},
     "Towers": {"technologies": [16]},
     "Gold Mining": {"technologies": [108]},
-    "Stone Mining": {"technologies": [109]}
+    "Stone Mining": {"technologies": [109]},
+    "Priest": {"units": [125]},
+    "Writing": {"technologies": [19]},
+    "Afterlife": {"technologies": [18]},
+    "Fanaticism": {"technologies": [20]},
+    "Mysticism": {"technologies": [21]},
+    "Astrology": {"technologies": [22]},
+    "Jihad": {"technologies": [23]},
+    "Polytheism": {"technologies": [24]},
+    "Monotheism": {"technologies": [114]},
+    "Medicine": {"technologies": [119]},
+    "Theocracy": {"technologies": [120]}
   }
 }

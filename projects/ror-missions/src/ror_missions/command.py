@@ -18,20 +18,25 @@ from ror_missions.documents import DamagedDocumentError, Page, campaign_slug, in
 from ror_missions.facts import facts, summary
 from ror_missions.footprints import footprints
 from ror_missions.game_tree import read_game_tree
-from ror_missions.install import InstallError, Wishes, install
+from ror_missions.install import InstallError, Wishes, install, published_reminders
 from ror_missions.kept import KEPT, all_missions, one_campaign, one_mission, sources
 from ror_missions.news import news, remember_installed, still_installed
 from ror_missions.original_files import keep, kept_texts
+from ror_missions.release import ReleaseError, release
+from ror_missions.sight_ways import save as save_sight_ways
+from ror_missions.suite import beaten, besieged
 from ror_missions.suite.all import ENTRIES
 from ror_missions.suite.maps import TargetExistsError, planned, save
 from ror_missions.suite.turned import BY_HAND
 from ror_missions.tree import as_text
 from ror_missions.tree_file import read_tree
 from ror_missions.walled import save as save_walled
+from ror_missions.walled_ways import save as save_ways
 from ror_missions.wording.counts import counts
 from ror_missions.wording.goals import make as make_goals
 from ror_missions.wording.listen import report
 from ror_missions.wording.mod import make_test
+from userfolder.profile import NoProfileError
 
 
 class _Options(argparse.Namespace):
@@ -44,6 +49,7 @@ class _Options(argparse.Namespace):
     data: Path = Path()
     game: Path = Path()
     only: str = ""
+    wanted: list[str] = []  # noqa: RUF012 argparse replaces it, nothing changes it
     test: str = ""
     recording: Path = Path()
     times: list[float] = []  # noqa: RUF012 argparse replaces it, nothing changes it
@@ -57,7 +63,8 @@ class _Options(argparse.Namespace):
 
 def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:  # pyright: ignore[reportPrivateUsage] argparse has no public name for it
     put = commands.add_parser("install", help="put the finished campaigns into the game on this PC")
-    _ = put.add_argument("--only", metavar="CAMPAIGN", default="", help="only this campaign, finished or not")
+    only = "only this campaign, finished or not; can be given again"
+    _ = put.add_argument("--only", dest="wanted", metavar="CAMPAIGN", action="append", default=[], help=only)
     _ = put.add_argument("--remove", action="store_true", help="take our campaigns out of the game again")
     _ = put.add_argument("--dry-run", action="store_true", help="change nothing, and say what would happen")
     _ = put.add_argument("--after-take", action="store_true", help="for after-take.sh: say less, and never fail")
@@ -65,6 +72,7 @@ def _for_players(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = put.add_argument(
         "--profile", metavar="FOLDER", default="", help="your folder in Games/Age of Empires 2 DE, or its number"
     )
+    _ = commands.add_parser("release", help="give the Unreleased lines of the changelog their version, at a handover")
 
 
 def _from(command: argparse.ArgumentParser) -> None:
@@ -99,6 +107,10 @@ def _for_wording(commands: "argparse._SubParsersAction[argparse.ArgumentParser]"
     _ = words.add_argument("folder", type=Path, help="where to save it, outside every repository")
     walled = commands.add_parser("walled", help="make the test of waves against a town behind a closed wall")
     _ = walled.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    ways = commands.add_parser("walled-ways", help="make the test of ways to strike a closed wall")
+    _ = ways.add_argument("folder", type=Path, help="where to save it, outside every repository")
+    sight = commands.add_parser("sight-ways", help="make the test of ways to an ally who shows you nothing")
+    _ = sight.add_argument("folder", type=Path, help="where to save it, outside every repository")
     goals = commands.add_parser("goals", help="make the test of the forms of objectives")
     _ = goals.add_argument("folder", type=Path, help="where to save it, outside every repository")
     count = commands.add_parser("counts", help="count what the makers write in the texts of the game")
@@ -199,12 +211,13 @@ def _rules(options: _Options) -> int:
 
 
 def _suite(options: _Options) -> int:
+    played = (*BY_HAND, beaten.ENTRY, besieged.ENTRY)
     # A name before a colon stands for all tests that begin with it.
-    every = (*ENTRIES, *BY_HAND) if options.test else ENTRIES  # A map for a person only when it is asked for.
+    every = (*ENTRIES, *played) if options.test else ENTRIES  # A map for a person only when it is asked for.
     chosen = [entry for entry in every if options.test in ("", entry.name, entry.name.partition(":")[0])]
     if not chosen:
         raise UnreadableError(
-            f"No test is called {options.test}. The names: {', '.join(each.name for each in (*ENTRIES, *BY_HAND))}."
+            f"No test is called {options.test}. The names: {', '.join(each.name for each in (*ENTRIES, *played))}."
         )
     for number, entries in enumerate(planned(chosen), start=1):
         target, made = save(entries, options.folder, "alone" if options.test else str(number))
@@ -224,6 +237,17 @@ def _goals(options: _Options) -> int:
 
 def _walled(options: _Options) -> int:
     for path in save_walled(options.folder):
+        print(path)
+    return 0
+
+
+def _walled_ways(options: _Options) -> int:
+    print(save_ways(options.folder))
+    return 0
+
+
+def _sight_ways(options: _Options) -> int:
+    for path in save_sight_ways(options.folder):
         print(path)
     return 0
 
@@ -263,20 +287,37 @@ def _install(options: _Options) -> int:
     wishes = Wishes(
         options.game_folder,
         options.profile,
-        options.only,
+        tuple(options.wanted),
         remove=options.remove,
         dry_run=options.dry_run,
         after_take=options.after_take,
     )
     for line in news() if options.after_take else ():
         print(line)
+    done = _installed(wishes)
+    for line in published_reminders(wishes):  # Last, so that it is seen.
+        print(line)
+    return done
+
+
+def _release(_: _Options) -> int:
+    try:
+        number = release()
+    except ReleaseError as problem:
+        print(problem)
+        return 2
+    print(f"Version {number}. Commit CHANGELOG.md alone, then merge into main with --no-ff, and nothing in between.")
+    return 0
+
+
+def _installed(wishes: Wishes) -> int:
     try:
         done = install(wishes)
-        if options.after_take and done == 0 and (now := remember_installed()):
+        if wishes.after_take and done == 0 and (now := remember_installed()):
             print(now)
         return done  # noqa: TRY300 the rest is about what went wrong
-    except (UnreadableError, DamagedDocumentError, InstallError, OSError) as problem:
-        if not options.after_take:
+    except (UnreadableError, DamagedDocumentError, InstallError, NoProfileError, OSError) as problem:
+        if not wishes.after_take:
             raise
         # The update itself is done, so this is not a failure of `git take`.
         why = " ".join(str(problem).split())
@@ -284,7 +325,7 @@ def _install(options: _Options) -> int:
         return 0
     except Exception as problem:  # noqa: BLE001 a player cannot read a traceback, and the file keeps all of it
         print(logged(problem))
-        return 0 if options.after_take else 2
+        return 0 if wishes.after_take else 2
 
 
 _DOERS: dict[str, Callable[[_Options], int]] = {
@@ -295,9 +336,12 @@ _DOERS: dict[str, Callable[[_Options], int]] = {
     "wording": _wording,
     "goals": _goals,
     "walled": _walled,
+    "walled-ways": _walled_ways,
+    "sight-ways": _sight_ways,
     "counts": _counts,
     "listen": _listen,
     "install": _install,
+    "release": _release,
 }
 _WRITERS: dict[str, Callable[[_Options], str]] = {
     "tree": lambda options: as_text(read_tree(options.installation)),
@@ -330,6 +374,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         sys.stdout.reconfigure(errors="replace")  # A console on Windows does not know every letter of a name.
     try:
         return _run(_options(arguments))
-    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, OSError) as problem:
+    except (UnreadableError, DamagedDocumentError, TargetExistsError, InstallError, NoProfileError, OSError) as problem:
         print(problem, file=sys.stderr)
         return 2

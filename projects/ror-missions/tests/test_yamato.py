@@ -1,5 +1,6 @@
 """Reads the scripts and triggers of Yamato: the tribute of the Soga, the two foes of the Emperor, and who stays."""
 
+import itertools
 import re
 from functools import cache
 from pathlib import Path
@@ -58,7 +59,7 @@ def test_everybody_with_a_wish_has_settings() -> None:
     """Who only stands guard, and the peaceful villages, have none."""
     mine = {name: players for name, players in settings.all_settings().items() if name.startswith(CAMPAIGN)}
     named = {name.rpartition("-")[2]: sorted(int(number) for number in players) for name, players in mine.items()}
-    assert named == {"1": [2], "2": [2], "4": [2, 3, 4], "5": [2], "6": [2, 3], "7": [2, 3], "8": [2]}
+    assert named == {"2": [2], "4": [2, 3, 4], "5": [2], "6": [2, 3], "7": [2, 3], "8": [2]}
 
 
 @pytest.mark.parametrize(("mission", "number"), [("1", 3), ("2", 2), ("3", 3), ("5", 2)])
@@ -80,16 +81,15 @@ def test_the_neighbours_of_a_post_in_the_canyon_come_on_hard_alone() -> None:
     assert all("difficulty <= 1" in rule for rule in _rules(text) if "up-create-group" in rule)
 
 
-def test_a_town_of_three_villagers_still_trains_its_ships() -> None:
-    """It waited for six villagers, whom Shikoku never has."""
-    text = _script("2", 2)
-    (ships,) = (rule for rule in _rules(text) if "(train 539)" in rule)
-    assert "(up-compare-goal gl-villagers >= 2)" in ships
+def test_shikoku_trains_nothing_and_sends_the_ships_it_has() -> None:
+    assert "(train " not in _script("2", 2)
     assert "(up-find-local c: 922" in _leaves("2", 2)
 
 
 def test_the_brown_kibi_come_by_water_alone() -> None:
-    assert re.findall(r"up-find-local c: (\S+)", _leaves("4", 4)) == ["922"]
+    picks = [rule for rule in _rules(_script("4", 4)) if "up-create-group 0 0 c: wave" in rule]
+    assert picks  # Each wave, and his last attack (gives_up.py).
+    assert all(re.findall(r"up-find-local c: (\S+)", rule) == ["922"] for rule in picks)
 
 
 def test_the_emperor_goes_for_asuka_until_he_has_seen_the_person() -> None:
@@ -171,9 +171,20 @@ def test_the_izumo_go_for_nothing_beyond_the_cliffs() -> None:
     }
     assert yours in near
     assert his not in near
-    seen = [rule for rule in _rules(_script("4", 2)) if "up-find-remote c: 904" in rule and "gl-stuck" not in rule]
+    # A wave that stands, fights at a wall or makes a last attack looks around itself, and marches nowhere by that.
+    looks = ("gl-stuck", "gl-breach", "gl-quit")
+    seen = [r for r in _rules(_script("4", 2)) if "up-find-remote c: 904" in r and not any(each in r for each in looks)]
     assert len(seen) == 2  # Whether he leaves, and where to.
     assert all("up-remove-objects 2 44 < 35" in rule for rule in seen)
+
+
+def test_nobody_comes_to_the_mountain_temple_before_you_can_build_a_defence() -> None:
+    """Three attacks came before minute 5 on Hard, and the player starts with three villagers (4384)."""
+    his = settings.all_settings()["yamato-4"]
+    yellow, brown = (settings.numbers("hard", his[number]) for number in ("3", "4"))
+    times = (yellow["gl-first"], brown["gl-first"], brown["gl-landing-starts"])
+    assert min(times) >= 7 * settings.MINUTE
+    assert all(later - sooner >= settings.MINUTE for sooner, later in itertools.pairwise(times))
 
 
 def test_the_brown_kibi_land_beside_your_camp() -> None:

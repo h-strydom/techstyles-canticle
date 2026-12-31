@@ -16,15 +16,17 @@ from ror_missions.game_folder import find_game
 from ror_missions.inputs import inputs_of
 from ror_missions.installed import InstallError, Old, inspect, is_current, names_of, write_marker
 from ror_missions.kept import KEPT, all_missions, one_campaign
+from ror_missions.live import live_campaigns, reminders
 from ror_missions.mod import check
-from ror_missions.profile_folder import find_profile, games_folder
-from ror_missions.removed import keep_out, let_in, taken_out
-from ror_missions.running import game_runs
+from ror_missions.news import version
 from ror_missions.screens import screen_of
 from ror_missions.swap import exchange, recover, work_folder
 from ror_missions.switched import is_on
+from userfolder.profile import NoProfileError, find_profile, games_folder
+from userfolder.removed import keep_out, let_in, taken_out
+from userfolder.running import game_runs
 
-__all__ = ["InstallError", "Wishes", "install"]
+__all__ = ["InstallError", "Wishes", "install", "published_reminders"]
 
 RUNNING = "The game is running. Close Age of Empires II DE, then try again. Nothing was changed."
 
@@ -35,7 +37,7 @@ class Wishes:
 
     game: Path | None
     profile: str
-    only: str
+    only: tuple[str, ...]  # Empty for the finished ones.
     remove: bool
     dry_run: bool
     after_take: bool = False  # `git take` runs it, so it says less.
@@ -66,10 +68,10 @@ def build(missions: tuple[Mission, ...], game: Path, work: Path) -> Path:
         print()
 
 
-def _chosen(only: str, *, unfinished: bool = False) -> list[tuple[Mission, ...]]:
+def _chosen(only: tuple[str, ...], *, unfinished: bool = False) -> list[tuple[Mission, ...]]:
     missions = all_missions(KEPT)
     if only:
-        return [one_campaign(missions, only)]
+        return [one_campaign(missions, each) for each in only]
     names = dict.fromkeys(mission.campaign for mission in missions)
     wanted = [name for name in names if unfinished or screen_of(campaign_slug(name)).get("finished", False)]
     return [one_campaign(missions, name) for name in wanted]
@@ -85,7 +87,7 @@ def _game_is_running(*, dry_run: bool) -> bool:
     return bool(runs) and not dry_run
 
 
-def _ours_to_remove(only: str, local: Path) -> list[Old]:
+def _ours_to_remove(only: tuple[str, ...], local: Path) -> list[Old]:
     found: list[Old] = []
     for missions in _chosen(only, unfinished=True):
         for name in names_of(missions[0].campaign):
@@ -156,7 +158,7 @@ def _put_in(wanted: list[Wanted], game: Path, mods: Path) -> None:
         if _game_is_running(dry_run=False):  # The build takes so long that the game may have been started.
             raise InstallError(RUNNING)
         for each, folder, olds in zip(wanted, built, replaced, strict=True):
-            write_marker(folder, campaign_slug(each.title), each.inputs)
+            write_marker(folder, campaign_slug(each.title), each.inputs, version())
             exchange(mods, olds, (folder, local / folder.name), print)
             print(f"{each.title}: {'updated' if olds else 'installed, new'}")
 
@@ -168,14 +170,20 @@ def _current(title: str, local: Path, inputs: str) -> bool:
 
 
 def _wished(wishes: Wishes, mods: Path) -> list[tuple[Mission, ...]]:
-    """Return the campaigns to install. After a take, what somebody took out stays out."""
+    """Return the campaigns to install.
+
+    A published one is installed only when it is named. After a take, what somebody took out stays out.
+    """
     campaigns = _chosen(wishes.only)
+    if not wishes.only:
+        published = {live.campaign for live in live_campaigns()}
+        campaigns = [each for each in campaigns if campaign_slug(each[0].campaign) not in published]
     if not wishes.after_take:
         return campaigns
     out = taken_out(mods)
     staying = [each[0].campaign for each in campaigns if campaign_slug(each[0].campaign) in out]
     if staying:
-        print(f"{', '.join(staying)}: taken out by you, install.cmd brings it back.")
+        print(f"{', '.join(staying)}: taken out by you, `uv run canticle install --all` brings it back.")
     return [each for each in campaigns if each[0].campaign not in staying]
 
 
@@ -234,3 +242,14 @@ def install(wishes: Wishes) -> int:
     if wishes.dry_run:
         print("Nothing was changed.")
     return 0
+
+
+def published_reminders(wishes: Wishes) -> list[str]:
+    """Return what to say last, after all else, about campaigns that are published."""
+    if wishes.remove:
+        return []
+    try:
+        profile, _ = find_profile(games_folder(), wishes.profile)
+        return reminders(profile / "mods", live_campaigns(), named=bool(wishes.only))
+    except (NoProfileError, OSError):  # The install has said why already.
+        return []

@@ -10,6 +10,7 @@ It covers two games, Age of Empires II: Definitive Edition and its Return of Rom
 
 | Folder | What is in it |
 |---|---|
+| [cli/](cli/) | `uv run canticle`, one way into the parts |
 | [tools/](tools/) | Parts that more than one project can use |
 | [ai/](ai/) | The computer player |
 | [projects/](projects/) | Missions, Crucible and other things to play |
@@ -17,6 +18,18 @@ It covers two games, Age of Empires II: Definitive Edition and its Return of Rom
 | [standards/](standards/) | The rules, the forms to copy and the decisions |
 | [checks/](checks/) | The command that checks the rules, and the commit hooks |
 | [borrowed/](borrowed/) | Files from other people, with their licence |
+
+## Use it
+
+With [uv](https://docs.astral.sh/uv/), in the top folder:
+
+```
+uv run --package canticle canticle
+```
+
+The longer form installs only what playing needs, about 50 MB; `uv run canticle` brings all that development needs, about 500 MB.
+
+It shows what is installed, and leads through installing, removing and clearing. On Windows you can double-click [canticle.cmd](canticle.cmd). More: [cli/](cli/README.md).
 
 ## The research question
 
@@ -28,7 +41,7 @@ Can a computer player that sees only what a player can see stay competent in sit
 2. An agent does the work on its own branch and commits it with tests. For research, it first writes a plan.
 3. The checks run. Another agent reviews changes to the tools.
 4. Finished work goes to the owner's copy when the owner takes it.
-5. The owner plays or runs it, and pushes to GitHub.
+5. It goes to GitHub, and the owner plays or runs it.
 
 ## Check your work
 

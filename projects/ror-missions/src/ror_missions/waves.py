@@ -10,11 +10,12 @@ from ror_missions.cursor import UnreadableError
 from ror_missions.cut_off import cut_off_by_water
 from ror_missions.following import GUARDS_WITHIN, call, fit_the_group, give_back, join, joins_later, reach, stay
 from ror_missions.goals import PERSONS
+from ror_missions.marching import breaches_walls, in_front, march
 from ror_missions.mixing import Picking, goals
 from ror_missions.mixing import picks as mixed
 from ror_missions.names import object_name
 from ror_missions.originals import Object, Original, Player
-from ror_missions.our_scripts import Rules, script
+from ror_missions.our_scripts import Rules
 from ror_missions.overdue import a_few_go, no_wait_with_a_wonder
 from ror_missions.raids import takes_all
 from ror_missions.rally import Door
@@ -22,6 +23,7 @@ from ror_missions.roaming import onward, provoked, tour
 from ror_missions.sentries import guards_of, spares
 from ror_missions.settings import MINUTE, Attack, Settings, all_settings, presses, rome_id
 from ror_missions.shores import beside, camp, shore
+from ror_missions.siege import before_the_pick, on_top
 from ror_missions.sighting import heading, looked, remember
 from ror_missions.signals import TOWN, WAR, signal
 from ror_missions.surplus import add_the_spare, take_the_spare_off
@@ -122,7 +124,11 @@ def _first(settings: Settings, each: str) -> list[str]:
     """Find the siege weapons of a wave, and the Scouts who leave with it."""
     attack = settings.get("attack", {})
     return [
-        *(["up-find-local c: siege-weapon-class g: gl-siege"] if attack.get("siege") or brings_siege(settings) else []),
+        *(
+            ["up-find-local c: siege-weapon-class g: gl-siege"]
+            if attack.get("siege") or attack.get("wall_siege") or brings_siege(settings)
+            else []
+        ),
         *([f"up-find-local c: {rome_id('Scout')} {each}"] if attack.get("takes_scouts") else []),
     ]
 
@@ -323,6 +329,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     add_the_spare(rules, settings)
     join(rules, _finds(settings) if _joins(settings) else [])  # In front of the pick: a pass of its own.
     fit_the_group(rules, _finds(settings) if _counts_home(settings) else [])
+    before_the_pick(rules, settings)
     if _mixes(attack):
         kinds = shooters_first(_kinds(attack))
         for name, value in goals(kinds).items():
@@ -336,6 +343,7 @@ def _leave(rules: Rules, leads: Leader, settings: Settings) -> None:
     # All of them are found, and cut to the size last. A search for so many found those whom a ship had set ashore,
     # they were left out again, and nobody left on foot.
     picks.append("up-remove-objects search-local object-data-index g:>= gl-wave-size")
+    picks += on_top(settings, _stays(settings, leads))
     # Too long for one rule. What a search found stays for the next.
     if _ashore(settings, leads) or len(when) + len(picks) + len(anew) + 2 > LONGEST:
         room = LONGEST - len(when)
@@ -536,14 +544,6 @@ def across(circles: tuple[tuple[int, int, int], ...], at: str = "gl-off") -> lis
     ]
 
 
-def march(attack: Attack, *, siege: bool) -> str:
-    """Give the orders of a wave on the way. Only one by land with siege weapons has a part for them."""
-    part = script("general/siege-walls") + "\n" if siege and not attack.get("how") else ""
-    # Who follows a thing stands at it on purpose, and ships and archers on horses have orders of their own.
-    stuck = script("general/stuck") + "\n" if not attack.get("how") and "follows" not in attack else ""
-    return script("general/march").replace("; siege-at-walls\n", part).replace("; stuck\n", stuck)
-
-
 def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     """Give the parts of a script that send the waves, one after the other."""
     attack = settings.get("attack", {})
@@ -576,8 +576,8 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
         _turns(rules, leads, rival)
     tour(rules, attack)
     yield "\n".join(rules.lines)
-    yield script("general/wave")
-    yield script(FIGHTS[how])
+    breaches = breaches_walls(attack, settings)
+    yield from in_front(FIGHTS[how], breaches=breaches)
     rules.lines = []
     if attack.get("waits"):
         heading(rules)
@@ -590,4 +590,5 @@ def waves(leads: Leader, settings: Settings) -> Iterator[str]:
     if follows:
         reach(rules)
     yield "\n".join(rules.lines)
-    yield march(attack, siege=bool(attack.get("siege")) or brings_siege(settings))
+    siege = bool(attack.get("siege") or attack.get("wall_siege")) or brings_siege(settings)
+    yield march(attack, siege=siege, breaches=breaches)

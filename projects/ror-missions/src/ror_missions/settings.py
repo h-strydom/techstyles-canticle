@@ -41,6 +41,7 @@ class Attack(TypedDict, total=False):
     follows_all: bool  # Nobody's things that he guards: every one of them, and not only the nearest.
     avoids: list[int]  # A place on the map and a distance in tiles. No target lies there.
     keeps_pace: bool  # His waves keep the pace of his sheet, also on Hard: nothing is added for pressing.
+    wall_siege: bool  # Set by the build for who gets siege weapons once he has seen a wall (siege.py).
     on_time: bool  # A wave leaves at its minute, although men of the last one still live.
     after: str  # "town": nothing leaves before the person has a Town Center. "war": `first` counts from the war.
     rival: int  # He goes for this player until he has seen a building of the person, then for him.
@@ -71,6 +72,8 @@ class Transport(TypedDict, total=False):
     room: int  # So many the ship holds: 5 for a Light Transport.
     guards: int  # So many never board: those nearest to what they guard.
     beach: list[int]  # Where it lands, when not at the free beach nearest to its goal.
+    other: dict[str, list[int]]  # A second land that it goes to when the person is there: beach, spare, goal.
+    both_shores: bool  # Turns `other` on. Without it he lands on the one.
     goal: list[int]  # Where those who are ashore go, when the camp of the person is not on that land.
     escort: bool  # The warships go with the transport.
     harbour: list[int]  # Water beside his barracks, where the ship waits, when one of his docks is far from them.
@@ -106,6 +109,7 @@ class Town(TypedDict, total=False):
     crowded: bool  # It finds no land for its Houses, so a trigger gives the room for all it wants (room.py).
     farms_at_once: bool  # His Farms do not wait for 8 villagers: with few of them he has no other food (#4319).
     trickle: bool  # His buildings bring the food of one wave in each pause beside what he gathers (trickle.py).
+    forages: bool  # On Hard it goes for food farther away when it has none and may not farm (forage.py).
     weak: bool  # Its sheet calls it weak: it gets no help of ours to use what it gathers (gatherers.py).
     converted: bool  # You are meant to convert it: its last villager ends it, whatever else it has (gives_up.py).
 

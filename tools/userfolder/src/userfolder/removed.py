@@ -29,6 +29,7 @@ def _save(mods: Path, campaigns: set[str]) -> None:
 
 
 def keep_out(mods: Path, campaigns: Iterable[str]) -> None:
+    """Add campaigns to those that stay out."""
     _save(mods, taken_out(mods) | set(campaigns))
 
 

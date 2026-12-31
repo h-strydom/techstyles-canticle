@@ -5,8 +5,9 @@ saves them. A converted man who walks on towards the goal of the wave, home, or 
 """
 
 from ror_missions.landing import Landing
-from ror_missions.opponents import Shipping, general
+from ror_missions.opponents import general
 from ror_missions.settings import Attack, Settings, Transport, rome_id
+from ror_missions.shipping import Shipping
 from ror_missions.suite.cell import Cell, Window
 from ror_missions.suite.entry import PERSON, Entry, ours
 from ror_missions.suite.sea import ASHORE, SHIP, SOLDIERS, strait

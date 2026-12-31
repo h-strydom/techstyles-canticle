@@ -6,7 +6,7 @@ import pytest
 from made_mods import BUILT, HITTITES, build_writes, built_from, files_of, run, write
 
 from ror_missions import command, install
-from ror_missions.installed import MARKER
+from userfolder.marker import MARKER
 
 
 @pytest.fixture

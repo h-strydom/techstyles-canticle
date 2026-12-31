@@ -6,9 +6,10 @@ Every opponent with `landing` in his settings has it. The game has not yet shown
 import math
 from dataclasses import dataclass
 
-from ror_missions.loading import loaded, the_ship
+from ror_missions.loading import SOON, loaded, the_ship, turn
 from ror_missions.our_scripts import Rules, in_numbers, script
 from ror_missions.shores import ASHORE, CLEAR, COAST
+from ror_missions.two_shores import MARCHES, Shore, chosen, declare
 from ror_missions.waves import CIRCLES_A_RULE, across
 
 type Tile = tuple[int, int]
@@ -42,6 +43,9 @@ class Landing:
     waiting: tuple[Tile, ...] = ()  # The water where ships of his wait: off the beach, and off the spare one.
     looks: tuple[Tile, ...] = ()  # Where the landed look around when they see nothing of the person.
     firing: tuple[Tile, ...] = ()  # Water from which the escort goes for what it knows of the person.
+    other: Shore | None = None  # A second land, when the person may be on either (two_shores.py).
+    brisk: bool = True  # What waits for the ship looks every 5 seconds (loading.py).
+    aside: Tile | None = None  # Water beside where they board, where the escort waits for them.
 
 
 def by_level() -> str:
@@ -74,22 +78,46 @@ def by_sea(plan: Landing) -> str:
     names = ("gl-beach-x", "gl-beach-y", "gl-inland-x", "gl-inland-y", "gl-water-x", "gl-water-y")
     places = dict(zip(names, (*plan.beach, *plan.goal, *_waits_at(plan)), strict=True))
     rules.rule(["true"], [*(f"set-goal {name} {value}" for name, value in places.items()), "disable-self"])
-    part = loaded(_siege(plan, _errand(plan, script("general/landing"))))
-    part = _into(part, "; round\n", _round(plan.looks or (plan.goal,)))
-    part = _into(part, "; stragglers\n", _stragglers() if plan.ships_only else "")
+    if plan.other:
+        declare(rules)
+    sieged = _siege(plan, _errand(plan, script("general/landing")))
+    part = loaded(sieged, brisk=plan.brisk, aside=plan.aside)
+    part = _into(part, "    ; errand-near\n", _near_the_goal() if plan.other else "")
+    other = (plan.other.looks or (plan.other.goal,)) if plan.other else ()
+    part = _into(part, "; round\n", _round(plan.looks or (plan.goal,), other))
+    part = _into(part, "; stragglers\n", _stragglers(brisk=plan.brisk) if plan.ships_only else "")
     if plan.harbour:
         part = _into(part, "; guards-stay\n", _harbour(plan.harbour) + "; guards-stay\n")
         # The map says where it is. Where the ship happens to lie, on her way home, nobody is near to board.
     # In front of the rules that turn the timer.
     part = _into(
-        part, "; escort\n", _escort(plan.firing, stays_with=plan.stays_with) + _clears() if plan.escort else ""
+        part,
+        "; escort\n",
+        _escort(plan.firing, stays_with=plan.stays_with, brisk=plan.brisk) + _clears() if plan.escort else "",
     )
+    # Where the landed are ordered on, a Slinger is one of them: he stayed on the beach. Not in the perfect missions.
+    slingers = "    (up-find-local c: slinger-class c: 40)\n" if plan.brisk else ""
+    part = part.replace("    ; slingers\n", slingers)
+    if plan.other:  # In front of the rule that begins a voyage.
+        part = _into(part, "; guards-stay\n", chosen((plan.beach, plan.goal), plan.other) + "; guards-stay\n")
     if plan.waits:
         part = _into(part, "    ; waits\n", "    (goal gl-landing-waits 0)\n")
         _wait_for(rules, plan.waits)
-    return in_numbers(
-        "\n".join(rules.lines) + "\n\n" + part + (_spare(plan.spare, _waits_at(plan, -1)) if plan.spare else "")
-    )
+    spares = _spare(plan.spare, _waits_at(plan, -1), _on(plan, 0)) if plan.spare else ""
+    if plan.other and plan.other.spare:
+        spares += _spare(plan.other.spare, plan.other.spare, _on(plan, 1))
+    return in_numbers("\n".join(rules.lines) + "\n\n" + part + spares + (turn() if plan.brisk else ""))
+
+
+def _on(plan: Landing, side: int) -> list[str]:
+    """Return the fact that the voyage goes to one land, where there are two."""
+    return [f"goal gl-side {side}"] if plan.other else []
+
+
+def _near_the_goal() -> str:
+    """Return the actions that leave out of an errand who is on the land of an earlier voyage."""
+    actions = ["up-set-target-point gl-inland-x", f"up-remove-objects search-local object-data-distance c:> {MARCHES}"]
+    return "".join(f"    ({each})\n" for each in actions)
 
 
 def _waits_at(plan: Landing, which: int = 0) -> Tile:
@@ -112,8 +140,9 @@ def _errand(plan: Landing, part: str) -> str:
     """Drop from the targets of an errand, and from what is in reach, what lies across the water."""
     for mark, goal in (("; across\n", "goal gl-errand 3"), ("; across-reach\n", "goal gl-thrower-next 3")):
         rules = Rules()
-        for start in range(0, len(plan.off), CIRCLES_A_RULE):
-            rules.rule([goal], across(plan.off[start : start + CIRCLES_A_RULE], "gl-errand-off"))
+        for side, off in enumerate((plan.off, *((plan.other.off,) if plan.other else ()))):
+            for start in range(0, len(off), CIRCLES_A_RULE):
+                rules.rule([goal, *_on(plan, side)], across(off[start : start + CIRCLES_A_RULE], "gl-errand-off"))
         part = _into(part, mark, "".join(f"{line}\n" for line in rules.lines))
     return part
 
@@ -137,11 +166,13 @@ def _siege(plan: Landing, part: str) -> str:
 
 def reach(plan: Landing) -> int:
     """Give how far from the goal a passenger may be when the voyage is over: as far as the beach, and a little more."""
-    shores = [plan.beach, *([plan.spare] if plan.spare else [])]
-    return max(math.ceil(math.dist(each, plan.goal)) for each in shores) + 8
+    lands = [(plan.goal, (plan.beach, plan.spare))]
+    if other := plan.other:
+        lands.append((other.goal, (other.beach, other.spare)))
+    return max(math.ceil(math.dist(each, goal)) for goal, shores in lands for each in shores if each) + 8
 
 
-def _stragglers() -> str:
+def _stragglers(*, brisk: bool) -> str:
     """Return the rule that marks whoever is over there without the mark of a landing, whatever he missed it by."""
     rules = Rules()
     rules.rule(
@@ -150,6 +181,7 @@ def _stragglers() -> str:
             "up-full-reset-search",
             *(f"up-find-local c: {kind}-class c: 40" for kind in ("siege-weapon", "infantry", "archery")),
             *(f"up-find-local c: {kind}-class c: 40" for kind in ("cavalry", "cavalry-archer")),
+            *(["up-find-local c: slinger-class c: 40"] if brisk else []),
             "up-set-target-point gl-inland-x",
             "up-remove-objects search-local object-data-distance c:> landed-reach",
             "up-remove-objects search-local object-data-group-flag c:!= -2",  # Without a mark it reads -2.
@@ -160,13 +192,15 @@ def _stragglers() -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _round(places: tuple[Tile, ...]) -> str:
+def _round(places: tuple[Tile, ...], other: tuple[Tile, ...] = ()) -> str:
     """Return the rules that name the place where the landed look, for an errand that found nobody."""
     rules = Rules()
     for name, value in {"gl-round": 229, "gl-round-until": 245, "gl-round-x": 246, "gl-round-y": 247}.items():
         rules.constant(name, value)
-    rules.constant("round-places", len(places))
-    first = [f"set-goal gl-round {len(places) - 1}", "set-goal gl-round-until 0"]
+    lands = [places, *([other] if other else [])]
+    count = max(map(len, lands))  # A shorter round goes again over its places.
+    rules.constant("round-places", count)
+    first = [f"set-goal gl-round {count - 1}", "set-goal gl-round-until 0"]
     rules.rule(
         ["true"], [*first, f"set-goal gl-round-x {places[0][0]}", f"set-goal gl-round-y {places[0][1]}", "disable-self"]
     )
@@ -175,8 +209,11 @@ def _round(places: tuple[Tile, ...]) -> str:
         due,
         ["up-modify-goal gl-round c:+ 1", "up-modify-goal gl-round c:mod round-places"],
     )
-    for number, (x, y) in enumerate(places):
-        rules.rule([*due, f"goal gl-round {number}"], [f"set-goal gl-round-x {x}", f"set-goal gl-round-y {y}"])
+    for side, land in enumerate(lands):
+        for number in range(count):
+            x, y = land[number % len(land)]
+            when = [*due, f"goal gl-round {number}", *([f"goal gl-side {side}"] if other else [])]
+            rules.rule(when, [f"set-goal gl-round-x {x}", f"set-goal gl-round-y {y}"])
     rules.rule(due, ["up-modify-goal gl-round-until g:= gl-time", "up-modify-goal gl-round-until c:+ 60"])
     return "\n".join(rules.lines) + "\n\n"
 
@@ -243,7 +280,7 @@ def _harbour(tile: Tile) -> str:
     return "\n".join(rules.lines) + "\n\n"
 
 
-def _escort(coast: tuple[Tile, ...], *, stays_with: bool) -> str:
+def _escort(coast: tuple[Tile, ...], *, stays_with: bool, brisk: bool) -> str:
     """Return the rules that send the warships with the transport.
 
     They wait off the beach, never on it. Once something of the person is known within their reach from the water
@@ -267,7 +304,8 @@ def _escort(coast: tuple[Tile, ...], *, stays_with: bool) -> str:
         ["timer-triggered 6", "up-compare-goal gl-landing-step != 4"],
         ["set-goal gl-aim 0", "set-goal gl-sent-x -1"],
     )
-    sails = ["timer-triggered 6", "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"]
+    look = SOON if brisk else "timer-triggered 6"  # Beside the ship, and not where it was 20 seconds ago.
+    sails = [look, "goal gl-landing-step 4", "up-compare-goal gl-time g:< gl-landing-at"]
     if coast:
         _aim_at(rules, sails, coast)
     rules.rule(
@@ -371,11 +409,11 @@ def _aim_at(rules: Rules, sails: list[str], coast: tuple[Tile, ...]) -> None:
     rules.rule(found, ["up-modify-goal gl-aim-next c:+ 1"])
 
 
-def _spare(tile: Tile, water: Tile) -> str:
+def _spare(tile: Tile, water: Tile, side: list[str]) -> str:
     """Return the rules that move the landing to the second beach, when something of the person stands at the first."""
     rules = Rules()
     rules.rule(
-        ["goal gl-landing-step 4"],
+        ["goal gl-landing-step 4", *side],
         [
             "up-full-reset-search",
             "up-set-target-point gl-beach-x",
@@ -386,7 +424,7 @@ def _spare(tile: Tile, water: Tile) -> str:
         ],
     )
     rules.rule(
-        ["goal gl-landing-step 4", "up-compare-goal gl-found-others > 0"],
+        ["goal gl-landing-step 4", "up-compare-goal gl-found-others > 0", *side],
         [
             *(f"set-goal gl-beach-x {tile[0]}", f"set-goal gl-beach-y {tile[1]}"),
             *(f"set-goal gl-water-x {water[0]}", f"set-goal gl-water-y {water[1]}"),

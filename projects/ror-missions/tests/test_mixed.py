@@ -5,8 +5,10 @@ import re
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TypedDict, Unpack
 
 import pytest
+from mission_reading import rules as mission_rules
 
 from ror_missions.bowmen import with_bowmen
 from ror_missions.kept import KEPT, all_missions, load
@@ -31,6 +33,13 @@ CLASSES = {
     "Scout": str(rome_id("Scout")),
 }
 BOARDERS = ["906", "900", "912", "936", "913"]  # Whom a transport takes.
+DIFFICULTY = {"standard": 3, "moderate": 2, "hard": 1}  # What the game's fact `difficulty` reads.
+COMPARE: dict[str, Callable[[int, int], bool]] = {
+    "<=": operator.le,
+    "==": operator.eq,
+    ">=": operator.ge,
+    ">": operator.gt,
+}
 
 
 @dataclass(frozen=True)
@@ -42,7 +51,7 @@ class Man:
 
 def _rules(text: str) -> list[tuple[list[str], list[str]]]:
     found: list[tuple[list[str], list[str]]] = []
-    for part in text.split("(defrule")[1:]:
+    for part in mission_rules(text):
         facts, _, actions = part.partition("=>")
         lines = [re.findall(r"^\s*\((.*)\)\s*$", block, re.MULTILINE) for block in (facts, actions)]
         found.append((lines[0], lines[1]))
@@ -56,6 +65,13 @@ SUMS: dict[str, Callable[[int, int], int]] = {
 }
 
 
+class At(TypedDict, total=False):
+    """Where a pick is made, for whoever may have throwers against a wall (siege.py)."""
+
+    level: str
+    seen: bool  # A wall was seen.
+
+
 class _Script:
     """Stands in for the game while the rules run that pick a wave."""
 
@@ -67,6 +83,17 @@ class _Script:
 
     def value(self, kind: str, name: str) -> int:
         return int(name) if kind == "c:" else self.goals[name]
+
+    def holds(self, fact: str, level: str) -> bool:
+        match fact.split():
+            case ["true"]:
+                return True
+            case ["difficulty", how, number]:
+                return COMPARE[how](DIFFICULTY[level], int(number))
+            case ["up-compare-goal", name, how, number]:
+                return COMPARE[how](self.goals[name], int(number))
+            case _:
+                raise AssertionError(fact)
 
     def search(self, word: list[str]) -> None:
         match word[0]:
@@ -102,11 +129,26 @@ class _Script:
                 self.search(word)
 
 
-def _wave(text: str, home: list[Man], size: int, siege: int = 0) -> list[Man]:
-    """Run the rules that pick a wave, and give whom they take."""
+def _say_throwers(script: _Script, rules: list[tuple[list[str], list[str]]], level: str) -> None:
+    """Run what says in front of the pick how many throwers go. The rules that deal the levels set more than that."""
+    for facts, actions in rules:
+        says = [each for each in actions if re.match(r"(set-goal|up-modify-goal) gl-siege(-top)? ", each)]
+        if says and "disable-self" not in actions and all(script.holds(fact, level) for fact in facts):
+            for action in says:
+                script.run(action)
+
+
+def _wave(text: str, home: list[Man], size: int, siege: int = 0, **at: Unpack[At]) -> list[Man]:
+    """Run the rules that pick a wave, and give whom they take.
+
+    `level` and `seen` count where throwers come to whoever has seen a wall (siege.py).
+    """
     rules = _rules(text)
     (when,) = (facts for facts, actions in rules if "up-create-group 0 0 c: wave" in actions)
     script = _Script(home, {"gl-wave-size": size, "gl-siege": siege})
+    if "gl-siege-top" in text:
+        script.goals["gl-throwers"] = 2 if at.get("seen") else 0  # So many he keeps once a wall was seen.
+        _say_throwers(script, rules, at.get("level", "hard"))
     # Who shoots is counted before the pick, in one rule or more: all from the full search to what reads it.
     always = [action for facts, actions in rules if facts == ["true"] for action in actions]
     reads = next((at for at, action in enumerate(always) if action.startswith("up-modify-goal gl-bows ")), None)
@@ -169,18 +211,42 @@ def test_a_wave_holds_each_kind_about_as_they_stand_at_home(mission: str, number
         for siege in {values["gl-siege"], values.get("gl-siege-later", values["gl-siege"])}:
             first = min(siege, at_home["913"]) + scouts
             for size in {values["gl-wave-size"], values["gl-largest"]}:
-                wave = Counter(man.kind for man in _wave(text, home, size, siege))
-                assert wave.total() == min(size, first + sum(kinds.values()))
+                wave = Counter(man.kind for man in _wave(text, home, size, siege, level=level))
                 assert set(wave) <= set(kinds) | {"913", CLASSES["Scout"]}
                 shoots = any(at_home[kind] for kind in ("900", "936", "slinger-class"))  # One has a place for sure.
                 assert wave["913"] == min(siege, at_home["913"], size - shoots)
-                if size - first < len(kinds):
-                    continue
-                assert set(kinds) <= set(wave), (level, size, kinds, dict(wave))
-                rest, beyond = min(size - first, sum(kinds.values())) - len(kinds), sum(kinds.values()) - len(kinds)
-                for kind, many in kinds.items():
-                    share = 1 + rest * (many - 1) / max(beyond, 1)
-                    assert abs(wave[kind] - share) < 2, (level, size, kinds, dict(wave))
+                _shares(wave, kinds, size, first, level)
+        if "gl-siege-top" in text:
+            _takes_throwers(text, home, kinds, values, level)
+
+
+def _shares(wave: Counter[str], kinds: dict[str, int], size: int, first: int, level: str) -> None:
+    """Check that the wave is full, and that the kinds share what is left beside those who are sure of a place."""
+    assert wave.total() == min(size, first + sum(kinds.values()))
+    if size - first < len(kinds):
+        return
+    assert set(kinds) <= set(wave), (level, size, kinds, dict(wave))
+    rest, beyond = min(size - first, sum(kinds.values())) - len(kinds), sum(kinds.values()) - len(kinds)
+    for kind, many in kinds.items():
+        share = 1 + rest * (many - 1) / max(beyond, 1)
+        assert abs(wave[kind] - share) < 2, (level, size, kinds, dict(wave))
+
+
+def _takes_throwers(text: str, home: list[Man], kinds: dict[str, int], values: dict[str, int], level: str) -> None:
+    """With two throwers at home: nothing changes before a wall was seen. After it, they come on top on Hard, so
+    that it is no weaker, and below Hard take places, at most one for each three men.
+    """
+    armed = [*home, Man("913"), Man("913")]
+    for size in {3, 4, 7, 8, values["gl-wave-size"], values["gl-largest"]}:
+        before = Counter(man.kind for man in _wave(text, home, size, level=level))
+        assert Counter(man.kind for man in _wave(text, armed, size, level=level)) == before
+        after = Counter(man.kind for man in _wave(text, armed, size, level=level, seen=True))
+        if level == "hard":
+            assert after == before + Counter({"913": 2}), (level, size)
+            continue
+        throwers = 0 if size < 4 else 1 if size < 8 else 2
+        assert after["913"] == throwers, (level, size)
+        _shares(after, kinds, size, throwers + before[CLASSES["Scout"]], level)
 
 
 LANDERS = [
@@ -197,7 +263,7 @@ def test_a_wave_leaves_those_who_board_and_those_who_are_ashore(mission: str, nu
     text = script_for(MISSIONS[mission], mission, number)
     stay = [Man(kind, boarding=True) for kind in BOARDERS] + [Man(kind, ashore=True) for kind in BOARDERS]
     there = [Man(kind) for kind in BOARDERS] * 3
-    wave = _wave(text, [*stay, *there], 200, siege=200)
+    wave = _wave(text, [*stay, *there], 200, siege=200, seen=True)
     assert not [man for man in wave if man.boarding or man.ashore]
     assert wave
     # The flag is set when they are told to board. No wave is picked in the one pass between the pick of the

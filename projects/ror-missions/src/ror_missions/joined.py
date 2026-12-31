@@ -8,8 +8,8 @@ A camp with a building that a trigger hands over says it once, started by that t
 ships of nobody say it when they become the person's, by the game's own way or by a trigger. Those who stand together
 are one group, and a group says one line, once: however many join later, it is not said again.
 
-What is the person's in the first seconds is not news, and gets no line, then or later: in The Assassins a Priest sees
-a ship of nobody from the start, and the game gives it to him at once. So the things of a group of nobody that stands
+What is the person's in the first seconds is not news, and gets no line, then or later: what something of his sees
+from the start, the game gives him at once. So the things of a group of nobody that stands
 near anything of his count only after those seconds, and not at all when they are his before.
 
 A line names no number, because some of a group may be lost before the person comes. It says more than one only while

@@ -36,7 +36,7 @@
  },
  "glory-of-greece-7": {
   "lose: 4 Villager of Greek Mercenaries (1) destroyed": {
-   "named": "villagers lost"
+   "named": "villagers alive"
   }
  },
  "glory-of-greece-8": {
@@ -80,10 +80,10 @@
    "reason": "a hint says to keep the Transports, and a message says why it is lost"
   },
   "lose: Xu Fu (1) has no Axeman left; Xu Fu (1) has no Slinger left; Xu Fu (1) has no Bowman left; Xu Fu (1) has no Clubman left; Xu Fu at (82, 2) is destroyed": {
-   "named": "Xu Fu lost"
+   "named": "Xu Fu must survive"
   },
   "lose: Xu Fu is dead": {
-   "named": "Xu Fu lost"
+   "named": "Xu Fu must survive"
   }
  },
  "yamato-2": {
@@ -107,6 +107,9 @@
   }
  },
  "yamato-8": {
+  "win: Revolt buildings destroyed, all 6": {
+   "named": "kinds of Fujiwara buildings destroyed"
+  },
   "lose: holds a Wonder for 2000 years": {
    "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
   },
@@ -147,7 +150,7 @@
  },
  "the-rise-of-rome-5": {
   "lose: Scipio is dead": {
-   "named": "Scipio lost"
+   "named": "Scipio must survive"
   },
   "win: Carthage (2) is defeated; Carthage (3) is defeated": {
    "named": "Alternatively, defeat all enemies."
@@ -207,13 +210,13 @@
  },
  "enemies-of-rome-1": {
   "lose: Hannibal at (33, 24) is destroyed": {
-   "named": "Hannibal and the elephants lost"
+   "named": "Hannibal and both elephants must survive"
   },
   "lose: the Armored Elephant at (27, 12) is destroyed": {
-   "named": "Hannibal and the elephants lost"
+   "named": "Hannibal and both elephants must survive"
   },
   "lose: the Armored Elephant at (27, 25) is destroyed": {
-   "named": "Hannibal and the elephants lost"
+   "named": "Hannibal and both elephants must survive"
   },
   "win: Tribesmen (2) is defeated; Romans (3) is defeated; Roman Army (4) is defeated; Tribesmen (5) is defeated": {
    "named": "Alternatively, defeat all enemies."

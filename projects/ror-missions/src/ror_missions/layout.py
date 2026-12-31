@@ -21,9 +21,11 @@ from ror_missions.news import version
 from ror_missions.objectives import points, write
 from ror_missions.opponents import script_for
 from ror_missions.opposite import refuse_unheeded
-from ror_missions.originals import AGES, MESSAGES, Original, Player, colour_in_rome
+from ror_missions.originals import AGES, MESSAGES, Object, Original, Player, colour_in_rome
 from ror_missions.rocks import direction, looks
 from ror_missions.start import in_order, look_at
+from ror_missions.undergrowth import left_bare
+from ror_missions.writing import without_writing
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Seat, Spot, count_wonders, for_rome, lay, place, set_colour, set_stance
 
@@ -61,6 +63,7 @@ def _seat(player: Player, runs: str) -> Seat:
         population=player.population,
         without_buildings=switched(player.switched_off, "buildings"),
         without_technologies=switched(player.switched_off, "technologies"),
+        without_units=switched(player.switched_off, "units"),
     )
 
 
@@ -69,6 +72,25 @@ def _set_stances(scenario: Scenario, players: tuple[Player, ...]) -> None:
         for other in players:
             if other is not player:
                 set_stance(scenario, player.number, other.number, player.stances[other.number - 1])
+
+
+def _place_all(
+    scenario: Scenario, original: Original, owners: list[tuple[int, tuple[Object, ...]]]
+) -> tuple[dict[int, int], set[int]]:
+    """Place what comes over. Give the new number of each object, and the numbers of the original that stand twice."""
+    numbers: dict[int, int] = {}
+    shown = looks(thing for _, things in owners for thing in things)
+    bare, twice = left_bare(original), set[int]()
+    for owner, things in owners:
+        for at, thing in enumerate(things):
+            if not owner and at in bare:
+                _ = scenario.unit_manager.get_new_reference_id()  # So every other object keeps its number.
+            elif not left_out(thing.kind):
+                kind = new_object(thing.kind)
+                spot = Spot(*on_grid(kind, thing.x, thing.y), thing.z, direction(thing, shown))
+                twice.update({thing.id} & numbers.keys())
+                numbers[thing.id] = place(scenario, owner, kind, spot)
+    return numbers, twice
 
 
 def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int, int]]:
@@ -88,26 +110,18 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
         size, [_seat(player, script_for(original, mission, player.number)) for player in original.players]
     )
     _set_stances(scenario, original.players)
+    scenario.option_manager.lock_teams = changes.tribute(mission) is None  # Or an ally could be cheated.
     for player in original.players:
         set_colour(scenario, player.number, colour_in_rome(player, original.players))
         scenario.player_manager.players[player.number].allied_victory = player.wins_with_allies
     ground = bytes(new_terrain(kind) for kind in without_spots_of_road(original.terrain, size))
     lay(scenario, ground, original.heights)
-    numbers: dict[int, int] = {}
     owners = [(0, original.neutral)]
     for player in original.players:
         owners.append((player.number, in_order(player) if player.plays else player.objects))
         if player.plays:
             look_at(scenario, player)
-    shown = looks(thing for _, things in owners for thing in things)
-    twice: set[int] = set()
-    for owner, things in owners:
-        for thing in things:
-            if not left_out(thing.kind):
-                kind = new_object(thing.kind)
-                spot = Spot(*on_grid(kind, thing.x, thing.y), thing.z, direction(thing, shown))
-                twice.update({thing.id} & numbers.keys())
-                numbers[thing.id] = place(scenario, owner, kind, spot)
+    numbers, twice = _place_all(scenario, original, owners)
     named = {each for player in original.players for goal in player.conditions for each in (goal.moved, goal.target)}
     if named & twice:
         raise UnreadableError("A condition names an object whose number stands twice.")
@@ -116,7 +130,7 @@ def laid_out(original: Original, mission: str = "") -> tuple[Scenario, dict[int,
 
 def wanted(original: Original, mission: str, comfort: Comfort) -> Original:
     """Give the mission as we want it in Return of Rome, with what the game and the owner's rules change."""
-    return comfort.on_top_of(changes.on_top_of(original, mission), mission)
+    return comfort.on_top_of(without_writing(changes.on_top_of(original, mission)), mission)
 
 
 def triggers_of(original: Original, mission: str, comfort: Comfort, texts: Mapping[int, str] | None = None) -> int:

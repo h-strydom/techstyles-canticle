@@ -4,7 +4,7 @@ What belongs in each top folder is in that folder's README.
 
 ### LAY-1
 
-`ai/` and `projects/` may use `tools/`. `tools/` never uses them. No code imports from `research/` or `checks/`.
+`ai/` and `projects/` may use `tools/`. `tools/` never uses them. No code imports from `research/` or `checks/`. `cli/` may use `tools/` and `projects/`, and nothing imports from it ([decision 0043](decisions/0043-one-command-for-the-whole-repository.md)).
 
 - Source: [import-linter, layers](https://import-linter.readthedocs.io/en/stable/contract_types/layers/) for the method. The split is ours: [decision 0001](decisions/0001-projects-pull-tools-follow.md).
 - Mark: our own judgement
