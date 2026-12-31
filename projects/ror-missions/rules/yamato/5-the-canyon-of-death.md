@@ -74,6 +74,7 @@ Read from the original with the SHA-256 `4f1ca27c1614b8a2856bd18ac6f2c4ab5e120a8
 
 ### Differences from the original
 
+- **Your Horse Archers and Composite Bowmen do 5 more damage to buildings,** walls and towers, also Heavy Horse Archers. Only here (the owner, 2026-12-31; [comfort.md](../../comfort.md)).
 - Both sides are neutral in the file. They are enemies from the start here, because neutral units do not fight in Return of Rome.
 - **Without a Transport** ([the rule](../README.md#losing-something-that-you-need)): the mission is lost when both Heavy Transports are gone and the Artifact is not on the island of the goal. There is no case that stays open.
 

@@ -125,6 +125,8 @@ Where this is less than one might expect:
 
 **A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.
 
+**Ships without a Dock** (the owner, 2026-12-31: "fishing ships shouldn't keep them in the game if there's no dock"): a fishing ship keeps a beaten opponent who gives up in the game only while he has a Dock, and a trade ship never does. Whoever could still build one has a villager, who keeps him anyway. Warships and Transports count as soldiers as before. An opponent who never gives up and whose defeat you need loses those ships to a trigger, once nothing else of his is left but Houses, walls and towers, so that the game holds him defeated ([last_ships.py](../src/ror_missions/last_ships.py)): such as the two who hold a War Chest in [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md). Not where you do not need his defeat, nor for the Tribesmen of Enemies of Rome 1, whose victory over you when Hannibal dies is theirs alone and might not end the match once they are out. Warships and Transports are never taken. Not seen in the game.
+
 **Who never gives up:**
 
 - Whom no script of ours plays: he only stands and guards.
@@ -395,8 +397,6 @@ The table shows who could build one by the file. The Fujiwara (2) never do, as t
 ### Comfort
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
-
-**Your mounted and composite archers hurt buildings.** Horse Archers and Composite Bowmen of yours do 5 more damage to buildings, walls and towers, in every mission. No opponent gets it, and no document names it.
 
 **Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
 

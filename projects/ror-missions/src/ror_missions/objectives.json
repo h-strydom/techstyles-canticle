@@ -125,7 +125,7 @@
   "yamato-5": {"goals": [{"line": 0, "holds": 0}, {"line": 1, "conditions": [0]}]},
   "yamato-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "yamato-7": {"goals": [{"line": 0, "conditions": [0]}, {"line": 1, "keep": true}]},
-  "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "count": ["Revolt buildings destroyed"], "for good": true, "says": "{} kinds of Fujiwara buildings destroyed", "full": "All of these must go: Town Center, Barracks, Archery Range, Stable, Siege Workshop, Dock. A kind counts once none is left, also when they build it again."}]},
+  "yamato-8": {"goals": [{"line": 0, "conditions": [0, 1, 2, 3, 4, 5], "each gone": ["Siege Workshop", "Docks", "Stable", "Archery Range", "Barracks", "Town Center"], "says": "Only these six kinds of Fujiwara buildings count:", "full": "A kind that is gone once stays ticked, also when they build it again."}]},
   "reign-of-the-hittites-1": {
     "goals": [
       {"line": 1, "conditions": [0, 1], "count": ["Enemies defeated"], "says": "{} enemies eliminated: the Hattians and the Hurrians"}
@@ -151,7 +151,7 @@
   },
   "the-rise-of-rome-4": {
     "goals": [
-      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} Carthaginian forces destroyed, or a Wonder that stands"}
+      {"line": 0, "conditions": [0, 1], "count": ["Forces destroyed"], "says": "{} of Hannibal (red), Hasdrubal (yellow) defeated, or a Wonder", "full": "Each counts only when it is defeated as a whole or gives up. Destroying a part of its force does not move the count. A Wonder of yours that stands wins too."}
     ]
   },
   "the-rise-of-rome-5": {
@@ -163,7 +163,7 @@
   "the-rise-of-rome-6": {"goals": [{"line": 0, "conditions": [0]}]},
   "ave-caesar-1": {
     "goals": [
-      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7], "count": ["Docks destroyed"], "says": "{} enemy Docks destroyed"},
+      {"line": 0, "conditions": [0, 1, 2, 3, 4, 5, 6, 7], "count": ["Docks destroyed"], "says": "{} enemy Docks destroyed (one Cilician Dock does not count)", "full": "Eight of the nine enemy Docks count. Of the three Cilician Docks, the one nearest to where Caesar starts does not."},
       {"line": 1, "keep": true}
     ]
   },
