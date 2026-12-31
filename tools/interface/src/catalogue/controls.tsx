@@ -159,6 +159,7 @@ function FrameSample(): ReactNode {
           entry("First place"),
           entry("Second", 2),
           entry(LONG, 120),
+          { ...entry("Not opened yet"), fresh: true },
           { label: "Closed", unavailable: "Not open yet" },
         ]}
         last={{ label: "Apart", onOpen: nothing }}
