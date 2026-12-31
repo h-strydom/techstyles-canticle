@@ -7,13 +7,17 @@ has shown it (`achievements/data/achievements.json`).
 
 from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.other import OtherInfo  # pyright: ignore[reportMissingTypeStubs] it has none
-from AoE2ScenarioParser.datasets.trigger_lists import ObjectState  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.trigger_lists import (  # pyright: ignore[reportMissingTypeStubs] it has none
+    ObjectState,
+    Operation,
+)
 
 from crucible.battle import Battle
 from crucible.field import YOU
 from scenarios.library import Scenario, new_trigger
 
 EFFECT = "relic_in_monastery"
+GIVEN = 255  # the trigger variable that the report reads, far above those of defeats, Kings and sites
 
 
 def put(scenario: Scenario, unit: int, name: str) -> None:
@@ -35,6 +39,7 @@ def put(scenario: Scenario, unit: int, name: str) -> None:
         object_list_unit_id_2=unit,
         max_units_affected=1,
     )
+    _ = trigger.new_effect.change_variable(quantity=1, operation=Operation.SET, variable=GIVEN)
 
 
 def add(scenario: Scenario, battle: Battle) -> None:

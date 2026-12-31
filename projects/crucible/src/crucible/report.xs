@@ -27,6 +27,7 @@ const int cAtKillsCleared = 7;  // of what he is counted, what fell away when th
 const int cAtRazingsCleared = 8;
 const int cAtRelicsOnMap = 9;
 const int cRelic = 285;
+const int cRelicGiven = 255;  // the trigger variable that says a Relic was put into your Monastery
 const bool cKingStock = false;  // the bonus for the killer of a King, all off. The app fills it in.
 const int cKingTrickle = 0;
 const int cKingRoom = 0;
@@ -43,6 +44,7 @@ int crucibleTeam(int p = 1) {
 
 int crucibleSecond = -1;
 int crucibleRelicsNoted = 0;
+float crucibleRelicsFound = 0.0;
 int crucibleIn = 0;
 int crucibleEndWrites = 0;
 int crucibleDefeats = 0;
@@ -349,14 +351,18 @@ void crucibleKingTrickle() {
     }
 }
 
-// Before anybody has taken one, every Relic of the map is nobody's.
+// Before anybody has taken one, every Relic of the map is nobody's. One that a trigger puts into a Monastery later
+// is on the map from then on.
 void crucibleRelics() {
     if (crucibleRelicsNoted == 0) {
         crucibleRelicsNoted = 1;
-        float there = 0.0;
-        there = there + xsGetObjectCount(0, cRelic);
-        crucibleKeep(1, cAtRelicsOnMap, there);
+        crucibleRelicsFound = crucibleRelicsFound + xsGetObjectCount(0, cRelic);
     }
+    float there = crucibleRelicsFound;
+    if (xsTriggerVariable(cRelicGiven) > 0) {
+        there = there + 1.0;
+    }
+    crucibleKeep(1, cAtRelicsOnMap, there);
 }
 
 // The game counts 0 for much of a match in its last tick, so what is of the moment is read only while a player is in

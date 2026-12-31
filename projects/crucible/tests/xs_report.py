@@ -147,7 +147,7 @@ class Match:
         return int(self.counts.get((player, name), 0))
 
     def _defeated(self, variable: int) -> int:
-        return int(variable + 1 in self._out)
+        return self.variables.get(variable, int(variable + 1 in self._out))
 
     def _in_game(self, player: int) -> bool:
         return player not in self._gone
