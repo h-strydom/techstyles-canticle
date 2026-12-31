@@ -70,7 +70,20 @@ export const GLORY: Glory = {
 
 type SaveCalls = Omit<
   Door,
-  | ("screen" | "roll" | "back" | "difficulty" | "play" | "match" | "pretend" | "seen" | "drop" | "again" | "takeLoss")
+  | (
+      | "opened"
+      | "screen"
+      | "roll"
+      | "back"
+      | "difficulty"
+      | "play"
+      | "match"
+      | "pretend"
+      | "seen"
+      | "drop"
+      | "again"
+      | "takeLoss"
+    )
   | ("yourCivs" | "chooseCiv" | "options" | "swap" | "setAge" | "improve")
 >;
 

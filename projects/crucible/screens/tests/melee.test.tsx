@@ -14,6 +14,7 @@ const CALLS = [
   "civs",
   "new_game",
   "screen",
+  "opened",
   "roll",
   "back",
   "difficulty",

@@ -26,6 +26,8 @@ export interface Melee {
   close: () => void;
   /** Asks for the table again, after something else changed what it shows. */
   refresh: () => void;
+  /** Takes the mark off entries of the menu that were opened. */
+  opened: (...entries: string[]) => void;
 }
 
 type Run = <T>(asked: Promise<T>, take: (answer: T) => void) => void;
@@ -72,6 +74,8 @@ export function useMelee(door: Door): Melee {
   }, []);
   useEffect(() => run(door.screen(), show), [door, run, show]);
 
+  const opened = useCallback((...entries: string[]) => run(door.opened(...entries), show), [door, run, show]);
+
   const roll = (): void => {
     if (!rolling.current) {
       rolling.current = true;
@@ -108,5 +112,6 @@ export function useMelee(door: Door): Melee {
     takeLoss: () => run(door.takeLoss(), answer),
     close,
     refresh: () => run(door.screen(), show),
+    opened,
   };
 }

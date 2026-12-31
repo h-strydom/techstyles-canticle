@@ -74,6 +74,12 @@ const isBoard = record({
 });
 export type Board = Checked<typeof isBoard>;
 
+const isEntry = record({
+  id: text,
+  new: flag,
+});
+export type Entry = Checked<typeof isEntry>;
+
 export const isScreen = record({
   sample: flag,
   notice: text,
@@ -84,6 +90,7 @@ export const isScreen = record({
   board: optional(isBoard),
   empty: text,
   can_bring_back: flag,
+  menu: list(isEntry),
 });
 export type Screen = Checked<typeof isScreen>;
 

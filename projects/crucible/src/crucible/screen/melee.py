@@ -8,6 +8,7 @@ from typing import final
 
 from crucible.melee import glory, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
+from crucible.melee.entries import ALL, entries
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
@@ -20,7 +21,7 @@ from crucible.mixing.stock import Stock
 from crucible.screen import result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
-from crucible.screen.values import Glory, Match, Own, Pretended, Screen, Shop
+from crucible.screen.values import Entry, Glory, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
@@ -103,6 +104,14 @@ class Melee:
             self._keep(replace(self._save, name=name, played=played))
             return self._unwritten
 
+    def opened(self, *names: str) -> Screen:
+        """Take note that these entries were opened, and give the table."""
+        with self._lock:
+            fresh = tuple(name for name in names if name in ALL and name not in self._save.opened)
+            if fresh:
+                self._keep(replace(self._save, opened=(*self._save.opened, *fresh)))
+            return self._shown()
+
     def shop(self) -> Shop:
         """Give the Store of this save."""
         with self._lock:
@@ -160,6 +169,7 @@ class Melee:
             board=self._cards.board(found) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
+            menu=tuple(Entry(name, name not in self._save.opened) for name in entries(self._save, sample=self._sample)),
         )
 
     def screen(self) -> Screen:

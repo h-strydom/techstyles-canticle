@@ -26,6 +26,7 @@ class Save:
     items: tuple[Item, ...] = ()
     upgrades: Mapping[str, int] = field(default_factory=dict[str, int])  # levels bought in the Glory Store
     mastered: tuple[str, ...] = ()  # those that are mastered besides
+    opened: tuple[str, ...] = ()  # entries of the menus that the player has opened, which carry no mark any more
     mixing: Mixing = field(default_factory=Mixing)
     run: Run | None = None  # the Crucible run that is open
     name: str = ""  # what the player calls this save; without one it goes by its civilization

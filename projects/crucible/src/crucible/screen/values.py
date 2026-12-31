@@ -93,6 +93,14 @@ class Own:
 
 
 @dataclass(frozen=True)
+class Entry:
+    """An entry that the save has in its menus. `new`: it was not opened yet."""
+
+    id: str
+    new: bool
+
+
+@dataclass(frozen=True)
 class Screen:
     """All that the Grand Melee shows. Without a board, `empty` says why."""
 
@@ -105,6 +113,7 @@ class Screen:
     board: Board | None
     empty: str
     can_bring_back: bool
+    menu: tuple[Entry, ...]
 
 
 @dataclass(frozen=True)

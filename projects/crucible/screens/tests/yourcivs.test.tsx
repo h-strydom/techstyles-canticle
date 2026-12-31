@@ -84,6 +84,7 @@ async function open(more: Partial<Door>): Promise<void> {
   const door: Door = {
     ...saveCalls(),
     screen: never,
+    opened: never,
     roll: never,
     back: never,
     difficulty: never,

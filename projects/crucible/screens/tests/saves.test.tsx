@@ -20,6 +20,7 @@ const SCREEN: Screen = {
   board: null,
   empty: "Nobody to fight.",
   can_bring_back: false,
+  menu: [],
 };
 
 const never = (): Promise<never> => new Promise<never>(() => undefined);
@@ -39,6 +40,7 @@ function fake(more: Partial<Door> = {}): Door {
     seen: match,
     drop: match,
     again: match,
+    opened: screen,
     takeLoss: match,
     yourCivs: never,
     chooseCiv: never,

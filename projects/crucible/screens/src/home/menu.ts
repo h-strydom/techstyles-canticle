@@ -14,10 +14,5 @@ export function homeMenu(saves: Saves, page: Page, go: (page: Page) => void): Me
     current: page === to,
     onOpen: page === to ? current : () => go(to),
   });
-  return [
-    ...onward,
-    place("New game", "new"),
-    place("Saves", "saves"),
-    { label: "How it works", unavailable: "Not written yet." },
-  ];
+  return [...onward, place("New game", "new"), place("Saves", "saves")];
 }

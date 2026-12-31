@@ -30,7 +30,7 @@ CHECKS = ("Screen", "Match", "Home", "Export", "Choice", "Shop", "YourCivs", "Op
 TYPES = (
     *("Screen", "Match", "Board", "Seat", "Modifier", "Home", "SaveLine", "Export", "Choice", "CivCard", "Shop"),
     *("Offer", "YourCivs", "Place", "Option", "YourCiv", "Level"),
-    *("Glory", "Upgrade"),
+    *("Glory", "Upgrade", "Entry"),
 )
 SENT = "Pretended"  # what only goes to the core needs no check
 PLAIN = {str: "text", int: "count", float: "count", bool: "flag"}

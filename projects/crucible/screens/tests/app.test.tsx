@@ -43,6 +43,7 @@ const SCREEN: Screen = {
   board: BOARD,
   empty: "",
   can_bring_back: false,
+  menu: [],
 };
 
 const match = (state: Match["state"], more: Partial<Match> = {}): Match => ({
@@ -75,6 +76,7 @@ function fake(more: Partial<Door> = {}): Door {
     seen: none,
     drop: none,
     again: none,
+    opened: screen,
     takeLoss: none,
     yourCivs: never,
     chooseCiv: never,
@@ -259,4 +261,27 @@ test("a battle that the game will never finish can be given up", async () => {
   await press(button("Give up on this battle"));
   expect(dialog()).toBeNull();
   expect(drop).toHaveBeenCalledTimes(1);
+});
+
+const entries = (): string[] => [...document.querySelectorAll("nav .menu-label")].map((each) => each.textContent);
+
+test("the menu of a new save has the table and the saves alone", async () => {
+  await open(fake());
+  expect(entries()).toEqual(["Grand Melee", "Saves"]);
+});
+
+test("an entry that the save has is marked until it is opened", async () => {
+  const menu = [
+    { id: "your_civs", new: false },
+    { id: "store", new: true },
+    { id: "glory", new: true },
+  ];
+  const screen = async (): Promise<Screen> => ({ ...SCREEN, menu });
+  const opened = vi.fn<Door["opened"]>(screen);
+  await open(fake({ screen, opened }));
+  expect(entries()).toEqual(["Grand Melee", "Your Civs", "Store", "Saves"]);
+  expect(document.querySelectorAll("nav .menu-count")).toHaveLength(1);
+  await press(button("Store"));
+  expect(entries()).toEqual(["Glory Store", "Back"]);
+  expect(opened).toHaveBeenCalledWith("store", "glory");
 });

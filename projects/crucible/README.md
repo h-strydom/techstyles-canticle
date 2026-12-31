@@ -68,6 +68,10 @@ Each save is a game of its own, in a file of its own under `saves/` in the playe
 
 The one `save.json` of before becomes the first of these files at the next start.
 
+## The menus
+
+An entry is there once there is something to do in it, and then stays (`melee/entries.py`): the table and the saves from the start; Your Civs with a second civilisation; the Store with the first Glory or Shards, and in it each page with the first of what it takes. All of it follows from what the save has recorded, so an older save shows what it earned. An entry carries a small mark until it is opened. A page that is not built has no entry: the Crucible, Items, History, Feats and the Crown Shop.
+
 ## The Store
 
 Its menu at the table opens it on Civilisations, the only part built. A save has its main civilisation and those

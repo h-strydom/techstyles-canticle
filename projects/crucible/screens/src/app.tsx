@@ -12,21 +12,25 @@ import { Side } from "./melee/side.tsx";
 import { Table } from "./melee/table.tsx";
 import { type Melee, useMelee } from "./melee/use-melee.ts";
 import { Store } from "./store/store.tsx";
+import type { Entry } from "./values.ts";
 import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
 /* A page of the open save. */
 type Place = "melee" | "civs" | "store";
 
-function menu(runs: number, place: Place, open: (place: Place) => void): MenuEntry[] {
-  const count = runs > 0 ? { count: { number: runs, of: "runs waiting" } } : {};
+/* The entry of the menu as the save has it: not there, or there with or without its mark. */
+function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
+  const found = entries.find((each) => each.id === id);
+  return found === undefined ? [] : [{ ...entry, fresh: found.new }];
+}
+
+/* Entries of pages that are not built are not here: The Crucible, Items, History. The order never changes. */
+function menu(entries: readonly Entry[], place: Place, open: (place: Place) => void): MenuEntry[] {
   return [
     { label: "Grand Melee", current: place === "melee", onOpen: () => open("melee") },
-    { label: "The Crucible", unavailable: "Not built yet. Runs that you open are kept.", ...count },
-    { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") },
-    { label: "Items", unavailable: "Not built yet: there are no items." },
-    { label: "Store", onOpen: () => open("store") },
-    { label: "History", unavailable: "Not built yet." },
+    ...extra(entries, "your_civs", { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") }),
+    ...extra(entries, "store", { label: "Store", onOpen: () => open("store") }),
   ];
 }
 
@@ -74,16 +78,19 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     if (next === "melee" && place !== next) {
       melee.refresh();
     }
+    if (next === "civs") {
+      melee.opened("your_civs");
+    }
     setPlace(next);
   };
   if (place === "store") {
-    return <Store door={door} back={() => open("melee")} />;
+    return <Store door={door} entries={screen?.menu ?? []} opened={melee.opened} back={() => open("melee")} />;
   }
   return (
     <Frame
       title="Crucible"
       note="for Age of Empires II"
-      entries={menu(screen?.wins.runs ?? 0, place, open)}
+      entries={menu(screen?.menu ?? [], place, open)}
       last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >

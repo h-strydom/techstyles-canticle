@@ -148,6 +148,9 @@ class Table:
             self._civs = (table, Civs(table))
         return self._civs[1]
 
+    def opened(self, *names: str) -> dict[str, object]:
+        return asdict(self._desk.table().opened(*names))
+
     def screen(self) -> dict[str, object]:
         return asdict(self._desk.table().screen())
 

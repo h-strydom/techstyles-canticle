@@ -7,7 +7,15 @@ import type { Shop } from "../src/values.ts";
 import { button, press, show } from "./drive.ts";
 import { SHOP } from "./home.ts";
 
-const open = (door: Door): Promise<void> => show(<Store door={door} back={() => undefined} />);
+const open = (door: Door): Promise<void> =>
+  show(
+    <Store
+      door={door}
+      entries={[{ id: "civilisations", new: false }]}
+      opened={() => undefined}
+      back={() => undefined}
+    />,
+  );
 
 const unlockButton = (): HTMLButtonElement | null => document.querySelector(".card button");
 const tile = (name: string): HTMLElement => {
