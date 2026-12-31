@@ -72,6 +72,14 @@ def glory_store(save: Save, said: str = "", *, sample: bool = False) -> Glory:
     return Glory(offered, save.purse.get("glory", 0), said)
 
 
+_NEXT_RUN = "From your next run"
+
+
+def _waits_for_a_run(save: Save, upgrade: crown.Upgrade, at: int) -> bool:
+    """Say whether the open run has this upgrade lower: it keeps the levels that it was opened with."""
+    return upgrade.tab == "runs" and save.run is not None and at > save.run.upgrades.get(upgrade.id, 0)
+
+
 def _crown(save: Save, upgrade: crown.Upgrade, usable: crown.Usable, *, sample: bool) -> CrownUpgrade:
     at, price = crown.level(save, upgrade.id), crown.cost(save, upgrade, usable, sample=sample)
     action = "Buy" if at == 0 else "Raise"
@@ -94,6 +102,7 @@ def _crown(save: Save, upgrade: crown.Upgrade, usable: crown.Usable, *, sample: 
         lock,
         upgrade.levels,
         refund,
+        _NEXT_RUN if _waits_for_a_run(save, upgrade, at) else "",
     )
 
 

@@ -37,3 +37,10 @@ test("a refund of the Glory Store is asked before it is done", async () => {
   await press([...document.querySelectorAll<HTMLElement>("dialog button")].at(-1) ?? document.body);
   expect(refund).toHaveBeenCalledOnce();
 });
+
+test("what an open run does not have yet is said on its panel", async () => {
+  const note = "From your next run";
+  const found: CrownShop = { ...CROWNS, upgrades: CROWNS.upgrades.map((one) => ({ ...one, note })) };
+  await open({ crownShop: async () => found });
+  expect(document.querySelector(".shelves-about")?.textContent).toContain(note);
+});

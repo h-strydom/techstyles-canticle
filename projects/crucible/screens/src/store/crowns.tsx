@@ -75,6 +75,7 @@ function About({ one, onBuy, onRefund }: { one: CrownUpgrade; onBuy: () => void;
         <dt>Price</dt>
         <dd>{one.price === 0 ? <b>None</b> : figure(one.price)}</dd>
       </dl>
+      {one.note === "" ? null : <p>{one.note}</p>}
       <Refund amount={one.refund} onRefund={onRefund} />
       {one.lock === "" ? (
         <Button look="big" label={one.action} sizedFor={ACTIONS} onPress={onBuy} />

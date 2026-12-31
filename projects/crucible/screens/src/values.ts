@@ -242,6 +242,7 @@ const isCrownUpgrade = record({
   lock: text,
   every: list(text),
   refund: count,
+  note: text,
 });
 export type CrownUpgrade = Checked<typeof isCrownUpgrade>;
 

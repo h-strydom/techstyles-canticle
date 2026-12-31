@@ -25,7 +25,7 @@ from crucible.mixing.model import Mixing
 from crucible.mixing.places import standing
 from crucible.mixing.stock import Stock, unproven
 from crucible.run import progress
-from crucible.screen import run_crown
+from crucible.screen import run_crown, store
 from crucible.screen.run import NUMERALS
 from interface_art.keep import PICTURES
 
@@ -374,3 +374,20 @@ def test_kindred_banners_picks_only_an_ally_that_passes_the_checks_of_the_roll()
     assert picked == {"Franks"}
     against = replace(rolled, enemies=(Enemy("Franks"),))
     assert crown.with_kindred(against, save, pool).ally == "Celts"
+
+
+def test_an_upgrade_for_runs_bought_while_a_run_is_open_says_that_it_is_for_the_next() -> None:
+    before = rich(lives=1)
+    run = replace(opened(), upgrades={"lives": 1}).run
+    assert run
+
+    def notes(save: Save) -> dict[str, str]:
+        return {each.id: each.note for each in store.crown_shop(save, crown.Usable()).upgrades}
+
+    held = replace(before, run=replace(run, upgrades={"lives": 1}))
+    assert set(notes(held).values()) == {""}
+    bought = replace(held, upgrades={"lives": 2, "swaps": 1, "second_thoughts": 1})
+    said = notes(bought)
+    assert (said["lives"], said["swaps"]) == ("From your next run", "From your next run")
+    assert said["second_thoughts"] == ""
+    assert set(notes(replace(bought, run=None)).values()) == {""}

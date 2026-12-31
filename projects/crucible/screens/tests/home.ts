@@ -129,6 +129,7 @@ export const CROWNS: CrownShop = {
       lock: "",
       every: ["Swap 1 civ bonus", "Swap 2 civ bonuses", "Swap 3 civ bonuses"],
       refund: 0,
+      note: "",
     },
   ],
   crowns: 3,

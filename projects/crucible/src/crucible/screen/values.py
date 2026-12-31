@@ -437,6 +437,7 @@ class CrownUpgrade:
     lock: str
     every: tuple[str, ...]
     refund: int
+    note: str = ""  # when what was bought holds, where that is not at once
 
 
 @dataclass(frozen=True)
