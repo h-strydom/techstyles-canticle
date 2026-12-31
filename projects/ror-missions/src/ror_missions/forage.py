@@ -1,12 +1,14 @@
 """Sends a few villagers of a town that has no food, and may not farm, to food farther away (#4353).
 
 Only food that its people have seen. While there is none, a villager walks round the town to look (forage_walk.py):
-nobody is sent to a place because the map holds food there. It runs only where the sheet says `forages`. On Moderate
-and Easy a town goes only when it starves.
+nobody is sent to a place because the map holds food there. It runs only where the sheet says `forages`, and on Hard
+alone (the owner).
 """
 
+from typing import override
+
 from ror_missions.cursor import UnreadableError
-from ror_missions.forage_search import EASIER, GOALS, HARD, seen_food
+from ror_missions.forage_search import GOALS, HARD, seen_food
 from ror_missions.forage_store import store
 from ror_missions.forage_walk import walk
 from ror_missions.names import object_name
@@ -18,11 +20,17 @@ from ror_missions.settings import Settings
 # numbers in the same goals (two_shores.py), of which none is free for each of them.
 NEVER_WITH = "landing"
 PATIENCE, AGAIN = 120, 60  # Seconds without any new food, and until the next try.
-STARVING = 300  # The same on Moderate and Easy, where a town goes only when it starves.
 FEW = 3  # So many villagers go.
 AGE_PRICE, PRICE = 500, 100  # Under so much food he lacks what he wants next: the Tool Age, or a villager and a man.
-STARVED = 50  # Not even a villager.
 WOOD = 200  # With less, wood is what he lacks.
+
+
+class _OnHard(Rules):
+    """Rules of which each asks for Hard, so that below it nothing of this can run."""
+
+    @override
+    def rule(self, facts: list[str], actions: list[str]) -> None:
+        super().rule([HARD, *(fact for fact in facts if fact != "true")], actions)
 
 
 def _due(rules: Rules, price: int) -> None:
@@ -32,22 +40,15 @@ def _due(rules: Rules, price: int) -> None:
     start += ["set-goal gl-forage-spot-x 0", "set-goal gl-forage-spot-y 0", "set-goal gl-forage-have 0"]
     start += ["set-goal gl-forage-idle 0", "set-goal gl-forage-near 0", "set-goal gl-forage-kind 0"]
     rules.rule(["true"], [*start, "disable-self"])
-    levels = ((HARD, PATIENCE), (EASIER, STARVING))
-    for level, patience in levels:
-        rules.rule([level], [f"set-goal gl-forage-next {patience}", "disable-self"])
+    rules.rule(["true"], [f"set-goal gl-forage-next {PATIENCE}", "disable-self"])
     rules.rule(["true"], ["up-get-fact food-amount 0 gl-forage-food"])
     more = "up-compare-goal gl-forage-food g:> gl-forage-last"
-    for level, patience in levels:
-        rules.rule(
-            [level, more],
-            ["up-modify-goal gl-forage-next g:= gl-time", f"up-modify-goal gl-forage-next c:+ {patience}"],
-        )
+    rules.rule([more], ["up-modify-goal gl-forage-next g:= gl-time", f"up-modify-goal gl-forage-next c:+ {PATIENCE}"])
     rules.rule([more], ["set-goal gl-forage-walking 0", "set-goal gl-forage-tries 0"])
     rules.rule(["true"], ["up-modify-goal gl-forage-last g:= gl-forage-food", "set-goal gl-forage-due 0"])
-    for level, under in ((HARD, price), (EASIER, STARVED)):
-        facts = [level, "up-compare-goal gl-time g:>= gl-forage-next", f"food-amount < {under}"]
-        facts += [f"wood-amount >= {WOOD}", f"unit-type-count-total villager >= {FEW}"]
-        rules.rule(facts, ["set-goal gl-forage-due 1"])
+    facts = ["up-compare-goal gl-time g:>= gl-forage-next", f"food-amount < {price}"]
+    facts += [f"wood-amount >= {WOOD}", f"unit-type-count-total villager >= {FEW}"]
+    rules.rule(facts, ["set-goal gl-forage-due 1"])
 
 
 def _gather(rules: Rules) -> None:
@@ -78,7 +79,7 @@ def forage(player: Player, settings: Settings, size: int) -> str:
     if NEVER_WITH in settings:
         raise UnreadableError("A town forages or has a landing, never both: their goals are the same numbers.")
     center = next(each for each in player.objects if object_name(each.kind) == "Town Center")
-    rules = Rules()
+    rules = _OnHard()
     for name, goal in GOALS.items():
         rules.constant(name, goal)
     _due(rules, AGE_PRICE if town.get("ages") or settings.get("on_hard", {}).get("ages") else PRICE)
