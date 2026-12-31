@@ -214,10 +214,13 @@ class Melee:
                 said = str(error)
             return store.glory_store(self._save, self._unwritten or said, sample=self._sample)
 
-    def crowns(self, said: str = "") -> CrownShop:
+    def crowns(self) -> CrownShop:
         """Give the Crown Shop of this save."""
         with self._lock:
-            return store.crown_shop(self._save, self._usable(), said, sample=self._sample)
+            return self._crown_shop("")
+
+    def _crown_shop(self, said: str) -> CrownShop:
+        return store.crown_shop(self._save, self._usable(), said, sample=self._sample)
 
     def buy_crown(self, upgrade: str) -> CrownShop:
         """Buy the next level of a Crown upgrade, or say why not."""
@@ -227,7 +230,7 @@ class Melee:
                 self._keep(crown.buy(self._save, upgrade, self._usable(), sample=self._sample))
             except RefusedError as error:
                 said = str(error)
-            return self.crowns(self._unwritten or said)
+            return self._crown_shop(self._unwritten or said)
 
     def refund(self) -> CrownShop:
         """Take back the Glory Store, as Second Thoughts allows it, or say why not."""
@@ -237,7 +240,7 @@ class Melee:
                 self._keep(crown.refund(self._save))
             except RefusedError as error:
                 said = str(error)
-            return self.crowns(self._unwritten or said)
+            return self._crown_shop(self._unwritten or said)
 
     def _roll(self) -> None:
         potential = self._save.potential_max
