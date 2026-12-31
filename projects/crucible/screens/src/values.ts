@@ -26,6 +26,7 @@ const isOwn = record({
   name: text,
   art: text,
   unit: text,
+  items: text,
   pieces: text,
   change: flag,
   lock: text,
@@ -265,6 +266,36 @@ export const isHistory = record({
   statistics: list(isGroup),
 });
 export type History = Checked<typeof isHistory>;
+
+const isItemTab = record({
+  id: text,
+  name: text,
+});
+
+const isItemCard = record({
+  id: text,
+  name: text,
+  group: text,
+  rarity: text,
+  word: text,
+  type: text,
+  main: text,
+  costs: text,
+  lines: list(text),
+  next: text,
+  price: count,
+  affordable: flag,
+  wearable: flag,
+  worn: flag,
+});
+export type ItemCard = Checked<typeof isItemCard>;
+
+export const isItemsPage = record({
+  tabs: list(isItemTab),
+  cards: list(isItemCard),
+  slots: list(text),
+});
+export type ItemsPage = Checked<typeof isItemsPage>;
 
 const isYourCiv = record({
   name: text,

@@ -9,6 +9,7 @@ import type { Board, Match, Modifier, Screen } from "../src/values.ts";
 import { saveCalls } from "./home.ts";
 import { button, dialog, press } from "./drive.ts";
 
+const noItems = async () => ({ tabs: [], cards: [], slots: [] });
 const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
   name,
   text: `${name} text`,
@@ -57,7 +58,15 @@ const SCREEN: Screen = {
   difficulties: ["Easiest", "Hard"],
   difficulty: 0,
   wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2 },
-  own: { name: "Britons", art: "britons", unit: "Longbowman", pieces: "Unchanged.", change: false, lock: "" },
+  own: {
+    name: "Britons",
+    art: "britons",
+    unit: "Longbowman",
+    items: "",
+    pieces: "Unchanged.",
+    change: false,
+    lock: "",
+  },
   board: BOARD,
   empty: "",
   can_bring_back: false,
@@ -90,6 +99,9 @@ function fake(more: Partial<Door> = {}): Door {
   return {
     ...saveCalls(),
     history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
+    items: noItems,
+    wear: noItems,
+    improveItem: noItems,
     ...calls,
     play: none,
     match: none,
@@ -363,4 +375,13 @@ test("another of your civilisations is picked on the grid, and the table comes b
   await press(button("Play the Goths"));
   expect(playAs).toHaveBeenCalledWith("Goths");
   expect(document.querySelector(".melee")).not.toBeNull();
+});
+
+test("back at the table, what was changed on another page is read", async () => {
+  const screen = vi.fn<Door["screen"]>(async () => ({ ...SCREEN, menu: [{ id: "items", new: false }], fought: 1 }));
+  await open(fake({ screen }));
+  await press(button("Items"));
+  const before = screen.mock.calls.length;
+  await press(button("Grand Melee"));
+  expect(screen.mock.calls.length).toBeGreaterThan(before);
 });

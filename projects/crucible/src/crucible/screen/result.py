@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from crucible.feats.pay import earned
 from crucible.field import YOU
+from crucible.melee import items
 from crucible.melee.pay import Reward
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.save import Save
@@ -89,8 +90,8 @@ def _easier(before: Save, played: str) -> tuple[str, ...]:
 
 def _named(each: Reward) -> str:
     """Give the words behind the amount."""
-    if each.kind == "item":
-        return "An item"
+    if each.item and each.item.id:
+        return items.by_name(items.load())[each.item.id].name
     if each.kind == "glory":
         return "Glory"
     # "9 Teuton Shards": the name of each civilization that ends in s is the plural of its adjective.

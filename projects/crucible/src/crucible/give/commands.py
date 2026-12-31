@@ -14,12 +14,24 @@ from crucible.civs.official import ATTRIBUTES, DAMAGE_CLASSES, PLAYER_RESOURCES
 from crucible.give import elite
 from crucible.give.model import Change, Command, Gift
 
-NUMBERS = ("times", "add", "faster")
+NUMBERS = ("times", "add", "faster", "set")
 COSTS = ("Food", "Wood", "Stone", "Gold")  # In the order of the game's resource numbers.
 _DAMAGE_PER_CLASS = 256  # The game's data packs a class and an amount into one value.
 _ARMED = ("melee", "pierce")  # For others a unit may first need the class (F-0011).
 # Player resources that have a value without any bonus. The bonus to the population limit is 0 for all but Goths.
-_HAS_A_VALUE = ("farm_food", "relic_gold_rate")
+_HAS_A_VALUE = (
+    "farm_food",
+    "relic_gold_rate",
+    "gold_yield",
+    "stone_yield",
+    "wood_yield",
+    "food_yield",
+    "livestock_yield",
+)
+# A factor that stands at 0 for "none" until a bonus sets it, as the Byzantine team bonus sets how fast Monks heal.
+_FROM_ONE = ("monk_heal",)
+RAISE = "cRaiseResource"  # ours: set the resource to the value where it is below it
+_CARRIED = "all buildings"  # An attack class that is added only to units that the data says have it (F-0011).
 ON_THE_MAP = ("no_woods",)  # the map gives these when it is drawn, so the script does nothing for them
 _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technologies", "resources"}
 
@@ -93,32 +105,48 @@ def _attribute(catalogue: Catalogue, effect: Effect) -> list[Command]:
     if effect.do == "faster":
         value = 1 / value
     if effect.stat in ("armor", "attack"):
-        if effect.damage_class not in _ARMED or effect.do != "add":
+        if effect.do != "add" or not _takes(catalogue, effect):
             raise UndeliverableError(f"{effect.do} {effect.stat} against {effect.damage_class} is not built")
         packed = DAMAGE_CLASSES[effect.damage_class] * _DAMAGE_PER_CLASS + abs(value)
         value = packed if value >= 0 else -packed
-    how = "cAddAttribute" if effect.do == "add" else "cMulAttribute"
+    how = {"add": "cAddAttribute", "set": "cSetAttribute"}.get(effect.do, "cMulAttribute")
     return [
         Change(age_of(effect), how, number, str(ATTRIBUTES[effect.stat]), value)
         for number in numbers_of(catalogue, effect)
     ]
 
 
+def _takes(catalogue: Catalogue, effect: Effect) -> bool:
+    """Say whether an armour or attack of this class can be added to all that an effect reaches."""
+    if effect.damage_class in _ARMED:
+        return True
+    if effect.stat != "attack" or effect.damage_class != _CARRIED:
+        return False
+    without = catalogue.lacks.get(f"{ATTRIBUTES[effect.stat]}:{DAMAGE_CLASSES[effect.damage_class]}")
+    return without is not None and not set(without) & set(numbers_of(catalogue, effect))
+
+
 def _resource(effect: Effect) -> list[Command]:
     if effect.stat not in PLAYER_RESOURCES:
         raise UndeliverableError(f"we know no player resource for {effect.stat}")
     number = PLAYER_RESOURCES[effect.stat]
-    if effect.do == "player_times" and effect.stat not in _HAS_A_VALUE:
+    if effect.do == "player_times" and effect.stat not in (*_HAS_A_VALUE, *_FROM_ONE):
         raise UndeliverableError(f"{effect.stat} is nothing until something is added, so a factor does nothing")
-    how, what = ("cModResource", "cAttributeAdd") if effect.do == "give" else ("cMulResource", "0")
-    return [Change(age_of(effect), how, number, what, effect.value or 0.0)]
+    how, what = {
+        "give": ("cModResource", "cAttributeAdd"),
+        "player_times": ("cMulResource", "0"),
+    }[effect.do]
+    change = Change(age_of(effect), how, number, what, effect.value or 0.0)
+    if effect.stat in _FROM_ONE:
+        return [Change(age_of(effect), RAISE, number, "cAttributeSet", 1.0), change]
+    return [change]
 
 
 def _research(catalogue: Catalogue, effect: Effect) -> list[Command]:
     if effect.do == "forbid_research":
         return [Change(0, "cDisableTech", n, "0", 0) for n in technologies_of(catalogue, effect)]
-    if effect.do == "techs_time":
-        whats = ["cAttrMulTime"]
+    if effect.do in ("techs_time", "techs_set_time"):
+        whats = ["cAttrMulTime" if effect.do == "techs_time" else "cAttrSetTime"]
     else:
         costs = [each.title() for each in effect.resources] or list(COSTS)
         whats = [f"cAttrMul{each}Cost" for each in costs]
@@ -158,7 +186,7 @@ def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Comman
         return _attribute(catalogue, effect)
     if effect.do in ("give", "player_times"):
         return _resource(effect)
-    if effect.do in ("techs_cost", "techs_time", "forbid_research"):
+    if effect.do in ("techs_cost", "techs_time", "techs_set_time", "forbid_research"):
         return _research(catalogue, effect)
     if effect.do in ("train", "forbid"):
         return _units(catalogue, effect, way)

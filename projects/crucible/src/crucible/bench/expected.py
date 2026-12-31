@@ -8,7 +8,7 @@ on its own follows from that, and no match has shown it yet.
 import math
 import struct
 
-from crucible.bench.measures import ATTRIBUTE, Key, Measure
+from crucible.bench.measures import ATTRIBUTE, FROM_ONE, Key, Measure
 from crucible.civs.official import ATTRIBUTES
 
 COSTS = tuple(ATTRIBUTES[f"{each}_cost"] for each in ("food", "wood", "gold", "stone"))
@@ -39,6 +39,8 @@ def applied(key: Key, control: float, found: list[Measure], age: int) -> float:
             continue
         if each.op == "times":
             value = _times(key, value, each.value)
+        elif each.op == FROM_ONE:
+            value = max(value, 1.0) * each.value
         else:
             value = value + each.value if each.op == "add" else each.value
     return value

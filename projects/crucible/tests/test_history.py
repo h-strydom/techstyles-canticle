@@ -78,11 +78,11 @@ def test_eight_players_give_seven_marks_and_all_fell_in_a_win() -> None:
 
 
 def test_a_row_adds_up_what_was_paid() -> None:
-    item = Reward("item", 1, item=Item(1, "moderate", 0))
+    item = Reward("item", 1, "Franks", item=Item(1, "moderate", 0, "stave", "rare"))
     paid = (Reward("glory", 30), Reward("glory", 10), Reward("shards", 6, "Franks"), item)
     row = seen(fought(paid=paid)).battles[0]
     assert (row.glory, row.shards) == (40, 6)
-    assert row.items
+    assert row.items == "Yew Stave"
 
 
 def test_a_number_the_game_did_not_give_is_left_out_and_not_shown_as_0() -> None:

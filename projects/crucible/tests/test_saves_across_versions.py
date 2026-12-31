@@ -53,12 +53,15 @@ def test_a_save_of_an_older_version_keeps_all_it_had(version: int, tmp_path: Pat
     before = node(cast("object", json.loads(old(version))))
     after = written(save_file.parse(old(version)), tmp_path / "save")
     assert after["version"] == save_file.VERSION
-    for name in ("purse", "items", "won", "rolls", "current", "potential_max"):
+    for name in ("purse", "won", "rolls", "current", "potential_max"):
         assert name != "current" or after[name], name
         if name != "current":
             assert after[name] == before[name], name
     for name in before.keys() - {"version", "mixing", "run", "current", "previous", "battles", "items"}:
         assert after[name] == before[name], name
+    # An item gains its place on the list of items, and keeps what it was drawn with.
+    drawn = zip(cast("list[object]", before["items"]), cast("list[object]", after["items"]), strict=True)
+    assert all(node(kept).items() >= node(had).items() for had, kept in drawn)
     assert node(after, "mixing")["civ"] == node(before, "mixing").get("civ", node(after, "mixing")["civ"])
 
 

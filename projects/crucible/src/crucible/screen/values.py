@@ -111,6 +111,7 @@ class Own:
     name: str
     art: str
     unit: str  # the unique unit that your Castle trains, or nothing
+    items: str  # the items that are on, or nothing
     pieces: str
     change: bool  # there is another civilization to play
     lock: str  # why it cannot be changed now, or nothing
@@ -444,3 +445,40 @@ class History:
     kept: str  # how many battles kept their numbers, or nothing when all did
     battles: tuple[Past, ...]
     statistics: tuple[Group, ...]
+
+
+@dataclass(frozen=True)
+class ItemCard:
+    """One item on its page. Without a `rarity` it was not found, and `main` says what it can give."""
+
+    id: str
+    name: str
+    group: str  # the tab: "army", "realm" or "unique"
+    rarity: str
+    word: str
+    type: str
+    main: str
+    costs: str  # what it takes in return, or nothing
+    lines: tuple[str, ...]
+    next: str  # what improving gives, or nothing where it cannot be improved
+    price: int
+    affordable: bool
+    wearable: bool  # it is owned, and the game can be given it
+    worn: bool
+
+
+@dataclass(frozen=True)
+class ItemTab:
+    """A tab of the items, there once something in it was found."""
+
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class ItemsPage:
+    """All that the page Items shows. `slots` holds the id of each item that is on, or nothing for a free slot."""
+
+    tabs: tuple[ItemTab, ...]
+    cards: tuple[ItemCard, ...]
+    slots: tuple[str, ...]

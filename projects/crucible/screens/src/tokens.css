@@ -140,7 +140,11 @@
   --past-mark: 2.1em;
   --past-marks: 16.8em;
   --past-pay: 3.8em;
-  --past-items: 5em;
+  --past-items: 11em;
   /* A tile of the statistics keeps the line of its note, also without one, so that the figures line up. */
   --figure-note: 1.4em;
+
+  /* Items: the picture of the picked one, and of a worn one. */
+  --item-picture-large: 6em;
+  --slot-worn: 2.3em;
 }

@@ -2,7 +2,8 @@
 
 from typing import NotRequired, TypedDict
 
-from crucible.melee.fought import Fought, Swapped, Taken
+from crucible.melee.fought import Fought, Swapped, Taken, Worn
+from crucible.melee.items import RARITIES
 from crucible.melee.model import Item
 from crucible.melee.pay import Reward
 from crucible.melee.stored import StoredRolled, rolled
@@ -15,6 +16,8 @@ class StoredItem(TypedDict):
     seed: int
     difficulty: str
     potential: int
+    id: NotRequired[str]  # nor one from before there was a list
+    rarity: NotRequired[str]
 
 
 class _Reward(TypedDict):
@@ -31,6 +34,11 @@ class _Swapped(TypedDict):
     version: str
 
 
+class _Worn(TypedDict):
+    item: str
+    rarity: str
+
+
 class StoredTaken(TypedDict):
     """What a battle had besides its roll."""
 
@@ -38,6 +46,7 @@ class StoredTaken(TypedDict):
     swaps: list[_Swapped]
     map: str
     king_draws: NotRequired[int]
+    worn: NotRequired[list[_Worn]]  # nor one from before there were items
 
 
 class _Tally(TypedDict):
@@ -61,13 +70,17 @@ class StoredFought(TypedDict):
 
 def item(raw: StoredItem) -> Item:
     """Convert an item."""
-    return Item(int(raw["seed"]), str(raw["difficulty"]), int(raw["potential"]))
+    name, rarity = str(raw.get("id", "")), str(raw.get("rarity", ""))
+    if rarity and rarity not in RARITIES:
+        raise ValueError(f"No rarity {rarity}.")
+    return Item(int(raw["seed"]), str(raw["difficulty"]), int(raw["potential"]), name, rarity)
 
 
 def taken(raw: StoredTaken) -> Taken:
     """Convert what a battle had besides its roll."""
     swaps = tuple(Swapped(str(s["base"]), str(s["piece"]), str(s["version"])) for s in raw["swaps"])
-    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)))
+    worn = tuple(Worn(str(w["item"]), str(w["rarity"])) for w in raw.get("worn", []))
+    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)), worn)
 
 
 def _reward(raw: _Reward) -> Reward:

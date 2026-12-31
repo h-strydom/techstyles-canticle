@@ -57,7 +57,7 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None) -
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )
     mine = mine or Yours()
-    you = Player(mine.civ, 1, (*everyone, *_effects(catalogue, pool, found.boons)), mine.commands)
+    you = Player(mine.civ, 1, (*everyone, *_effects(catalogue, pool, found.boons), *mine.effects), mine.commands)
     hunted = found.side is Side.APART and found.goal == KING.id
     return Battle(
         seed=found.seed,

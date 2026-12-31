@@ -33,12 +33,13 @@ function Pay({ board }: { board: Board }): ReactNode {
 }
 
 function Own({ screen, onChange }: { screen: Screen; onChange: () => void }): ReactNode {
-  const { name, unit, pieces, change, lock } = screen.own;
+  const { name, unit, items, pieces, change, lock } = screen.own;
   return (
     <Card label="Your civilisation">
       <h3 className="one-line">Your {name}</h3>
       {unit === "" ? null : <p className="one-line">Unique unit: {unit}</p>}
       <p>{pieces}</p>
+      {items === "" ? null : <p className="one-line">{items}</p>}
       {change ? (
         <div className="card-end">
           <Button

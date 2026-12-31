@@ -110,6 +110,10 @@ VERBS.update(
 )
 
 
+# Verbs that set a number to a value. No civilization has one: only items do.
+_SETTING = {"set": _ATTRIBUTE, "techs_set_time": _TECHNOLOGY}
+
+
 def of_effect(effect: Effect) -> Delivery:
     """Say how one effect can reach a civilization that does not have it."""
     if effect.equal_ground:
@@ -119,7 +123,11 @@ def of_effect(effect: Effect) -> Delivery:
     if effect.do == "also_gathers":
         known = all((who, what) in ALSO_GATHERED for who in effect.on for what in effect.resources)
         return VERBS[effect.do] if known else _SIDE_UNKNOWN
-    found = _POPULATION if effect.stat == "population" and effect.do == "times" else VERBS[effect.do]
+    found = (
+        _POPULATION
+        if effect.stat == "population" and effect.do == "times"
+        else VERBS.get(effect.do) or _SETTING[effect.do]
+    )
     if effect.stat == "attack" and effect.damage_class not in ("", "melee", "pierce"):
         found = _NEW_CLASS
     if effect.team:

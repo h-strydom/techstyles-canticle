@@ -8,10 +8,11 @@ from pathlib import Path
 from typing import final
 
 from crucible.civs.origins import origins
-from crucible.melee import field_map, glory, progress, save_file
+from crucible.melee import field_map, glory, items, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.entries import ALL, entries
-from crucible.melee.fought import Taken
+from crucible.melee.fought import Taken, Worn
+from crucible.melee.items import Item
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
@@ -21,10 +22,10 @@ from crucible.melee.unlock import RefusedError, unlock
 from crucible.melee.yours import Yours, castle_unit, yours
 from crucible.mixing.have import have, play_as
 from crucible.mixing.stock import Stock
-from crucible.screen import history, result, store
+from crucible.screen import history, items_page, result, store
 from crucible.screen.ahead import Ahead, Draw, draw_seed
 from crucible.screen.board import Cards, art
-from crucible.screen.values import Entry, Glory, History, Match, Own, Pretended, Screen, Shop
+from crucible.screen.values import Entry, Glory, History, ItemsPage, Match, Own, Pretended, Screen, Shop
 from crucible.session import Session, View
 
 FIRST_DIFFICULTY = "moderate"
@@ -44,9 +45,10 @@ class Melee:
         sample: bool = False,
         draw: Draw = draw_seed,
         stock: Stock | None = None,  # what of mixing was seen
+        items: tuple[Item, ...] = (),  # those that can be drawn and worn
     ) -> None:
         self._session, self._pool, self._prices, self._path = session, pool, prices, path
-        self._sample, self._stock = sample, stock
+        self._sample, self._stock, self._items = sample, stock, items
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
         self._unwritten = ""  # why the last write failed
@@ -88,7 +90,8 @@ class Melee:
 
     def _battle_mine(self) -> Yours:
         """Give what of yours goes into a battle now."""
-        return glory.with_upgrades(self._mine(), self._save)
+        mine = glory.with_upgrades(self._mine(), self._save)
+        return replace(mine, effects=items.effects_of(items.load(), self._worn()))
 
     def _keep(self, save: Save) -> None:
         self._save = save
@@ -104,6 +107,42 @@ class Melee:
     def kept(self) -> Save:
         """Give the save as it is now."""
         return self._save
+
+    def _more(self) -> bool:
+        """Say whether there is an item that a win could still bring."""
+        return any(items.can_improve(each, self._save.owned) for each in self._items)
+
+    def items(self) -> ItemsPage:
+        """Give the items, as their page shows them."""
+        with self._lock:
+            return self._shelf()
+
+    def _shelf(self) -> ItemsPage:
+        return items_page.page(items.load(), self._items, self._save)
+
+    def wear(self, name: str) -> ItemsPage:
+        """Put an item on, or take it off when it is on. Only what is owned and can be given goes on."""
+        with self._lock:
+            if name in self._save.worn:
+                self._keep(replace(self._save, worn=tuple(each for each in self._save.worn if each != name)))
+            elif name in self._save.owned and any(each.id == name for each in self._items):
+                self._keep(replace(self._save, worn=items.wear(items.load(), self._save.worn, name)))
+            return self._shelf()
+
+    def improve(self, name: str, seen: str) -> ItemsPage:
+        """Raise an item by a rarity, for its price in Shards. Nothing happens when it cannot be paid.
+
+        `seen` is the rarity that the page showed. A second press before it showed the first buys nothing.
+        """
+        with self._lock:
+            catalogue = items.load()
+            item = items.by_name(catalogue).get(name)
+            held = self._save.owned.get(name, "")
+            rarity = items.next_rarity(item, held) if item and held == seen else ""
+            left = items.paid(self._save.purse, catalogue.rules.improve[rarity]) if rarity else None
+            if left is not None:
+                self._keep(replace(self._save, purse=left, owned={**self._save.owned, name: rarity}))
+            return self._shelf()
 
     def history(self) -> History:
         """Give the battles of the past, as the screen shows them."""
@@ -163,6 +202,14 @@ class Melee:
         except NothingToOfferError as error:
             self._empty = f"{error} So no battle can be rolled."
 
+    def _worn(self) -> tuple[tuple[str, str], ...]:
+        """Give the items that go into the next battle, each with its rarity."""
+        return tuple(items.in_battle(items.load(), self._items, self._save.owned, self._save.worn))
+
+    def _on(self) -> str:
+        """Name the items that go into the next battle, or nothing."""
+        return ", ".join(items.by_name(items.load())[name].name for name, _ in self._worn())
+
     def _civs(self) -> frozenset[str]:
         return have(self._save.mixing, frozenset(origins()), all_civs=self._sample).civs
 
@@ -171,7 +218,7 @@ class Melee:
         counted = f"{mine.changed} {'piece' if mine.changed == 1 else 'pieces'} changed."
         pieces = counted if mine.changed else "Unchanged."
         lock = "" if self._save.playing is None else "A battle is out"
-        return Own(mine.civ, art(mine.civ), castle_unit(mine), pieces, len(self._civs()) > 1, lock)
+        return Own(mine.civ, art(mine.civ), castle_unit(mine), self._on(), pieces, len(self._civs()) > 1, lock)
 
     def play_as(self, civ: str) -> Screen:
         """Let another civilization of yours go into battle from now on. Roll and pay stay.
@@ -196,7 +243,7 @@ class Melee:
             difficulty=DIFFICULTIES.index(self._difficulty),
             wins=result.wins(self._save, self._prices) if result.RUNS_SHOWN else None,
             own=self._own(),
-            board=self._cards.board(found, self._save.dry) if found else None,
+            board=self._cards.board(found, self._save.dry, items=self._more()) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
             menu=tuple(Entry(name, name not in self._save.opened) for name in entries(self._save, sample=self._sample)),
@@ -288,7 +335,8 @@ class Melee:
                 return Match("refused", sample=False, title="The battle could not be written", lines=(failed,))
         self._pretended_left = None
         mine = self._mine()
-        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype, king_draws)
+        worn = tuple(Worn(*each) for each in self._worn())
+        had = Taken(mine.civ, mine.swaps, field_map.spec(found).archetype, king_draws, worn)
         self._keep(replace(started, playing_as=had))
         self._written = self._battle_mine()
         return result.waiting(found.difficulty, sample=self._sample)
@@ -352,7 +400,7 @@ class Melee:
             length=said.second if said.second > 0 else None,
             players=said.players,
         )
-        after, rewards = progress.settle(before, found, self._prices)
+        after, rewards = progress.settle(before, found, self._prices, self._items)
         self._keep(after)
         self._fought = before.playing
         self._end = result.ended(before, after, rewards, self._prices, sample=self._sample, played=said.difficulty)

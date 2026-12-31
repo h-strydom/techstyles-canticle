@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from crucible.civs import load as civs
-from crucible.melee import pool, prices
+from crucible.melee import items, pool, prices
 from crucible.mixing.stock import stock, unproven
 from crucible.results import results_folder as found_from
 from crucible.saves.shelf import Shelf
@@ -31,8 +31,12 @@ def desk(profile: Path | None, folder: Path, sample: Path | None = None) -> Desk
     mixed = unproven(civs.load()) if sample else stock(civs.load(), results_folder())
     priced = prices.load()
 
+    catalogue = items.load()
+    # Made-up data offers the whole list, so that the screens can be looked at.
+    shelf = items.all_of(catalogue) if sample else items.offered(catalogue, results_folder())
+
     def table(path: Path) -> Melee:  # each with a wait of its own for the game
-        return Melee(Session(profile), offered, priced, path, sample=sample is not None, stock=mixed)
+        return Melee(Session(profile), offered, priced, path, sample=sample is not None, stock=mixed, items=shelf)
 
     rows = Rows(Cards(offered, priced), mixed)
     return Desk(Shelf(folder, sample=sample is not None), table, rows, sample=sample is not None)

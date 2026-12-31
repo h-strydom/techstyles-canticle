@@ -1,0 +1,105 @@
+@import "../tokens.css";
+
+.of-normal {
+  --level: var(--normal);
+}
+.of-magic {
+  --level: var(--magic);
+}
+.of-rare {
+  --level: var(--rare);
+}
+.of-epic {
+  --level: var(--epic);
+}
+.of-legendary {
+  --level: var(--legendary);
+}
+.of-unique {
+  --level: var(--unique);
+}
+.of-none {
+  --level: var(--muted);
+}
+.item-picture,
+.slot-full {
+  object-fit: cover;
+  background: var(--frame-bg);
+  border: var(--line-frame) solid var(--level);
+}
+.shelves .ware img {
+  border: var(--line-frame) solid var(--level);
+}
+.shelves .ware b,
+.ware-foot,
+.items-picked h2 {
+  color: var(--level);
+}
+.shelves .ware.of-none img {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.item-worn {
+  color: var(--improved);
+  font-weight: bold;
+}
+.items-picked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: 100%;
+}
+.items-picked .item-picture {
+  width: var(--item-picture-large);
+  height: var(--item-picture-large);
+}
+.items-picked p {
+  font-style: italic;
+  color: var(--muted);
+}
+.items-facts {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.improve {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: var(--line) solid var(--edge);
+}
+.improve-price {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.improve-price i {
+  width: var(--reward-sign);
+  height: var(--reward-sign);
+}
+.slots-worn {
+  display: flex;
+  gap: var(--space-2);
+}
+.slot-full,
+.slot-empty {
+  display: block;
+  width: var(--slot-worn);
+  height: var(--slot-worn);
+}
+.slot-empty {
+  border: var(--line-strong) dashed var(--edge-dark);
+}
+/* A long name keeps to one row, so that two lines of what the item does stand above the foot. */
+.shelves .ware b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.items-act {
+  display: contents;
+}

@@ -22,6 +22,14 @@ class Swapped(Record):
 
 
 @dataclass(frozen=True)
+class Worn(Record):
+    """An item that was on in a battle."""
+
+    item: str
+    rarity: str
+
+
+@dataclass(frozen=True)
 class Taken(Record):
     """What a battle had besides its roll, as it was taken into the game."""
 
@@ -29,6 +37,7 @@ class Taken(Record):
     swaps: tuple[Swapped, ...] = ()
     map: str = ""
     king_draws: int = 0  # more draws that a King that you kill pays; 0 without the bonus for it
+    worn: tuple[Worn, ...] = ()
 
 
 @dataclass(frozen=True)

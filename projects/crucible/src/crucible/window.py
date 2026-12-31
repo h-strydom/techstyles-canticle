@@ -166,6 +166,15 @@ class Table:
     def play(self) -> dict[str, object]:
         return asdict(self._desk.play())
 
+    def items(self) -> dict[str, object]:
+        return asdict(self._desk.table().items())
+
+    def wear(self, name: str) -> dict[str, object]:
+        return asdict(self._desk.table().wear(name))
+
+    def improve_item(self, name: str, seen: str) -> dict[str, object]:
+        return asdict(self._desk.table().improve(name, seen))
+
     def history(self) -> dict[str, object]:
         return asdict(self._desk.table().history())
 

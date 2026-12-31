@@ -73,8 +73,10 @@ class Cards:
             return "Your next win surely brings one."
         return f"After {more} more {'win' if more == 1 else 'wins'} without one, the next surely brings one."
 
-    def _reward(self, found: Rolled, dry: int) -> Reward:
+    def _reward(self, found: Rolled, dry: int, *, items: bool) -> Reward:
         weights = draw_weights(found, self._prices)
+        if not items:  # an item that cannot be had is paid as Shards
+            weights["shards"] += weights.pop("item")
         tips = {"item": self._certain(dry)}
         shares = tuple(
             Share(NAMES[key][0], NAMES[key][1], weight, tips.get(key, "")) for key, weight in weights.items()
@@ -82,8 +84,11 @@ class Cards:
         often = [NAMES[key][2] for key in sorted(weights, key=lambda key: -weights[key])]
         return Reward(PAYS, shares, f"Most often {', then '.join(often)}", WIN)
 
-    def board(self, found: Rolled, dry: int = 0) -> Board:
-        """Give the battle as the table shows it. `dry` counts the wins in a row without an item."""
+    def board(self, found: Rolled, dry: int = 0, *, items: bool = True) -> Board:
+        """Give the battle as the table shows it. `dry` counts the wins in a row without an item.
+
+        Without `items` there is none left that a win could bring.
+        """
         spec = field_map.spec(found)
         archetype = ARCHETYPES[spec.archetype]
         goal = GOALS[found.goal]
@@ -102,7 +107,7 @@ class Cards:
             globals=tuple(self._global(each) for each in found.globals),
             boons=self._modifiers(found.boons, lowers=True),
             seats=(*ally, *enemies),
-            reward=self._reward(found, dry),
+            reward=self._reward(found, dry, items=items),
         )
 
 

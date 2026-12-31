@@ -11,6 +11,7 @@ from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, DAMAGE_CLASSES, PLAYER_RESOURCES
 from crucible.give import commands
 
+FROM_ONE = "times, from 1 where less stands"
 RESOURCE, TECH_COST, TECH_TIME, ATTRIBUTE = "resource", "tech_cost", "tech_time", "attribute"
 AVAILABLE, COUNT, HEALED, AGE = "available", "count", "healed", "age"
 TECH_OFF = "tech_off"  # 1 when a technology is switched off, else 0.
@@ -34,14 +35,14 @@ class Measure:
     """What one effect does to one number, from an age on."""
 
     key: Key
-    op: str  # "times", "add" or "is"
+    op: str  # "times", "add", "is" or FROM_ONE
     value: float
     age: int
 
 
 def _attribute(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     value = effect.value or 0.0
-    op = "add" if effect.do == "add" else "times"
+    op = {"add": "add", "set": "is"}.get(effect.do, "times")
     if effect.do == "faster":
         value = 1 / value
     damage = DAMAGE_CLASSES[effect.damage_class] if effect.stat in ("armor", "attack") else 0
@@ -58,8 +59,9 @@ def _attribute(catalogue: Catalogue, effect: Effect) -> list[Measure]:
 def _research(catalogue: Catalogue, effect: Effect) -> list[Measure]:
     value, age = effect.value or 0.0, commands.age_of(effect)
     technologies = commands.technologies_of(catalogue, effect)
-    if effect.do == "techs_time":
-        return [Measure(Key(TECH_TIME, n), "times", value, age) for n in technologies]
+    if effect.do in ("techs_time", "techs_set_time"):
+        op = "times" if effect.do == "techs_time" else "is"
+        return [Measure(Key(TECH_TIME, n), op, value, age) for n in technologies]
     costs = [each.title() for each in effect.resources] or list(commands.COSTS)
     return [
         Measure(Key(TECH_COST, n, commands.COSTS.index(each)), "times", value, age)
@@ -82,8 +84,10 @@ def measures(catalogue: Catalogue, effect: Effect) -> list[Measure]:
         return _attribute(catalogue, effect)
     if effect.do in ("give", "player_times"):
         op = "add" if effect.do == "give" else "times"
+        if effect.stat == "monk_heal":
+            op = FROM_ONE
         return [Measure(Key(RESOURCE, PLAYER_RESOURCES[effect.stat]), op, value, age)]
-    if effect.do in ("techs_cost", "techs_time"):
+    if effect.do in ("techs_cost", "techs_time", "techs_set_time"):
         return _research(catalogue, effect)
     if effect.do == "forbid_research":
         return [Measure(Key(TECH_OFF, n), "is", 1.0, age) for n in commands.technologies_of(catalogue, effect)]

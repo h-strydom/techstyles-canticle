@@ -205,3 +205,28 @@ def matches(chosen: list[Chosen], rank: Rank = _none, traps: Sequence[Chosen] = 
             _set_trap(match, traps, SHIFTED)
             _set_trap(match, traps, WITHHELD)
     return [_seated(match) for match in found]
+
+
+def together(chosen: list[Chosen], traps: Sequence[Chosen] = ()) -> list[Match]:
+    """Group versions so that all of one key stand in the same match, in the order of the keys as they come.
+
+    An item is offered only with a proof for every rarity, so one match then offers all that it holds. A key that is
+    watched and read takes one match of each kind. One that is too big for one match takes several of its own.
+    """
+
+    def made(group: list[Chosen]) -> list[Match]:
+        return matches(group, lambda _: 1, traps)
+
+    def fits(group: list[Chosen]) -> bool:
+        found = made(group)
+        return len(found) == len({each.watched for each in found})
+
+    groups: list[list[Chosen]] = []
+    for key in dict.fromkeys(each.key for each in chosen):
+        own = [each for each in chosen if each.key == key]
+        found = next((group for group in groups if fits([*group, *own])), None)
+        if found is None:
+            groups.append(own)
+        else:
+            found.extend(own)
+    return [each for group in groups for each in made(group)]

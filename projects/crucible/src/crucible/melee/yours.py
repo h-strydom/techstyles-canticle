@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 
 from crucible.civs.load import shipped
+from crucible.civs.model import Effect
 from crucible.give.model import Command
 from crucible.melee.fought import Swapped
 from crucible.mixing.gifts import gifts
@@ -24,6 +25,7 @@ class Yours:
     swaps: tuple[Swapped, ...] = ()
     builds: tuple[str, ...] = ()
     wild: tuple[str, ...] = ()
+    effects: tuple[Effect, ...] = ()  # of the items that are worn
 
     @property
     def changed(self) -> int:

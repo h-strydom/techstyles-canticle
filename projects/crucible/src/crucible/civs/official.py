@@ -66,6 +66,13 @@ PLAYER_RESOURCES = {
     "population_cap": 32,
     "farm_food": 36,
     "relic_gold_rate": 191,
+    "monk_heal": 89,  # how fast Monks heal; the Byzantine team bonus sets it
+    # How much the sources of each resource hold, as a factor. The Mayan bonus multiplies these five.
+    "gold_yield": 47,
+    "stone_yield": 79,
+    "wood_yield": 189,
+    "food_yield": 190,
+    "livestock_yield": 216,
 }
 DAMAGE_CLASSES = {
     "pierce": 3,

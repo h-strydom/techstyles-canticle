@@ -3,6 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import cast
 
+from crucible.give.commands import RAISE
 from crucible.give.model import Change, Command, Gift
 
 GIFTS_IN_A_ROW = 20
@@ -23,6 +24,10 @@ def _tile(at: Start, number: int) -> tuple[int, int]:
 def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
     if isinstance(command, Change):
         value = f"{command.value:.6f}"
+        if command.effect == RAISE:
+            below = f"xsPlayerAttribute({player}, {command.target}) < {value}"
+            raised = f"xsEffectAmount(cModResource, {command.target}, {command.what}, {value}, {player});"
+            return [f"if ({below}) {{ {raised} }}"]
         return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"]
     return [
         f"xsCreateUnit({command.unit}, {player}, xsVectorSet({x}.5, {y}.5, 0.0));"

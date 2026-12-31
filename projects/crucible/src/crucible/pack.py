@@ -14,7 +14,7 @@ from pathlib import Path
 
 from crucible import packed_proofs
 from crucible.civs import load as civs
-from crucible.melee import pool
+from crucible.melee import items, pool
 from crucible.screen import start
 
 NAME = "Crucible"
@@ -37,7 +37,7 @@ def _run(command: Sequence[str]) -> int:
 def _list_proofs(folder: Path, repository: Path) -> str:
     """Write the list of proofs that the packed program reads. Give what stops the packing, or nothing."""
     try:
-        found = packed_proofs.checked(civs.load(), pool.load(), repository)
+        found = packed_proofs.checked(items.with_items(civs.load(), items.load()), pool.load(), repository)
     except packed_proofs.LapsedProofError as problem:
         return str(problem)
     packed_proofs.write(folder / "build" / packed_proofs.FILE_NAME, found)

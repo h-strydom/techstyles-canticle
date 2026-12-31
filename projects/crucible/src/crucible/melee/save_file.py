@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
 from crucible.melee.fought_stored import StoredFought, StoredItem, StoredTaken, fought, item, taken
+from crucible.melee.items import RARITIES
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
@@ -73,6 +74,8 @@ class _Save(TypedDict):
     runs: int
     purse: dict[str, int]
     items: list[StoredItem]
+    owned: NotRequired[dict[str, str]]  # nor one from before there were items to own
+    worn: NotRequired[list[str]]
     mixing: StoredMixing
     run: StoredRun | None
     name: NotRequired[str]  # a save from before there were several saves has none
@@ -92,6 +95,12 @@ def _rolled(raw: StoredRolled | None) -> Rolled | None:
     return None if raw is None else rolled(raw)
 
 
+def _owned(raw: dict[str, str]) -> dict[str, str]:
+    if any(rarity not in RARITIES for rarity in raw.values()):
+        raise ValueError("No rarity of this game.")
+    return {str(name): str(rarity) for name, rarity in raw.items()}
+
+
 def _save(raw: _Save) -> Save:
     return Save(
         rolls=int(raw["rolls"]),
@@ -107,6 +116,8 @@ def _save(raw: _Save) -> Save:
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
         items=tuple(map(item, raw["items"])),
+        owned=_owned(raw.get("owned", {})),
+        worn=tuple(str(each) for each in raw.get("worn", [])),
         playing_as=taken(had) if (had := raw.get("playing_as")) else None,
         battles=tuple(map(fought, raw.get("battles", []))),
         feats_paid={str(key): tuple(map(int, steps)) for key, steps in raw.get("feats_paid", {}).items()},

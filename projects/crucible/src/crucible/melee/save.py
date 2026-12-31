@@ -27,7 +27,9 @@ class Save(Record):
     wins: int = 0  # toward the next Crucible run
     runs: int = 0  # Crucible runs that wait
     purse: Mapping[str, int] = field(default_factory=dict[str, int])
-    items: tuple[Item, ...] = ()
+    items: tuple[Item, ...] = ()  # every item that was drawn, as it came
+    owned: Mapping[str, str] = field(default_factory=dict[str, str])  # the rarity of each item that is owned
+    worn: tuple[str, ...] = ()  # in the order in which they were put on
     upgrades: Mapping[str, int] = field(default_factory=dict[str, int])  # levels bought in the Glory Store
     mastered: tuple[str, ...] = ()  # those that are mastered besides
     opened: tuple[str, ...] = ()  # entries of the menus that the player has opened, which carry no mark any more

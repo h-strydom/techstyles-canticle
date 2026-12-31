@@ -4,25 +4,28 @@ import argparse
 import json
 import sys
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import cast
 
 from crucible.battle import new_mark
 from crucible.bench import arrival, castle, castle_judge, fresh, result, scenario
 from crucible.bench.fresh import StaleError
-from crucible.bench.group import CONTROL, Chosen, Refused, choose, matches
+from crucible.bench.group import CONTROL, Chosen, Match, Refused, choose, matches, together
 from crucible.bench.judge import PROVEN
-from crucible.bench.measures import ATTRIBUTE, Key
+from crucible.bench.measures import ATTRIBUTE, RESOURCE, Key
 from crucible.bench.plan import Line, Plan, load_plan, plan, probing, stored
 from crucible.bench.record import Places, TrapError, record
 from crucible.bench.result import UnreadableError
 from crucible.civs.load import Catalogue, load
 from crucible.civs.offer import proof_fault
+from crucible.civs.official import PLAYER_RESOURCES
 from crucible.give.commands import UndeliverableError
 from crucible.give.take import REMOVED
+from crucible.melee import items
 
 NAME = "canticle-bench"
+ITEMS_NAME = "canticle-items"  # So that a match of the items is not taken for one of the pieces.
 REPOSITORY = Path(__file__).parents[5]
 
 
@@ -42,11 +45,56 @@ def _say_probes(found: Plan, file: Path) -> None:
 TRAPS = ("franks/mounted_hp:normal", "armenians/warrior_priest:normal", "bulgarians/free_militia:normal")
 
 
+# Tried first: the items that needed no new way of giving, those of kinds that do not meet side by side.
+ITEMS_FIRST = (
+    "medal",
+    "bow",
+    "jerkin",
+    "helm",
+    "quiver",
+    "stave",
+    "compass",
+    "saddle",
+    "boots",
+    "bridle",
+    "powder",
+    "flask",
+    "round",
+    "spurs",
+)
+
+
+def _items(catalogue: Catalogue) -> list[str]:
+    """Name every rarity of every item, `ITEMS_FIRST` before the others."""
+    first = [f"item/{each}" for each in ITEMS_FIRST]
+    found = [piece for piece in catalogue.pieces.values() if piece.civ == items.CIV]
+    found.sort(key=lambda each: first.index(each.key) if each.key in first else len(first))
+    return [f"{each.key}:{version}" for each in found for version in each.versions]
+
+
+def _byzantine(chosen: list[Chosen]) -> list[Chosen]:
+    """Try what heals faster also with the Byzantines, whose team bonus already stands on the same number."""
+    heal = Key(RESOURCE, PLAYER_RESOURCES["monk_heal"])
+    return [replace(each, civilization="BYZANTINES") for each in chosen if any(m.key == heal for m in each.measures)]
+
+
+def _item_matches(chosen: list[Chosen], traps: list[Chosen]) -> list[Match]:
+    """Group the items: the common ones, then what has a seat with the Byzantines, then the uniques.
+
+    Both seats of such a version stand in the same match, so that one reading says what both showed. The uniques have
+    matches of their own, so that what they need cannot spoil the others.
+    """
+    seated = {(each.key, each.version) for each in chosen if each.civilization == "BYZANTINES"}
+    part = {each: 2 if each.version == items.UNIQUE else int((each.key, each.version) in seated) for each in chosen}
+    return [match for at in range(3) for match in together([e for e in chosen if part[e] == at], traps)]
+
+
 def _todo(catalogue: Catalogue) -> list[str]:
     """Name every version, and every taking away, that has no proof that holds."""
     return [
         f"{key}:{version}"
         for key, piece in catalogue.pieces.items()
+        if piece.civ != items.CIV
         for version in (*piece.versions, *((REMOVED,) if piece.slot != "team" else ()))
         if proof_fault(catalogue, piece, version, REPOSITORY)
     ]
@@ -61,6 +109,7 @@ class _Order:
     twisted: frozenset[str] = frozenset()
     probes: tuple[Key, ...] = ()
     trapped: bool = False
+    whole: bool = False  # All versions of one key in one match, in the order in which they were asked for.
 
     def rank(self, catalogue: Catalogue, each: Chosen) -> int:
         """Give 0 to what was asked for first, then what can be offered, then what waits for the owner."""
@@ -76,7 +125,12 @@ def _traps(catalogue: Catalogue) -> list[Chosen]:
 
 def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
     fresh.check(catalogue)  # Before anybody plays a match that could not be read.
-    every = [f"{key}:{version}" for key, piece in catalogue.pieces.items() for version in piece.versions]
+    every = [
+        f"{key}:{version}"
+        for key, piece in catalogue.pieces.items()
+        if piece.civ != items.CIV
+        for version in piece.versions
+    ]
     chosen: list[Chosen] = []
     refused: list[Refused] = []
     for name in order.wanted or every:
@@ -86,11 +140,16 @@ def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
             chosen.append(found)
         else:
             refused.append(found)
+    if order.whole:
+        chosen += _byzantine(chosen)
     out.mkdir(parents=True, exist_ok=True)
     traps = _traps(catalogue) if order.trapped else []
-    grouped = matches(chosen, lambda each: order.rank(catalogue, each), traps)
+    if order.whole:
+        grouped = _item_matches(chosen, traps)
+    else:
+        grouped = matches(chosen, lambda each: order.rank(catalogue, each), traps)
     for number, match in enumerate(grouped, start=1):
-        name = f"{NAME}-{number}"
+        name = f"{ITEMS_NAME if order.whole else NAME}-{number}"
         found_plan = plan(catalogue, match, name, new_mark(), order.twisted)
         if number == 1 and order.probes:
             found_plan = probing(found_plan, order.probes)
@@ -189,6 +248,7 @@ def main(arguments: list[str] | None = None) -> int:
     _ = make.add_argument("--todo", action="store_true", help="every version and taking away without a holding proof")
     _ = make.add_argument("--first", action="append", default=[], help="key:version to put into the first match")
     _ = make.add_argument("--trap", action="store_true", help="add to each match two traps that have to come out wrong")
+    _ = make.add_argument("--items", action="store_true", help="every rarity of every item instead of pieces")
     _ = make.add_argument("--out", type=Path, required=True)
     units = commands.add_parser("castle", help="write matches that try units with an Elite form")
     _ = units.add_argument(
@@ -204,18 +264,27 @@ def main(arguments: list[str] | None = None) -> int:
     _ = read.add_argument("result", type=Path, help="the .xsdat file of the match")
     _ = read.add_argument("--game", required=True, help="the version of the game that played it")
     found = cast("dict[str, object]", vars(parser.parse_args(arguments)))
-    catalogue = load()
+    civilizations = load()  # A castle match tries units of the civilizations, and nothing else.
+    catalogue = items.with_items(civilizations, items.load())  # A plan of the other matches may name items.
     if found["command"] == "read":
         return _read(catalogue, cast("Path", found["plan"]), cast("Path", found["result"]), str(found["game"]))
     if found["command"] == "arrival":
-        _make_arrival(catalogue, str(found["piece"]), cast("Path", found["out"]))
+        _make_arrival(civilizations, str(found["piece"]), cast("Path", found["out"]))
         return 0
     wanted = cast("list[str]", found["pieces"])
     if found["command"] == "castle":
-        _make_castle(catalogue, _castle_todo(catalogue) if found["todo"] else wanted, cast("Path", found["out"]))
+        _make_castle(
+            civilizations, _castle_todo(civilizations) if found["todo"] else wanted, cast("Path", found["out"])
+        )
         return 0
     if found["removals"]:
-        wanted = [f"{key}:{REMOVED}" for key, piece in catalogue.pieces.items() if piece.slot != "team"]
+        wanted = [
+            f"{key}:{REMOVED}"
+            for key, piece in catalogue.pieces.items()
+            if piece.slot != "team" and piece.civ != items.CIV
+        ]
+    if found["items"]:
+        wanted = wanted or _items(catalogue)
     if found["todo"]:
         wanted = _todo(catalogue)
     order = _Order(
@@ -224,6 +293,7 @@ def main(arguments: list[str] | None = None) -> int:
         frozenset(cast("list[str]", found["expect_wrong"])),
         tuple(_probe(each) for each in cast("list[str]", found["probe"])),
         bool(found["trap"]),
+        bool(found["items"]),
     )
     _make(catalogue, order, cast("Path", found["out"]))
     return 0

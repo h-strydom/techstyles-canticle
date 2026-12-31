@@ -359,11 +359,26 @@ The first win or loss of a battle stays, also after "Restart" in the game. The s
 
 ## What a battle keeps
 
-Every battle with a result stays in the save, in `battles`, the oldest first, and nothing removes one (`melee/fought.py`). **The History screen reads these records and nothing else.** A record holds the roll (enemies, ally, goal, curses, boons, and the difficulty and Potential that were played), your civilization and its swapped pieces, the map, whether it was won, which enemies fell, what it paid, its length and the date, and for each player, you first, then your ally, then the enemies, the numbers of the game by name. A name that is missing was not recorded, which does not say 0.
+Every battle with a result stays in the save, in `battles`, the oldest first, and nothing removes one (`melee/fought.py`). **The History screen reads these records and nothing else.** A record holds the roll (enemies, ally, goal, curses, boons, and the difficulty and Potential that were played), your civilization and its swapped pieces, the map, whether it was won, which enemies fell, what it paid, the items that were on, its length and the date, and for each player, you first, then your ally, then the enemies, the numbers of the game by name. A name that is missing was not recorded, which does not say 0.
 
 The report holds the numbers (`report_numbers.py` lists them, and the script gets its lines from that list) and, for up to 120 minutes, each player's population, military population and resources gathered. A battle that was taken as a loss keeps what was last told. One that was given up keeps nothing.
 
-**None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), who killed a King (only when each player lost his last), and worn items, of which there are none yet. The Crucible run has no screen, so its battles are not recorded.
+**None of these numbers was seen in a match yet.** See each once before a screen or a feat uses it. What the game does not give is not kept: buying and selling at the Market (only that a Market stood), units trained as a count (the worth of all that were trained is kept), and who killed a King (only when each player lost his last). The Crucible run has no screen, so its battles are not recorded.
+
+## Items
+
+A draw of an item gives one of the list in `melee/data/items.json` in a rarity: more of the rare ones on a higher difficulty and with Potential. One that is owned as good already pays Shards instead, and so does every draw while there is no item to offer. An item can be improved with Shards of any civilization. One item is worn (`slots` in the file), and it goes into the battle with what the script does for you, and into the record of the battle. The page is in the menu once an item was found, and a tab once something in it was found.
+
+**At the bench** each item is a piece `item/<id>` whose versions are its rarities. All rarities of an item stand in the same match where one match holds them, so that one played match offers whole items. The uniques have matches of their own, after the others:
+
+```
+uv run python -m crucible.bench make --items --trap --out FOLDER
+uv run python -m crucible.bench read FOLDER/canticle-items-1.plan.json PROFILE/canticle-items-1.xsdat --game 101.103.57257
+```
+
+Play it as any match of the bench (see below), and commit what `read` writes: the record in `proofs/` and `civs/data/proofs/item.json`. A proof shows that the numbers are set. It does not show that Monks then heal faster or that a source then holds more.
+
+**The list is that of the old Crucible**, worded anew, and its numbers and odds are guesses. Of the uniques the script gives those with `effects`. As everything else, an item is offered only with a `proof`, and only if the script can give all that it does (`items.missing`). **Today no item has a proof**, so a real save gets none. With `--sample` data the whole list is there to look at.
 
 ## History
 

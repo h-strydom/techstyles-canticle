@@ -5,7 +5,9 @@ from dataclasses import dataclass, replace
 from crucible.battle import new_mark
 from crucible.feats import pay as feats
 from crucible.field import YOU
+from crucible.melee import items
 from crucible.melee.fought import Fought, Taken
+from crucible.melee.items import Item
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.pool import Pool
@@ -102,8 +104,40 @@ def _kings_taken(battle: Rolled, taken: Taken, players: tuple[Tally, ...]) -> li
     return [place for place, each in enumerate(enemies) if each.numbers.get(KILLER) == YOU] * taken.king_draws
 
 
-def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Reward]]:
-    """Count a result once, and pay it with the feats that it reaches. A result of another load changes nothing."""
+def _which(
+    save: Save, rewards: list[Reward], offered: tuple[Item, ...], promised: int
+) -> tuple[list[Reward], dict[str, str]]:
+    """Say which item each draw of one brought. Give the rewards so, and what is owned after them.
+
+    `promised` is the place of the reward that is sure to be an item, or -1.
+    """
+    catalogue, owned, found = items.load(), dict(save.owned), list[Reward]()
+    for place, each in enumerate(rewards):
+        if each.item is None:
+            found.append(each)
+            continue
+        drawn = items.draw(
+            catalogue,
+            offered,
+            owned,
+            seed=each.item.seed,
+            difficulty=each.item.difficulty,
+            potential=each.item.potential,
+            certain=place == promised,
+        )
+        if not drawn.item:
+            found.append(Reward("shards", drawn.shards, each.civ, by=each.by))
+            continue
+        owned[drawn.item] = drawn.rarity
+        found.append(replace(each, item=replace(each.item, id=drawn.item, rarity=drawn.rarity)))
+    return found, owned
+
+
+def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...] = ()) -> tuple[Save, list[Reward]]:
+    """Count a result once, and pay it with the feats that it reaches. A result of another load changes nothing.
+
+    `offered` are the items that can be drawn; a draw of an item pays Shards when there is none to give.
+    """
     battle = save.playing
     if battle is None or result.mark != save.mark:
         return save, []
@@ -115,6 +149,9 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         rewards = won(battle, prices, dry=save.dry, more=more)
     else:
         rewards = lost(battle, prices, defeated=result.defeated, more=more)
+    due = result.won and save.dry >= prices.item_certain_after
+    # What a win is sure to pay comes behind what the fallen enemies pay.
+    rewards, owned = _which(save, rewards, offered, len(battle.enemies) if due else -1)
     record = Fought(
         rolled=battle,
         taken=taken,
@@ -132,6 +169,7 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
     opens = result.won and hard_enough and battle.potential == save.potential_max
     after = replace(
         paid_into(save, rewards),
+        owned=owned,
         playing=None,
         playing_as=None,
         battles=(*save.battles, record),

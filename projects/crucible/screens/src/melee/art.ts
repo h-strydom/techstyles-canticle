@@ -6,6 +6,10 @@ const CIVS: Pictures = import.meta.glob("../../../../../borrowed/game-art/civs/*
   eager: true,
   import: "default",
 });
+const ITEMS: Pictures = import.meta.glob("../../../../../borrowed/game-art/items/*.webp", {
+  eager: true,
+  import: "default",
+});
 const MAPS: Pictures = import.meta.glob("../../../../../borrowed/game-art/maps/*.webp", {
   eager: true,
   import: "default",
@@ -29,6 +33,7 @@ function named(pictures: Pictures, name: string): string | undefined {
   return Object.entries(pictures).find(([path]) => path.endsWith(`/${name}.webp`))?.[1];
 }
 
+export const itemArt = (id: string): string | undefined => named(ITEMS, id);
 export const civArt = (name: string): string | undefined => named(CIVS, name);
 export const mapArt = (name: string): string | undefined => named(MAPS, name);
 export const goalArt = (name: string): string | undefined => named(SIGNS, name);

@@ -9,6 +9,7 @@ import { SavesPage } from "./home/saves.tsx";
 import { HistoryPage } from "./history/history.tsx";
 import { PlayPick } from "./yourcivs/play-pick.tsx";
 import { useHome } from "./home/use-home.ts";
+import { Items } from "./items/items.tsx";
 import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
 import { MapCard, Places } from "./melee/table.tsx";
@@ -19,7 +20,7 @@ import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
 /* A page of the open save. */
-type Place = "melee" | "play" | "civs" | "store" | "history";
+type Place = "melee" | "play" | "civs" | "store" | "history" | "items";
 
 /* The entry of the menu as the save has it: not there, or there with or without its mark. */
 function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
@@ -27,11 +28,12 @@ function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEnt
   return found === undefined ? [] : [{ ...entry, fresh: found.new }];
 }
 
-/* Entries of pages that are not built are not here: The Crucible, Items, Feats. The order never changes. */
+/* Entries of pages that are not built are not here: The Crucible, Feats. The order never changes. */
 function menu(entries: readonly Entry[], place: Place, open: (place: Place) => void): MenuEntry[] {
   return [
     { label: "Grand Melee", current: place === "melee" || place === "play", onOpen: () => open("melee") },
     ...extra(entries, "your_civs", { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") }),
+    ...extra(entries, "items", { label: "Items", current: place === "items", onOpen: () => open("items") }),
     ...extra(entries, "store", { label: "Store", onOpen: () => open("store") }),
     ...extra(entries, "history", { label: "History", current: place === "history", onOpen: () => open("history") }),
   ];
@@ -98,6 +100,9 @@ function Shown({ place, door, melee, open }: ShownProps): ReactNode {
     // A result that arrives adds a battle, and the page is read anew.
     return <HistoryPage key={melee.screen?.fought} door={door} />;
   }
+  if (place === "items") {
+    return <Items key={melee.screen?.fought} door={door} />;
+  }
   if (place === "play") {
     return <PlayPick door={door} back={() => open("melee")} />;
   }
@@ -114,7 +119,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     if (next === "melee" && place !== next) {
       melee.refresh();
     }
-    if (next === "civs" || next === "history") {
+    if (next === "civs" || next === "history" || next === "items") {
       melee.opened(next === "civs" ? "your_civs" : next);
     }
     setPlace(next);

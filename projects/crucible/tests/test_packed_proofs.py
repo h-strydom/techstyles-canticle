@@ -12,7 +12,7 @@ from crucible.civs.load import load
 from crucible.civs.model import Proof
 from crucible.civs.offer import digest, offered
 from crucible.feats import book
-from crucible.melee import glory
+from crucible.melee import glory, items
 from crucible.melee import pool as pools
 from crucible.melee.pool import Aim, Opponent, Pool
 from crucible.screen import start
@@ -110,3 +110,14 @@ def test_the_bonus_of_the_king_and_the_numbers_of_the_feats_go_into_the_list(
         _ = packed_proofs.checked(CATALOGUE, held, repository)
     _ = (repository / "results.md").write_text("match one, match piece, match of the game\n", encoding="utf-8")
     assert ("results.md", "match of the game") in packed_proofs.checked(CATALOGUE, held, repository)
+
+
+def test_a_proof_of_an_item_that_does_not_hold_stops_the_packing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listed = items.load()
+    stave = items.by_name(listed)["stave"]
+    lapsed = replace(stave, proofs={"normal": Proof("nowhere.md", "no match", "")})
+    others = tuple(each for each in listed.items if each.id != stave.id)
+    monkeypatch.setattr(items, "load", lambda: replace(listed, items=(*others, lapsed)))
+    assert f"{lapsed.id} normal" in pack._list_proofs(tmp_path, start.results_folder())  # pyright: ignore[reportPrivateUsage] the step of the packing

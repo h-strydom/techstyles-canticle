@@ -46,7 +46,9 @@ function Line({ past }: { past: Past }): ReactNode {
         {past.items === "" ? null : (
           <>
             <i className="reward-item" />
-            {past.items}
+            <span className="past-item" title={past.items}>
+              {past.items}
+            </span>
           </>
         )}
       </span>

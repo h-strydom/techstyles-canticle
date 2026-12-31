@@ -59,7 +59,7 @@ def _drawn(  # noqa: PLR0913 what one draw is made of, each named
 ) -> Reward:
     kind = rng.choices(list(weights), list(weights.values()))[0]
     if kind == "item":
-        return Reward(kind, 1, item=Item(rng.randrange(1, 10**9), rolled.difficulty, rolled.potential))
+        return Reward(kind, 1, civ, item=Item(rng.randrange(1, 10**9), rolled.difficulty, rolled.potential))
     rate = prices.glory if kind == "glory" else prices.shards
     amount = max(1, math.floor(value * rate))
     return Reward(kind, amount, civ if kind == "shards" else "")
