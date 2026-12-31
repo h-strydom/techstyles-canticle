@@ -94,12 +94,6 @@
 .slot-empty {
   border: var(--line-strong) dashed var(--edge-dark);
 }
-/* A long name keeps to one row, so that two lines of what the item does stand above the foot. */
-.shelves .ware b {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 .items-act {
   display: contents;
 }

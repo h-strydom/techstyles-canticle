@@ -10,7 +10,7 @@ import pytest
 from PIL import ImageFont
 
 from crucible.civs.origins import origins
-from crucible.melee import glory
+from crucible.melee import glory, items
 
 TOP = Path(__file__).parents[3]
 LETTERS = TOP / "borrowed" / "tex-gyre-pagella"
@@ -35,7 +35,8 @@ def _rules(selector: str) -> str:
 def test_every_name_in_the_data_fits_its_tile(screen: int) -> None:
     size, ware, tile = SIZES[screen]
 
-    assert not [each.name for each in glory.upgrades().values() if _width(each.name, "bold", size) > ware]
+    wares = [each.name for each in (*glory.upgrades().values(), *items.load().items)]
+    assert not [name for name in wares if _width(name, "bold", size) > ware]
     assert not [name for name in origins() if _width(name, "regular", size) > tile]
 
 
