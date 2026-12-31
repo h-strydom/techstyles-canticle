@@ -142,7 +142,12 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):
         raise UndeliverableError("the data names no research for its Elite form")
     how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
-    return [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
+    moved: list[Command] = []
+    if effect.do == "train":
+        if not (where := catalogue.trained_of(effect.on)):
+            raise UndeliverableError("the data names no building that trains it")
+        moved = list(elite.placed(where, age_of(effect)))
+    return moved + [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
 def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Command]:

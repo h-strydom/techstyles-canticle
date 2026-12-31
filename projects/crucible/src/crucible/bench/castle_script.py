@@ -28,6 +28,7 @@ FIELDS = (
 )
 CASTLE_STAGE, TRAINED_STAGE, IMPERIAL_STAGE, RESEARCHED_STAGE, AGAIN_STAGE = 1, 2, 3, 4, 5
 _STOCK = 20000
+_CASTLE_BUILDING = 82
 # The second, and what happens then. A Castle unit takes less than 60 seconds, a research less than 100.
 _AGES = {8: (101,), 11: (102,), 78: (103,)}
 _TRAIN, _RESEARCH, _AGAIN = 16, 88, 192
@@ -39,10 +40,15 @@ type Slot = tuple[Holder, Unit, int]  # The last is which building of its kind t
 def slots(found: CastlePlan) -> list[Slot]:
     """Give each unit of each player, in the order of the lines."""
     return [
-        (holder, found.unit(key), [found.unit(k).at for k in holder.units[:place]].count(found.unit(key).at))
+        (holder, found.unit(key), _which(found, holder.units[:place], found.unit(key).at))
         for holder in found.holders
         for place, key in enumerate(holder.units)
     ]
+
+
+def _which(found: CastlePlan, before: tuple[str, ...], at: int) -> int:
+    """Give which building of its kind. Only of the Castle does a player have a second one."""
+    return [found.unit(k).at for k in before].count(at) if at == _CASTLE_BUILDING else 0
 
 
 def _helpers() -> list[str]:
@@ -127,6 +133,8 @@ def _order(found: list[Slot], name: str, call: str) -> list[str]:
     """Order at each unit's building, and keep whether the game took the order."""
     text = [f"void {name}() {{", "    int building = -1;"]
     for n, (holder, unit, which) in enumerate(found):
+        if "{research}" in call and not unit.research:
+            continue
         text += [f"    building = crucibleBuilding({holder.player}, {unit.at}, {which});"]
         text += [f"    if ({call.format(base=unit.base, research=unit.research)}) {{ {name}Kept{n}(); }}"]
     text.append("}")

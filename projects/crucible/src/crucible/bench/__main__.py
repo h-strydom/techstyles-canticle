@@ -39,7 +39,7 @@ def _say_probes(found: Plan, file: Path) -> None:
 
 
 # Versions that loaded and measured as expected in a first match, so that a trap that says no shows a working match.
-TRAPS = ("franks/mounted_hp:normal", "armenians/warrior_priest:normal", "bulgarians/free_militia:normal")
+TRAPS = ("franks/mounted_hp:normal", "armenians/cheap_mule_carts:normal", "bulgarians/free_militia:normal")
 
 
 def _todo(catalogue: Catalogue) -> list[str]:
@@ -108,14 +108,29 @@ def _make(catalogue: Catalogue, order: _Order, out: Path) -> None:
         _say(f"  {count}: {why}")
 
 
+def _groups(catalogue: Catalogue, pieces: list[str]) -> list[tuple[str, ...]]:
+    """Put two units with an Elite form into a match, and six without."""
+    plain = [key for key in pieces if not castle.unit_of(catalogue, key).research]
+    elite = [key for key in pieces if key not in plain]
+    return [
+        tuple(kind[i : i + size])
+        for kind, size in ((elite, castle.PER_MATCH), (plain, castle.PLAIN_PER_MATCH))
+        for i in range(0, len(kind), size)
+    ]
+
+
 def _make_castle(catalogue: Catalogue, pieces: list[str], out: Path) -> None:
-    """Write the castle matches: two units in each."""
+    """Write the castle matches."""
     fresh.check(catalogue)
-    groups = [pieces[i : i + castle.PER_MATCH] for i in range(0, len(pieces), castle.PER_MATCH)]
+    groups = _groups(catalogue, pieces)
     usual = not groups  # Chosen units name their matches, so that no result of the usual ones is written over.
     groups = groups or castle.DEFAULT
+    plain = 0
     for number, keys in enumerate(groups, start=1):
         name = f"{NAME}-castle-{number if usual else '-'.join(key.split('/')[1] for key in keys)}"
+        if not castle.unit_of(catalogue, keys[0]).research:
+            plain += 1
+            name = f"{NAME}-castle-plain-{plain}"
         _write_castle(catalogue, castle.plan(catalogue, keys, name, new_mark()), out)
 
 
@@ -128,14 +143,18 @@ def _write_castle(catalogue: Catalogue, found: castle.CastlePlan, out: Path) -> 
 
 
 def _castle_todo(catalogue: Catalogue) -> list[str]:
-    """Name the units that a castle match can try and that lack a proof that holds."""
+    """Name the units that a castle match can try and that lack a proof that holds.
+
+    The taking away of a unit without an Elite form is read by the other matches.
+    """
     found: list[str] = []
     for key, piece in catalogue.pieces.items():
         try:
-            _ = castle.unit_of(catalogue, key)
+            unit = castle.unit_of(catalogue, key)
         except UndeliverableError:
             continue
-        if any(proof_fault(catalogue, piece, version, REPOSITORY) for version in ("normal", REMOVED)):
+        versions = ("normal", REMOVED) if unit.research else ("normal",)
+        if any(proof_fault(catalogue, piece, version, REPOSITORY) for version in versions):
             found.append(key)
     return found
 

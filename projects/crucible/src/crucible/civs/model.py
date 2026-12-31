@@ -62,6 +62,14 @@ class Elite:
 
 
 @dataclass(frozen=True)
+class Trained:
+    """Where the data of the game trains a unit without an Elite form. All are numbers of the game."""
+
+    at: int  # The building.
+    places: tuple[tuple[int, int], ...]  # Each form that is trained there, and which of its places to be trained it is.
+
+
+@dataclass(frozen=True)
 class Piece:
     """A part of a civilization that can be given to another one."""
 

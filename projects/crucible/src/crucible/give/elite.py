@@ -18,7 +18,7 @@ seen to work yet, which a castle match of their own tries. A player is not given
 
 from collections.abc import Iterable
 
-from crucible.civs.model import AGES, Elite
+from crucible.civs.model import AGES, Elite, Trained
 from crucible.give.model import Change
 
 RESEARCH = "research"  # the research of the unit's own civilization is opened, at its usual price
@@ -34,6 +34,9 @@ _CASTLE, _IMPERIAL = AGES.index("castle"), AGES.index("imperial")
 # No unit and no research of the game stands on this button of the Castle (read from the data of 101.103.57257).
 BUTTON = 9
 CASTLE = 82
+# No unit and no research stands on this button of the Barracks, the Archery Range, the Stable, the Siege Workshop, the
+# Monastery or the Dock (read from the same data). Not yet seen in the game.
+SPARE_BUTTON = 10
 # The effects of the game's data that a research of an Elite form holds, by their number.
 _EFFECTS = {0: "cSetAttribute", 3: "cUpgradeUnit", 4: "cAddAttribute", 5: "cMulAttribute"}
 
@@ -90,3 +93,14 @@ def taken(elite: Elite, forms: Iterable[int]) -> list[Change]:
     return techs + [
         Change(age, "cEnableObject", unit, "cAttributeDisable", 0) for age in (0, _CASTLE) for unit in units
     ]
+
+
+def button(at: int) -> int:
+    """Give the button of a building that nothing uses."""
+    return BUTTON if at == CASTLE else SPARE_BUTTON
+
+
+def placed(trained: Trained, age: int) -> list[Change]:
+    """Put a unit without an Elite form on the free button of the building that trains it."""
+    free = button(trained.at)
+    return [Change(age, "cSetAttribute", unit, "cTrainButton", free, place) for unit, place in trained.places]

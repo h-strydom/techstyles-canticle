@@ -166,7 +166,9 @@ def test_the_units_still_to_prove_are_put_two_in_a_match(tmp_path: Path) -> None
     keys = [unit.key for plan in plans for unit in plan.units]
     assert len(set(keys)) == len(keys)
     assert AXEMAN in keys
-    assert max(len(plan.units) for plan in plans) == castle.PER_MATCH
+    sizes = {(not unit.research, len(plan.units)) for plan in plans for unit in plan.units}
+    assert max(size for plain, size in sizes if not plain) == castle.PER_MATCH
+    assert max(size for plain, size in sizes if plain) == castle.PLAIN_PER_MATCH
 
 
 def _never(*_: object) -> None:

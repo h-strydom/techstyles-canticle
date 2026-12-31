@@ -31,6 +31,8 @@ KIND = "castle"
 DEFAULT = (("britons/longbowman", "franks/throwing_axeman"), ("bengalis/ratha", "bulgarians/konnik"))
 HELD = ("goths/huskarl", "huns/tarkan")  # the units of `elite.HELD`
 PER_MATCH = 2
+PLAIN_PER_MATCH = 6  # units without an Elite form: one borrower each, and the player with nothing
+_WATER = 45  # The Dock. A match stands on grass alone.
 _UPGRADE = 3  # The number of this effect in the game's data.
 _BORROWERS = ("BRITONS", "FRANKS", "GOTHS")  # The first that owns none of the units of the match.
 _PARSER_NAMES = {"INCA": "INCAS", "MAYA": "MAYANS"}
@@ -71,7 +73,7 @@ class CastlePlan:
     @property
     def arrival(self) -> bool:
         """Say whether this is a look into a real battle, which has no control and proves no piece."""
-        return all(each.role != CONTROL for each in self.holders)
+        return all(each.role not in (CONTROL, NOTHING) for each in self.holders)
 
     def unit(self, key: str) -> Unit:
         """Find a unit of the match."""
@@ -92,8 +94,13 @@ def unit_of(catalogue: Catalogue, key: str, *, held: bool = False) -> Unit:
     piece = catalogue.piece(key)
     trained = [each for each in piece.versions["normal"] if each.do == "train"]
     found = catalogue.elite_of(trained[0].on) if trained else None
+    if trained and not found and (where := catalogue.trained_of(trained[0].on)):
+        if where.at == _WATER:
+            raise UndeliverableError(f"{key} is a ship, and a match has no water")
+        base = where.places[0][0]
+        return Unit(key, base, base, 0, where.at)  # no Elite form, and so no research
     if piece.slot != "unit" or not found or not found.units:
-        raise UndeliverableError(f"{key} is not a unit with an Elite form")
+        raise UndeliverableError(f"{key} is not a unit that a castle match can try")
     if found.at != elite.CASTLE:
         raise UndeliverableError(f"{key} is not trained at the Castle, where alone a free button is known")
     base = found.units[0]
@@ -118,7 +125,7 @@ def way_of(role: str) -> str:
 
 
 def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> CastlePlan:
-    """Give the plan of a match for up to two units.
+    """Give the plan of a match for up to two units with an Elite form, or up to six without.
 
     Raises:
         UndeliverableError: a castle match cannot try one of them.
@@ -126,9 +133,14 @@ def plan(catalogue: Catalogue, keys: Sequence[str], name: str, mark: int) -> Cas
     units = tuple(unit_of(catalogue, key) for key in keys)
     owners = [civilization(catalogue.piece(key)) for key in keys]
     borrower = next(each for each in _BORROWERS if each not in owners)
+    plain = [not unit.research for unit in units]
+    if any(plain) != all(plain):
+        raise UndeliverableError("units with and without an Elite form are tried in matches of their own")
     seats: list[tuple[str, str, tuple[str, ...]]] = []
+    # Without an Elite form there is nothing to compare with: the player with nothing alone shows what counts.
     for key, owner in zip(keys, owners, strict=True):
-        seats += [(CONTROL, owner, (key,)), (TAKEN, owner, (key,))]
+        if not all(plain):
+            seats += [(CONTROL, owner, (key,)), (TAKEN, owner, (key,))]
     role = BY_ITSELF if elite.WAY == elite.BY_ITSELF else BORROWED  # as a battle gives it
     seats += [(role, borrower, (key,)) for key in keys]
     seats += [(NOTHING, borrower, tuple(keys))]

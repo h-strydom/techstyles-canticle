@@ -4,7 +4,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from crucible.bench.expected import COSTS, applied, grown, whole
-from crucible.bench.group import Chosen, Refused, choose
+from crucible.bench.group import Chosen, Refused, choose, readable
 from crucible.bench.measures import (
     AGE,
     ATTRIBUTE,
@@ -150,10 +150,12 @@ def _judge(catalogue: Catalogue, match: _Match, subject: Subject) -> Verdict:
     piece = catalogue.pieces.get(subject.key)
     if not piece or digest(effects_of(piece, subject.version)) != subject.effects:
         return Verdict(subject, NOT_MEASURABLE, "the piece changed after the match was made")
-    chosen = choose(catalogue, subject.key, subject.version)
+    # A trap only has to come out wrong: what was expected of it counts, not whether a proof of it could be had today.
+    chosen = (readable if subject.trap else choose)(catalogue, subject.key, subject.version)
     if isinstance(chosen, Refused):
         return Verdict(subject, NOT_MEASURABLE, chosen.why)
-    if sent(catalogue, effects_of(piece, subject.version)) != Sent(subject.delivered, subject.targets):
+    now = sent(catalogue, effects_of(piece, subject.version))
+    if not subject.trap and now != Sent(subject.delivered, subject.targets):
         return Verdict(subject, NOT_MEASURABLE, "what is given changed after the match was made")
     return _compared(catalogue, match, subject, chosen)
 

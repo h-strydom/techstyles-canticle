@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.civs.model import AGES, SLOTS, VERSIONS, Effect, Elite, Group, Piece, Proof
+from crucible.civs.model import AGES, SLOTS, VERSIONS, Effect, Elite, Group, Piece, Proof, Trained
 
 DATA = Path(__file__).parent / "data"
 CLASS = "class:"
@@ -36,6 +36,11 @@ class Catalogue:
 
     elites: Mapping[str, Elite] = field(default_factory=dict[str, Elite])  # By the first unit that the piece names.
     elites_game: str = ""  # The version of the game whose data `elites` comes from.
+    trained: Mapping[str, Trained] = field(default_factory=dict[str, Trained])  # By the first unit the piece names.
+
+    def trained_of(self, units: tuple[str, ...]) -> Trained | None:
+        """Find where the units that an effect names are trained, if they have no Elite form."""
+        return next((self.trained[name] for name in units if name in self.trained), None)
 
     def elite_of(self, units: tuple[str, ...]) -> Elite | None:
         """Find the Elite form of the units that an effect names, if the game has one."""
@@ -195,6 +200,25 @@ def _elites(folder: Path) -> tuple[str, dict[str, Elite]]:
     }
 
 
+class _Trained(TypedDict):
+    at: int
+    places: list[tuple[int, int]]
+
+
+class _AllTrained(TypedDict):
+    units: dict[str, _Trained]
+
+
+def _trained(folder: Path) -> dict[str, Trained]:
+    path = folder / "trained.json"
+    if not path.exists():
+        return {}
+    return {
+        name: Trained(each["at"], tuple((unit, place) for unit, place in each["places"]))
+        for name, each in cast("_AllTrained", _read(path))["units"].items()
+    }
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -253,6 +277,7 @@ def load(folder: Path = DATA) -> Catalogue:
         lacks_game=lacks["version"],
         elites=elites,
         elites_game=elites_game,
+        trained=_trained(folder),
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

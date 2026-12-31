@@ -116,6 +116,13 @@ def _trains(read: Read) -> bool:
     return read.at(CASTLE_STAGE, "available") == 1 and read.at(TRAINED_STAGE, "count") >= 1
 
 
+def _plain(read: Read) -> str:
+    """Say what a borrowed unit without an Elite form did not do. It is ordered last in the Imperial Age."""
+    return _faults(
+        {"it cannot be trained": read.at(AGAIN_STAGE, "available") == 1 and read.at(AGAIN_STAGE, "count") >= 1}
+    )
+
+
 def _borrowed(read: Read) -> str:
     """Say what a borrowed unit with its research did not do."""
     return _faults(
@@ -153,7 +160,9 @@ def _verdict(found: CastlePlan, all_read: Mapping[tuple[int, str], Read], subjec
     read = all_read[subject.player, subject.key]
     if control and (why := _control(control)):
         return Verdict(subject, NOT_MEASURABLE, f"the control: {why}")
-    if holder.role == TAKEN:
+    if not found.unit(subject.key).research:
+        why = _plain(read)
+    elif holder.role == TAKEN:
         why = _taken(read)
     elif holder.role == BY_ITSELF:
         why = _by_itself(read)

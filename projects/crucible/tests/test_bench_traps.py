@@ -18,7 +18,7 @@ from crucible.civs.load import Catalogue, load
 
 LUMBER = "celts/lumberjacks"  # A work rate. Its match plays Britons, who can take a trap of the Franks.
 TRAP = "franks/mounted_hp"  # Hit points times 1.2 and more by age.
-OTHER = "armenians/warrior_priest"  # One player takes both traps only when they read different numbers.
+OTHER = "armenians/cheap_mule_carts"  # One player takes both traps only when they read different numbers.
 
 
 def _chosen(catalogue: Catalogue, key: str) -> Chosen:

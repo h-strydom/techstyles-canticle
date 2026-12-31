@@ -254,7 +254,9 @@ uv run python -m crucible.bench castle --out FOLDER [franks/throwing_axeman japa
 uv run python -m crucible.bench read FOLDER/canticle-bench-castle-1.plan.json PROFILE/canticle-bench-castle-1.xsdat --game 101.103.57257
 ```
 
-Without units it writes two matches: Longbowman and Throwing Axeman, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof. `castle --held` writes `canticle-bench-castle-held`, which tries two ways to give the Huskarl and the Tarkan. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
+Without units it writes two matches: Longbowman and Throwing Axeman, then Ratha and Konnik. `castle --todo` takes every unit without a holding proof.
+
+A unit without an Elite form (such as the Condottiero or the Warrior Priest) is offered only after such a match too: that it is available says nothing about whether it can be trained. It stands on button 10 of its building (9 of the Castle). `castle --todo` writes these as `canticle-bench-castle-plain-N`, six in a match: a borrower for each and one player with nothing, and no control. The two ships have no match, as a match has no water, so they are not offered. `castle --held` writes `canticle-bench-castle-held`, which tries two ways to give the Huskarl and the Tarkan. A match takes about four and a half minutes of game time, until the chat says that the bench is done.
 
 | Player | Has | What the match shows |
 |---|---|---|

@@ -1,7 +1,8 @@
-"""Takes the units with an Elite form from the data of the game: `python -m crucible.civs.elites TREE`.
+"""Takes the units that a piece lets a player train from the data of the game: `python -m crucible.civs.elites TREE`.
 
-`TREE` is the file that `techtree make` writes. The result is `data/elites.json`. Take it anew with every version of
-the game that `data/game.json` names, together with `data/lacks.json`.
+`TREE` is the file that `techtree make` writes. The results are `data/elites.json`, for the units with an Elite form,
+and `data/trained.json`, for those without. Take them anew with every version of the game that `data/game.json` names,
+together with `data/lacks.json`.
 """
 
 import json
@@ -81,16 +82,51 @@ def take(tree: Tree, catalogue: Catalogue) -> dict[str, Found]:
     return found
 
 
+class FoundTrained(TypedDict):
+    """What `trained.json` holds about one unit."""
+
+    at: int
+    places: list[tuple[int, int]]
+
+
+def take_trained(tree: Tree, catalogue: Catalogue) -> dict[str, FoundTrained]:
+    """Give where each unit without an Elite form is trained that a piece lets a player train."""
+    found: dict[str, FoundTrained] = {}
+    for piece in catalogue.pieces.values():
+        for effect in piece.versions["normal"]:
+            if effect.do != "train" or any(name.startswith("Elite ") for name in effect.on):
+                continue
+            places = [
+                (where.thing, unit, place)
+                for name in effect.on
+                for unit in catalogue.things[name]
+                for place, where in enumerate(tree.things[unit].places if unit in tree.things else ())
+                if where.thing >= 0
+            ]
+            if places:
+                building = places[0][0]
+                found[effect.on[0]] = {
+                    "at": building,
+                    "places": [(unit, place) for at, unit, place in places if at == building],
+                }
+    return found
+
+
+def _write(name: str, game: str, units: dict[str, Found] | dict[str, FoundTrained]) -> None:
+    lines = ",\n".join(f"  {json.dumps(key)}: {json.dumps(each)}" for key, each in sorted(units.items()))
+    text = f'{{\n "version": {json.dumps(game)},\n "units": {{\n{lines}\n }}\n}}\n'
+    _ = (DATA / name).write_text(text, encoding="utf-8")
+
+
 def main(arguments: list[str] | None = None) -> None:
-    """Write `data/elites.json` from the tree of the current game."""
+    """Write `data/elites.json` and `data/trained.json` from the tree of the current game."""
     (path,) = sys.argv[1:] if arguments is None else arguments
     catalogue = load()
     tree = load_tree(Path(path))
-    units = take(tree, catalogue)
-    lines = ",\n".join(f"  {json.dumps(name)}: {json.dumps(each)}" for name, each in sorted(units.items()))
-    text = f'{{\n "version": {json.dumps(catalogue.game)},\n "units": {{\n{lines}\n }}\n}}\n'
-    _ = (DATA / "elites.json").write_text(text, encoding="utf-8")
-    _ = sys.stdout.write(f"{len(units)} units with an Elite form\n")
+    units, trained = take(tree, catalogue), take_trained(tree, catalogue)
+    _write("elites.json", catalogue.game, units)
+    _write("trained.json", catalogue.game, trained)
+    _ = sys.stdout.write(f"{len(units)} units with an Elite form, {len(trained)} without\n")
 
 
 if __name__ == "__main__":

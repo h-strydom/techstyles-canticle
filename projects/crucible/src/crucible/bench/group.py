@@ -62,6 +62,17 @@ class Match:
 
 def choose(catalogue: Catalogue, key: str, version: str) -> Chosen | Refused:
     """Say what a match has to read for one version, or why none can."""
+    try:
+        trains = any(effect.do == "train" for effect in effects_of(catalogue.piece(key), version))
+    except UndeliverableError as problem:
+        return Refused(key, version, str(problem))
+    if trains:  # That a unit is available says nothing about whether it can be trained, as seen in the game.
+        return Refused(key, version, "a unit to train is tried in a castle match")
+    return readable(catalogue, key, version)
+
+
+def readable(catalogue: Catalogue, key: str, version: str) -> Chosen | Refused:
+    """Say what can be read of one version, which proves less than `choose` asks for: earlier traps were such."""
     piece = catalogue.piece(key)
     try:
         found = tuple(m for effect in effects_of(piece, version) for m in measures(catalogue, effect))
