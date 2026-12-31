@@ -1,11 +1,13 @@
 /* The achievements, in four tiers side by side. */
 import type { ReactNode } from "react";
+import { Hint } from "interface";
 import type { GoalCard } from "../values.ts";
 import { goalArt } from "./art.ts";
 import "./goals.css";
 
 const TIERS = ["Easy", "Medium", "Hard", "Extreme"];
 const EACH = 6;
+const UNSEEN = "A match must show this buff first";
 
 function Goal({ one }: { one: GoalCard }): ReactNode {
   const art = goalArt(one.art);
@@ -13,9 +15,15 @@ function Goal({ one }: { one: GoalCard }): ReactNode {
     <li className={`goal tier-${one.tier}${one.done ? " done" : ""}`}>
       {art === undefined ? <span /> : <img src={art} alt="" />}
       <b>{one.name}</b>
-      <span className="goal-done">{one.done ? (one.waits ? "Not in battle yet" : "Done") : ""}</span>
       <span className="goal-text">{one.text}</span>
-      <span className="goal-buff">{one.buff}</span>
+      {one.waits ? (
+        <Hint tip={{ title: UNSEEN }} label={`${one.buff}. ${UNSEEN}`} className="goal-buff">
+          {one.buff}
+        </Hint>
+      ) : (
+        <span className="goal-buff">{one.buff}</span>
+      )}
+      <span className="goal-done">{one.done ? "Done" : ""}</span>
     </li>
   );
 }

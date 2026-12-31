@@ -172,3 +172,18 @@ test("the achievements stand in four tiers, each in its own column", async () =>
   expect([places[0], places[3], places[4]]).toEqual(["Plain", "Steep", "Second"]);
   expect(document.querySelector(".feat-total")?.textContent).toBe("1 of 3 done");
 });
+
+test("a done achievement whose buff no match has shown says so only on its buff", async () => {
+  const achievements = [{ ...goal("Waiting", 0, true), waits: true }, goal("Plain", 0, true)];
+  const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(entry);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  await press(button("Achievements"));
+  const places = [...document.querySelectorAll(".goals > li")];
+  expect(places[0]?.querySelector(".goal-done")?.textContent).toBe(places[4]?.querySelector(".goal-done")?.textContent);
+  expect(places[0]?.querySelector('[role="tooltip"]')).not.toBeNull();
+  expect(places[4]?.querySelector('[role="tooltip"]')).toBeNull();
+});
