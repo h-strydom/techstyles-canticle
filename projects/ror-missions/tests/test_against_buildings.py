@@ -92,3 +92,16 @@ def test_the_original_keeps_its_arrows() -> None:
 
 def test_the_map_to_look_at_has_it() -> None:
     assert _attacks(built([ENTRY]).scenario)[1, rome_id("Horse Archer")]
+
+
+def test_the_soldier_of_the_map_cannot_walk_out_of_the_count() -> None:
+    scenario = built([ENTRY]).scenario
+    (man,) = (each for each in scenario.unit_manager.get_all_units() if each.unit_const == rome_id("Clubman"))
+    size = scenario.map_manager.map_size
+    around = {
+        scenario.map_manager.terrain[(int(man.y) + down) * size + int(man.x) + right].terrain_id
+        for down in (-1, 0, 1)
+        for right in (-1, 0, 1)
+        if down or right
+    }
+    assert around == {1}  # Water.
