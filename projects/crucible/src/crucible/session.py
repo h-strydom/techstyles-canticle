@@ -1,12 +1,14 @@
 """What the screen can ask for. It only shows what comes from here."""
 
 import contextlib
+import hashlib
 import threading
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import final
 
-from crucible import game_folder, report, scenario_file
+import logbook
+from crucible import game_folder, melee_log, report, scenario_file
 from crucible.battle import Battle, new_mark
 from crucible.give.commands import UndeliverableError
 from crucible.maps.make import NoMapError
@@ -33,6 +35,13 @@ class View:
     players: tuple[Tally, ...] = ()  # what the report holds of each
 
 
+def _keep_scenario(written: Path, mark: int) -> None:
+    with contextlib.suppress(OSError):
+        digest = hashlib.sha256(written.read_bytes()).hexdigest()
+        logbook.event("scenario written", mark=mark, path=written, sha256=digest)
+    logbook.copy(written, f"battle-{mark}", written.name)
+
+
 @final
 class Session:
     """The battle that is out. Closing the app forgets it here; whoever kept its mark can watch it again."""
@@ -56,7 +65,9 @@ class Session:
                 profile = game_folder.find(self._named)
                 scenario_file.write(battle, profile.scenario(SCENARIO))
             except (game_folder.NoGameError, NoMapError, NoRoomError, UndeliverableError, OSError) as error:
+                logbook.failure("scenario not written", error, mark=battle.mark)
                 return replace(before, error=str(error))
+            _keep_scenario(profile.scenario(SCENARIO), battle.mark)
             file = profile.report(SCENARIO)
             with contextlib.suppress(OSError):  # the number of the battle keeps an old report from counting
                 file.unlink(missing_ok=True)
@@ -114,4 +125,24 @@ class Session:
                 found = report.read(content, battle.mark, cut=True)
             self._unread = content
         if found.outcome is not Outcome.NOT_SEEN:  # the game may be in the middle of writing it
+            self._write_down(found, battle.mark, content)
             self._report = found
+
+    def _write_down(self, found: Report, mark: int, content: bytes) -> None:
+        """Log a report once for each change of what was made of it, and keep its bytes beside the log."""
+        judged = (found.outcome, found.defeated, found.said)
+        changed = judged != (self._report.outcome, self._report.defeated, self._report.said)
+        melee_log.report(mark, content, changed)
+        if not changed:
+            return
+        logbook.event(
+            "report",
+            mark=mark,
+            judged=found.outcome.value,
+            second=found.second,
+            defeated=found.defeated,
+            said=found.said,
+            difficulty=found.difficulty,
+            players=found.players,
+            sha256=hashlib.sha256(content).hexdigest(),
+        )

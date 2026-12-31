@@ -1,17 +1,21 @@
 """The command `canticle`."""
 
+import contextlib
 import io
 import sys
 from collections.abc import Callable, Sequence
 
+import logbook
 from canticle import checkout, clearing, registry
 from canticle.arguments import Typed, parse
 from canticle.asker import Terminal
+from canticle.logs import LOGS, logs
 from canticle.menu import ALL, menu
 from canticle.names import UnknownNameError, matched_all
 from canticle.options import TYPED
 from canticle.status import status
-from userfolder.profile import NoProfileError
+from ror_missions.news import ROOT
+from userfolder.profile import NoProfileError, games_folder
 
 
 def _status(typed: Typed) -> int:
@@ -60,7 +64,21 @@ DOERS: dict[str, Callable[[Typed], int]] = {
     "update": lambda typed: checkout.update(dry_run=typed.dry_run),
     "setup": lambda typed: checkout.set_up(dry_run=typed.dry_run),
     "dev": _dev,
+    "logs": lambda typed: logs(typed.folder),
 }
+
+
+def run() -> int:
+    """Start the log of this run, and do what was typed."""
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
+    _ = logbook.start("canticle", LOGS, logbook.version(ROOT), words=tuple(sys.argv[1:]))
+    logbook.keep_output()
+    with contextlib.suppress(OSError):
+        logbook.event("folders", repository=ROOT, games=games_folder())
+    code = main()
+    logbook.event("exit", code=code)
+    return code
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
@@ -73,5 +91,6 @@ def main(arguments: Sequence[str] | None = None) -> int:
         print("Stopped.")
         return 130
     except (UnknownNameError, NoProfileError, OSError) as problem:
+        logbook.failure("stopped", problem)
         print(problem)
         return 2

@@ -1,6 +1,7 @@
 """Version and update, in a made-up repository."""
 
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -63,3 +64,10 @@ def test_set_up_runs_the_check_and_a_dry_run_does_not(
     assert checkout.set_up(dry_run=False, root=root) == 0
     assert "--setup" in ran[0]
     assert "uv run" in capsys.readouterr().out
+
+
+@pytest.mark.usefixtures("capfd")
+def test_a_program_that_is_run_writes_to_the_console_itself(tmp_path: Path) -> None:
+    # Through a pipe it would show a line only when it is whole, and no colours.
+    piped = "import os, stat, sys; sys.exit(stat.S_ISFIFO(os.fstat(1).st_mode))"
+    assert checkout._run([sys.executable, "-c", piped], tmp_path) == 0  # pyright: ignore[reportPrivateUsage] the one place that runs a program

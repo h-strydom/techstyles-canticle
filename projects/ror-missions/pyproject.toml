@@ -6,6 +6,7 @@ license = "GPL-3.0-only"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "genieutils-py>=0.1.2",
+    "logbook",
     "lz4>=4.4",
     "miniaudio>=1.73",
     "pillow>=13",
@@ -15,9 +16,10 @@ dependencies = [
 ]
 
 [project.scripts]
-ror-missions = "ror_missions.command:main"
+ror-missions = "ror_missions.command:run"
 
 [tool.uv.sources]
+logbook = { workspace = true }
 scenarios = { workspace = true }
 techtree = { workspace = true }
 userfolder = { workspace = true }

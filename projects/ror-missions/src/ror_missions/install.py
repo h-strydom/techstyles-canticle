@@ -114,9 +114,14 @@ def _take_out(wishes: Wishes, mods: Path) -> None:
         for old in found:
             print(f"Would {'move out of the game and keep' if old.changed else 'take out'}: {old.folder}")
         return
-    exchange(mods, found, None, print)
-    for old in found:
-        print(f"Taken out: {old.folder.name}")
+    notes: list[str] = []
+    try:
+        exchange(mods, found, None, notes.append)
+        for old in found:
+            print(f"Removed: {old.folder.name}")
+    finally:
+        for note in notes:
+            print(note)
 
 
 def _switch_on(mods: Path, titles: list[str]) -> None:

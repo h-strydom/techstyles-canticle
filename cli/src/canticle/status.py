@@ -1,9 +1,12 @@
 """The short status on top."""
 
+from pathlib import Path
+
 from canticle.checkout import summary
 from canticle.options import Options
 from canticle.parts import State
 from canticle.registry import PARTS
+from ror_missions.swap import KEPT_ASIDE, kept_copies
 from userfolder.profile import NoProfileError, find_profile, games_folder
 from userfolder.running import game_runs
 
@@ -37,6 +40,16 @@ def table(states: list[State]) -> list[str]:
     return lines
 
 
+def old_copies(mods: Path) -> list[str]:
+    """Say how much is kept aside of mods that were replaced, when anything is."""
+    found = kept_copies(mods)
+    if not found:
+        return []
+    size = sum(file.stat().st_size for folder in found for file in folder.rglob("*") if file.is_file())
+    what = "copy of a mod is" if len(found) == 1 else "copies of mods are"
+    return ["", f"{len(found)} old {what} kept in {mods / KEPT_ASIDE}, {size / 1_000_000:.1f} MB."]
+
+
 def status(options: Options) -> list[str]:
     lines = [summary(), f"The game: {RUNS[game_runs()]}"]
     try:
@@ -45,4 +58,4 @@ def status(options: Options) -> list[str]:
         return [*lines, str(problem)]
     lines += [choice] if choice else []
     states = [state for part in PARTS for state in part.states(profile / "mods")]
-    return [*lines, "", *table(states)]
+    return [*lines, "", *table(states), *old_copies(profile / "mods")]
