@@ -140,3 +140,19 @@ test("a pick names its offer, and no second one is sent while it is under way", 
   expect(pick).toHaveBeenCalledTimes(1);
   expect(pick).toHaveBeenCalledWith(4, 1);
 });
+
+test("when the first question on opening the page gets no answer, it is asked again", async () => {
+  vi.useFakeTimers();
+  try {
+    const asked = vi
+      .fn<RunDoor["match"]>(async () => under("waiting"))
+      .mockRejectedValueOnce(new Error("The game holds the file."));
+    await act(async () => void show(<RunScreen door={runDoor(PAGE, { match: asked })} prepare={() => undefined} />));
+    for (let turn = 0; turn < 2; turn += 1) {
+      await wait(1100);
+    }
+    expect(dialog()).not.toBeNull();
+  } finally {
+    vi.useRealTimers();
+  }
+});

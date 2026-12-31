@@ -16,6 +16,8 @@ export interface Battle {
 }
 
 interface State {
+  /** Whether the core has said once whether a battle is out. */
+  known: boolean;
   shown: Match | null;
   /** The last word about a battle that is out and has no result, or nothing when there is none. */
   out: Match | null;
@@ -23,7 +25,13 @@ interface State {
   failed: number;
 }
 
-const NONE: State = { shown: null, out: null, failed: 0 };
+const NONE: State = { known: true, shown: null, out: null, failed: 0 };
+/* On opening a page, nothing is known yet. */
+const UNKNOWN: State = { ...NONE, known: false };
+
+function told(match: Match): State {
+  return match.state === "none" ? NONE : { ...NONE, shown: match, out: match.watch ? match : null };
+}
 
 export function isPaid(match: Match | null): boolean {
   return match?.state === "won" || match?.state === "lost";
@@ -40,9 +48,9 @@ function heard(state: State, match: Match): State {
   const news = isPaid(match) || (match.state === "void" && state.out?.state !== "void");
   const open = isUnderWay(state.shown) || state.shown?.state === "void";
   if (news) {
-    return { shown: match, out, failed: 0 };
+    return { known: true, shown: match, out, failed: 0 };
   }
-  return { shown: open ? (match.state === "none" ? null : match) : state.shown, out, failed: 0 };
+  return { known: true, shown: open ? (match.state === "none" ? null : match) : state.shown, out, failed: 0 };
 }
 
 function unanswered(state: State, message: string): State {
@@ -51,40 +59,34 @@ function unanswered(state: State, message: string): State {
     return { ...state, failed };
   }
   const trouble = `No answer about the battle: ${message} Still trying.`;
-  const told = { ...state.out, lines: [...state.out.lines, trouble] };
+  const troubled = { ...state.out, lines: [...state.out.lines, trouble] };
   // It opens by itself once. After that it only shows in a dialog that is open.
-  const shown = failed === PATIENCE || isUnderWay(state.shown) ? told : state.shown;
+  const shown = failed === PATIENCE || isUnderWay(state.shown) ? troubled : state.shown;
   return { ...state, shown, failed };
 }
 
 export function useBattle(door: Pick<Door, "match">, sample: boolean): Battle {
-  const [state, setState] = useState(NONE);
-  const answer = useCallback((match: Match) => {
-    setState(match.state === "none" ? NONE : { shown: match, out: match.watch ? match : null, failed: 0 });
-  }, []);
+  const [state, setState] = useState(UNKNOWN);
+  const answer = useCallback((match: Match) => setState(told(match)), []);
 
-  // A battle of an earlier start of the app: its result is shown, or it is waited for.
-  useEffect(() => {
+  const ask = useCallback((): void => {
     door.match().then(
-      (match) => (match.state === "none" ? undefined : answer(match)),
-      () => undefined,
+      // The first word is that of a battle of an earlier start of the app: its result shows, or it is waited for.
+      (match) => setState((now) => (now.known ? heard(now, match) : told(match))),
+      (error: unknown) => setState((now) => unanswered(now, error instanceof Error ? error.message : String(error))),
     );
-  }, [door, answer]);
+  }, [door]);
+
+  useEffect(ask, [ask]);
 
   useEffect(() => {
-    if (state.out === null || sample) {
+    if (state.known && (state.out === null || sample)) {
       return () => undefined;
     }
-    const ask = (): void => {
-      door.match().then(
-        (match) => setState((now) => heard(now, match)),
-        (error: unknown) => setState((now) => unanswered(now, error instanceof Error ? error.message : String(error))),
-      );
-    };
     // Each answer, and each silence, changes the state, and so the next question follows.
     const timer = setTimeout(ask, AGAIN);
     return () => clearTimeout(timer);
-  }, [door, sample, state]);
+  }, [ask, sample, state]);
 
   const close = useCallback(() => setState((now) => ({ ...now, shown: null })), []);
   return { shown: state.shown, answer, close };
