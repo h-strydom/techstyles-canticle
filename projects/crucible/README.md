@@ -2,7 +2,7 @@
 
 A game mode for Age of Empires II: Definitive Edition: an app makes a battle, the game plays it, and the app reads who won.
 
-**Status:** the screens of the Grand Melee, and the battle for each roll: two to eight players on three kinds of map, with their sides, goals and modifiers. Two long matches have shown eleven enemies, the goals Conquer and Regicide and 22 modifiers, so a real save rolls battles with these. Raze waits for its proof. No battle that the program rolled was yet played to its end by a person, and nothing of it was yet seen on Windows.
+**Status:** the Grand Melee can be played: two to eight players on three kinds of map, with their sides, the goals Conquer, Regicide and Raze, and 22 modifiers. Long matches between computer players have shown the enemies that a real save rolls (`melee/data/pool.json`). No battle that the program rolled was yet played to its end by a person.
 
 - **Supports:** AoE2 DE ([LAY-8](../../standards/layout.md#lay-8)).
 - **Belongs here:** the rules of Crucible, its maps and its screens. Rules of the game stand in the core, never in a screen: `src/crucible/screen/` says what the screens show.
@@ -28,7 +28,7 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Potential | A win on Moderate or above, at the highest step that is open, opens the next |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
-The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: nothing yet, because no enemy and no modifier has a written match that shows it. To see what the rules do with made-up data:
+The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: each enemy, goal and modifier with the match that has shown it. To see what the rules do with made-up data:
 
 ```
 uv run python -m crucible.melee projects/crucible/tests/data/melee_pool.json

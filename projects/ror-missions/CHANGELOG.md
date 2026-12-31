@@ -22,6 +22,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ### Added
 
+- The Crucible is ready to try: Grand Melee against up to seven opponents. Double-click `crucible.cmd`.
 - `canticle`, `git take` and the Crucible write log files into `logs`, for reporting faults.
 - `uv run canticle logs FOLDER` has a copy of the logs put into another folder too.
 - `uv run canticle status` says how much is kept in `canticle-kept`.
