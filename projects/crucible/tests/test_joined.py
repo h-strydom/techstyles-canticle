@@ -60,7 +60,7 @@ class Game:
         monkeypatch.setattr(start, "Rules", rules)
         monkeypatch.setattr(secrets, "randbelow", dealt)
         self.profile = player_folder(folder / "player")
-        saves = folder / "saves"
+        self.saves = saves = folder / "saves"
         _ = start.desk(self.profile.folder, saves).new_game()
         self.path = next(saves.rglob("*.json"))
         save_file.write(replace(self.save(), upgrades=dict(bought), runs=1, **held), self.path)
@@ -148,3 +148,26 @@ def test_a_swap_of_an_achievement_comes_on_top_of_what_was_bought(
     game = Game(tmp_path, monkeypatch, 1, {"civ_bonuses": 1}, achieved=("patchwork",))
 
     assert game.table.your_civs()["limit"] == 3  # the unit, the bought civ bonus and the earned one
+
+
+@pytest.mark.parametrize("branch", ["crown_shop", "achievements"])
+def test_a_save_of_each_branch_opens_in_the_joined_program(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, branch: str
+) -> None:
+    game = Game(tmp_path, monkeypatch, 1, {})
+    before = (Path(__file__).parent / "data" / f"save_{branch}.json").read_text(encoding="utf-8")
+    _ = game.path.write_text(before, encoding="utf-8")
+    game.table = window.Table(start.desk(game.profile.folder, game.saves))
+    assert game.table.open(game.path.stem)["opened"]
+
+    for door in (game.table.screen, game.table.your_civs, game.table.run_page, game.table.feats, game.table.crown_shop):
+        _ = door()
+
+    save = game.save()
+    assert save.run
+    if branch == "crown_shop":
+        assert (save.refunded, save.run.all_in, save.upgrades["second_thoughts"]) == (2, -1, 2)
+        assert save.mixing.of("Britons").lost == "Paladin"
+    else:
+        assert {"patchwork", "first_crown"} <= set(save.achieved)
+        assert (save.run.extra_boons, save.run_battles[0].played_on) == (1, "extreme")
