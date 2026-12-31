@@ -3,6 +3,7 @@
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from feat_battles import fought, save_of
 from test_screen import sample_table
 
@@ -11,6 +12,7 @@ from crucible.feats.book import BOOK
 from crucible.feats.counts import NEEDS
 from crucible.melee.save import Save
 from crucible.mixing.model import Mixing
+from crucible.screen import feats
 from crucible.screen.feats import page
 
 NOTHING_SEEN = replace(BOOK, seen=frozenset())
@@ -81,9 +83,11 @@ def test_an_achievement_that_cannot_be_worked_on_yet_is_not_on_the_page() -> Non
     assert len(page(Save(runs_started=1), every).achievements) == len(achievements())
 
 
-def test_a_done_achievement_says_whether_a_battle_gives_it_yet() -> None:
-    save = Save(achieved=("two_fronts", "three_banners"))
+def test_a_done_achievement_says_whether_a_battle_gives_it_yet(monkeypatch: pytest.MonkeyPatch) -> None:
+    unproven = tuple(replace(each, seen="") for each in achievements())
+    monkeypatch.setattr(feats, "achievements", lambda: unproven)
+    save = Save(achieved=("against_the_world", "three_banners"))
     cards = {card.name: card for card in page(save, NOTHING_SEEN).achievements}
-    assert (cards["Two Fronts"].done, cards["Two Fronts"].waits) == (True, True)
+    assert (cards["Against the World"].done, cards["Against the World"].waits) == (True, True)
     assert (cards["Three Banners"].done, cards["Three Banners"].waits) == (True, False)
     assert not cards["Outmatched"].done
