@@ -7,7 +7,7 @@ from crucible.maps.check_ways import around
 from crucible.maps.walk import reachable
 
 _HALF_TILE = 0.5
-GIFT_STEP = 2  # as `give.script` lays out the units that it creates
+_ROOMY = 10.0  # tiles from the start within which what is given keeps a tile between
 
 
 class NoRoomError(ValueError):
@@ -46,23 +46,26 @@ def closest_free(used: set[tuple[int, int]], size: int, start: Thing, kind: Kind
     return found
 
 
-def gift_start(used: set[tuple[int, int]], size: int, start: Thing, count: int, in_a_row: int) -> tuple[int, int]:
-    """Return the tile closest to the start from which `count` units all get a free tile.
+def gift_spots(used: set[tuple[int, int]], size: int, start: Thing, count: int) -> list[tuple[int, int]]:
+    """Return a tile for each of `count` units, the closest free ones to the start, with room between them.
 
-    Raises:
-        NoRoomError: the map has no such place.
+    Where there is not so much room, they stand closer, and at last on one another: a battle never fails for it.
     """
-    spots = [(GIFT_STEP * (n % in_a_row), GIFT_STEP * (n // in_a_row)) for n in range(count)]
-    width = 1 + max((x for x, _ in spots), default=0)
-    height = 1 + max((y for _, y in spots), default=0)
     near = sorted(
-        ((x, y) for x in range(1, size - width) for y in range(1, size - height)),
+        ((x, y) for x in range(size) for y in range(size) if (x, y) not in used),
         key=lambda at: (math.dist((at[0] + _HALF_TILE, at[1] + _HALF_TILE), (start.x, start.y)), at),
-    )
+    ) or [(int(start.x), int(start.y))]
+    apart: list[tuple[int, int]] = []
+    taken_up: set[tuple[int, int]] = set()
     for x, y in near:
-        if not used & {(x + dx, y + dy) for dx, dy in spots}:
-            return x, y
-    raise NoRoomError
+        if len(apart) == count or math.dist((x + _HALF_TILE, y + _HALF_TILE), (start.x, start.y)) > _ROOMY:
+            break
+        if (x, y) not in taken_up:
+            apart.append((x, y))
+            taken_up |= {(x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+    chosen = set(apart)
+    found = [*apart, *(each for each in near if each not in chosen)][:count]
+    return [found[at % len(found)] for at in range(count)]
 
 
 def free_square(used: set[tuple[int, int]], size: int, start: Thing, side: int) -> tuple[int, int]:

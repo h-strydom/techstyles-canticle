@@ -84,37 +84,52 @@ and yield in `melee/data/prices.json`, to be tuned while playing.
 
 **For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. Nothing was seen yet, so the store sells nothing to a real save and has no entry; with sample data it sells all that can be given. Set `seen` once a match below has shown it.
 
-Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500, a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder). Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
+Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500 (the 100 is the player's alone: computer players start with 200, as in the original), a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder), who works faster counted in. Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
 
 **Cannot be given yet**, each with its reason in the data (`why_not`): Lodgings, Tithes, Plunder, Diplomat, Shared Lore, War College, Rich Lands, Deep Soil, Known Lands and Healers, and the masteries of Trade Winds. The buildings of First Foundations and Village Smithy, and the boar of Wild Game, are put on the map, not given by the script.
 
 ### Proving the Glory Store
 
-Three matches, written from the repository; `FOLDER` is the game's scenario folder. Each command names the levels, and the right side is what has to be seen.
+Four matches, written from the repository; `FOLDER` is the game's scenario folder. Each command names the levels, and the right side is what has to be seen. Play the first one, without any upgrade, to have what the others are compared with: count its sheep and boar, and see that the population limit stops at 100.
 
 ```
-uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-start --upgrade granary:8 --mastered granary --upgrade lumber:8 --mastered lumber --upgrade war_chest:6 --mastered war_chest --upgrade quarry:8 --mastered quarry --upgrade flock:5 --mastered flock --upgrade settlers:4 --mastered settlers --upgrade growing_realm:12 --mastered growing_realm --upgrade foundations:6 --mastered foundations --upgrade guard:4 --mastered guard
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-plain
+```
+
+```
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-start --upgrade granary:8 --mastered granary --upgrade lumber:8 --mastered lumber --upgrade war_chest:6 --mastered war_chest --upgrade quarry:8 --mastered quarry --upgrade flock:5 --mastered flock --upgrade settlers:4 --mastered settlers --upgrade growing_realm:1 --upgrade foundations:6 --mastered foundations --upgrade guard:4 --mastered guard
 ```
 
 | Upgrade | In the match |
 |---|---|
 | Granary, Lumber Pile, War Chest, Cut Stone | 500 food, 500 wood, 250 gold, 650 stone at the start |
-| Settlers, Growing Realm | 8 Villagers; population limit 500 |
-| Flock, House Guard | 8 sheep more than without it; 5 Militia |
-| First Foundations | two Houses, Lumber Camp, Mill, Mining Camp and Barracks stand, and are yours |
-| Masteries | Villagers have 35 health, carry 15 and walk a tenth faster; a second Scout; Outposts cost nothing; a Knight; a Blacksmith stands; one boar more near your Town Center |
+| Settlers, Growing Realm | 8 Villagers; population limit 150 |
+| Flock, House Guard | 8 sheep more than in the plain match, on the same seed; 5 Militia |
+| First Foundations | two Houses and a Barracks stand, a Lumber Camp at the wood, a Mill at the bushes and a Mining Camp at the gold, all yours |
+| Masteries | Villagers have 35 health, carry 15 and walk a tenth faster; a second Scout; Outposts cost nothing; a Knight; a Blacksmith stands; one boar more than in the plain match |
+
+The game shows the room for people, not the limit: build Houses until the second number stops growing.
 
 ```
-uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-training --upgrade cradles:16 --upgrade barracks_drill:16 --upgrade archery_drill:16 --upgrade stable_hands:16 --upgrade siege_crews:16 --upgrade castle_levy:16 --upgrade novices:16 --upgrade shipwrights:16 --upgrade golden_age:16 --upgrade hot_forge:16 --upgrade scholars:16 --upgrade scriptorium:16 --upgrade guilds:16
+uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-training --upgrade granary:8 --upgrade lumber:8 --upgrade war_chest:6 --upgrade quarry:8 --upgrade cradles:16 --upgrade barracks_drill:16 --upgrade archery_drill:16 --upgrade stable_hands:16 --upgrade siege_crews:16 --upgrade castle_levy:16 --upgrade novices:16 --upgrade shipwrights:16 --upgrade golden_age:16 --upgrade hot_forge:16 --upgrade scholars:16 --upgrade scriptorium:16 --upgrade guilds:16
 ```
 
-At these levels everything here is twice as fast: a Villager and each building's units train in half the time, and the ages, Loom, a Blacksmith, a University and a Monastery technology and Wheelbarrow are researched in half the time. Docks need water, which this map has not.
+At these levels everything here is twice as fast, so takes half the normal time. Seconds are those of the game's clock, normal and then as expected:
+
+| What | Normal | Here |
+|---|---|---|
+| Villager, Militia, Longbowman (from the Castle: Castle Levy) | 25, 21, 18 | 12.5, 10.5, 9 |
+| Archer, Scout Cavalry, Battering Ram, Monk | 35, 30, 36, 51 | 17.5, 15, 18, 25.5 |
+| Feudal Age, Loom, Wheelbarrow | 130, 25, 75 | 65, 12.5, 37.5 |
+| Fletching (Blacksmith), Ballistics (University), Redemption (Monastery) | 30, 60, 50 | 15, 30, 25 |
+
+Docks need water, which this map has not.
 
 ```
 uv run crucible-look FOLDER --seed 5 --enemy Franks --name crucible-glory-work --upgrade masons:6 --mastered masons --upgrade camp_builders:6 --mastered camp_builders --upgrade town_builders:6 --mastered town_builders --upgrade harvesters:91 --upgrade woodcutters:91 --upgrade miners:91 --upgrade repair_crews:16 --upgrade trade_winds:3
 ```
 
-A House, a Barracks and a Castle go up in a quarter of the time and have a tenth more health; Villagers gather food, wood, gold and stone and repair twice as fast; a Trade Cart is 15% faster.
+With one Villager, a House (25 seconds), a Barracks (50) and a Castle (200) go up in a quarter of the time and have a tenth more health; Villagers gather food, wood, gold and stone and repair twice as fast; a Trade Cart is 15% faster.
 
 ## The Crucible
 

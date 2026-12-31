@@ -14,6 +14,8 @@ from functools import cache
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
+from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
+
 from crucible.battle import POPULATION
 from crucible.civs.load import effect
 from crucible.civs.load import load as catalogue
@@ -125,6 +127,35 @@ def _at(gives: Effect, total: int) -> Effect:
     return replace(gives, value=total)
 
 
+def _castle_trains() -> tuple[str, ...]:
+    """Name everything that a Castle trains: its units with an Elite form, the Trebuchet and the Petard."""
+    found = catalogue()
+    castle = found.things["Castle"]
+    units = [name for name, elite in found.elites.items() if elite.at in castle]
+    elites = [f"Elite {name}" for name in units if f"Elite {name}" in found.things]
+    return (*units, *elites, *found.groups["trebuchets"].things, "Petard")
+
+
+def _other_buildings() -> tuple[str, ...]:
+    """Name every building that is no fortification and trains no army."""
+    found = catalogue()
+    buildings = {each.ID for each in BuildingInfo}
+    apart = {
+        name for group in ("castles", "towers", "walls", "military_buildings") for name in found.groups[group].things
+    }
+    return tuple(n for n, numbers in found.things.items() if n and n not in apart and buildings.intersection(numbers))
+
+
+# Targets of an upgrade that follow from the data of the game.
+_DERIVED = {"@castle_trains": _castle_trains, "@other_buildings": _other_buildings}
+
+
+def _effect(raw: dict[str, object]) -> Effect:
+    found = effect(raw)
+    on = tuple(name for target in found.on for name in (_DERIVED[target]() if target in _DERIVED else (target,)))
+    return replace(found, on=on)
+
+
 class _Mastery(TypedDict):
     name: str
     text: str
@@ -158,7 +189,7 @@ def _mastery(raw: _Mastery) -> Mastery:
         raw["name"],
         raw["text"],
         raw["price"],
-        tuple(map(effect, raw["effects"])),
+        tuple(map(_effect, raw["effects"])),
         tuple(raw.get("builds", ())),
         tuple(raw.get("wild", ())),
         raw.get("why_not", ""),
@@ -173,7 +204,7 @@ def _upgrade(raw: _Upgrade) -> Upgrade:
         raw["name"],
         raw["art"],
         raw["text"],
-        tuple(map(effect, raw["gives"])),
+        tuple(map(_effect, raw["gives"])),
         tuple(raw["values"]),
         tuple(raw["prices"]),
         raw.get("base", 0),

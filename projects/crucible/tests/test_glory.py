@@ -1,12 +1,14 @@
 """The Glory Store: levels and their prices, what is for sale, and that a battle gives the player, and him alone,
 what he bought."""
 
+from collections import Counter
 from collections.abc import Mapping
 from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
 
 import pytest
+from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 from melee_battles import POOL, battle
 from test_saves import desk_of, saved
 
@@ -15,6 +17,7 @@ from crucible.civs.load import load
 from crucible.field import NOBODY, YOU, Kind
 from crucible.give import caps
 from crucible.give.able import why_not
+from crucible.give.commands import things_of
 from crucible.give.model import Change
 from crucible.melee import glory
 from crucible.melee.battle_of import battle_of
@@ -179,3 +182,32 @@ def test_an_endless_upgrade_stops_at_the_cap_of_its_kind(monkeypatch: pytest.Mon
     level = len(endless.values) + 3
     assert endless.total(level) == 400
     assert glory.cost(replace(rich(), upgrades={endless.id: level}), endless) is None
+
+
+def reached(name: str) -> set[str]:
+    """Give the names of all that an upgrade reaches."""
+    gives = glory.upgrades()[name].gives[0]
+    return set(things_of(load(), gives.on)) - set(things_of(load(), gives.but))
+
+
+def test_castle_levy_is_for_everything_that_a_castle_trains() -> None:
+    wanted = {"Longbowman", "Elite Chu Ko Nu", "Mangudai", "Janissary", "Organ Gun", "Huskarl", "Trebuchet", "Petard"}
+    assert wanted <= reached("castle_levy")
+
+
+def test_no_unit_gets_two_of_the_training_upgrades() -> None:
+    found = Counter(
+        name for upgrade in ALL if upgrade.gives and upgrade.gives[0].do == "faster" for name in reached(upgrade.id)
+    )
+    assert [name for name, times in found.items() if times > 1] == []
+
+
+def test_town_builders_reach_every_building_that_the_others_do_not() -> None:
+    catalogue = load()
+    buildings = {each.ID for each in BuildingInfo}
+    others = set[str]()
+    for name in ("masons", "camp_builders"):
+        others |= reached(name)
+    rest = {name for name, numbers in catalogue.things.items() if name and buildings & set(numbers)} - others
+    assert rest == reached("town_builders")
+    assert {"Fish Trap", "Caravanserai", "Feitoria", "Pasture"} <= rest
