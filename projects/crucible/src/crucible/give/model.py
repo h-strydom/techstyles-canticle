@@ -12,6 +12,7 @@ class Change:
     target: int
     what: str
     value: float
+    place: int | None = None  # Which of a unit's places to be trained is meant.
 
 
 @dataclass(frozen=True)

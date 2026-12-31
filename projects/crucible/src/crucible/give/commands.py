@@ -133,6 +133,8 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
     things = things_of(catalogue, effect.on)
     if found := catalogue.elite_of(effect.on):
         if effect.do == "train":
+            if found.at != elite.CASTLE:
+                raise UndeliverableError("only a Castle is known to have a free button for it")
             return list(elite.given(found, way))
         return list(elite.taken(found, (n for each in things.values() for n in each)))
     if effect.do == "train" and any(name.startswith("Elite ") for name in things):

@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import cast
 
 from crucible.battle import new_mark
-from crucible.bench import arrival, castle, castle_judge, diagnose, fresh, result, scenario
+from crucible.bench import arrival, castle, castle_judge, fresh, result, scenario
 from crucible.bench.fresh import StaleError
 from crucible.bench.group import CONTROL, Chosen, Refused, choose, matches
 from crucible.bench.judge import PROVEN
@@ -151,26 +151,6 @@ def _say_arrival(found: castle.CastlePlan, result_file: Path) -> None:
         _say(f"{each.subject.key}: {said}{': ' if each.why else ''}{each.why}")
 
 
-def _make_diagnosis(catalogue: Catalogue, out: Path) -> None:
-    fresh.check(catalogue)
-    out.mkdir(parents=True, exist_ok=True)
-    name, mark = f"{NAME}-diagnose", new_mark()
-    diagnose.write(catalogue, out / f"{name}.aoe2scenario", mark)
-    plan = {"kind": diagnose.KIND, "mark": mark}
-    _ = (out / f"{name}.plan.json").write_text(json.dumps(plan), encoding="utf-8")
-    _say(f"{name}: {len(diagnose.ROWS)} units, three players")
-
-
-def _say_diagnosis(plan_file: Path, result_file: Path) -> bool:
-    """Show what a diagnosis match read, if this plan is of one."""
-    raw = cast("dict[str, object]", json.loads(plan_file.read_text(encoding="utf-8")))
-    if raw.get("kind") != diagnose.KIND:
-        return False
-    for line in diagnose.show(result.read(result_file.read_bytes(), cast("int", raw["mark"]))):
-        _say(line)
-    return True
-
-
 def _plan_of(plan_file: Path) -> Plan | castle.CastlePlan:
     raw = cast("dict[str, object]", json.loads(plan_file.read_text(encoding="utf-8")))
     if raw.get("kind") == castle.KIND:
@@ -180,8 +160,6 @@ def _plan_of(plan_file: Path) -> Plan | castle.CastlePlan:
 
 def _read(catalogue: Catalogue, plan_file: Path, result_file: Path, game: str) -> int:
     try:
-        if _say_diagnosis(plan_file, result_file):
-            return 0
         found = _plan_of(plan_file)
         if isinstance(found, castle.CastlePlan) and found.arrival:
             _say_arrival(found, result_file)
@@ -221,8 +199,6 @@ def main(arguments: list[str] | None = None) -> int:
     arrive = commands.add_parser("arrival", help="write a Grand Melee battle that looks whether a borrowed unit came")
     _ = arrive.add_argument("piece", nargs="?", default="goths/huskarl")
     _ = arrive.add_argument("--out", type=Path, required=True)
-    diagnosis = commands.add_parser("diagnose", help="write one match that tries several ways to bring a unit")
-    _ = diagnosis.add_argument("--out", type=Path, required=True)
     read = commands.add_parser("read", help="judge a result, and write the proofs")
     _ = read.add_argument("plan", type=Path)
     _ = read.add_argument("result", type=Path, help="the .xsdat file of the match")
@@ -231,9 +207,6 @@ def main(arguments: list[str] | None = None) -> int:
     catalogue = load()
     if found["command"] == "read":
         return _read(catalogue, cast("Path", found["plan"]), cast("Path", found["result"]), str(found["game"]))
-    if found["command"] == "diagnose":
-        _make_diagnosis(catalogue, cast("Path", found["out"]))
-        return 0
     if found["command"] == "arrival":
         _make_arrival(catalogue, str(found["piece"]), cast("Path", found["out"]))
         return 0

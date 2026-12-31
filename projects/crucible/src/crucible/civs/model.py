@@ -57,6 +57,7 @@ class Elite:
     made_by: tuple[int, ...]  # The technologies that let its civilization train the unit.
     units: tuple[int, ...]  # What they switch on.
     at: int  # The building where it is researched, and the unit trained.
+    places: tuple[tuple[int, int], ...]  # Each form that is trained there, and which of its places to be trained it is.
     does: tuple[tuple[int, int, int, int, float], ...]  # The effects of the research, as the game stores them.
 
 

@@ -23,6 +23,7 @@ class Found(TypedDict):
     made_by: list[int]
     units: list[int]
     at: int
+    places: list[tuple[int, int]]
     does: list[tuple[int, int, int, int, float]]
 
 
@@ -30,6 +31,18 @@ def _switches_on(technology: Technology, people: int, units: set[int]) -> list[i
     if technology.people != people:
         return []
     return [each.a for each in technology.does if each.kind == _SWITCH and each.a in units and each.b != 0]
+
+
+def _places(tree: Tree, elite: Technology, building: int) -> list[tuple[int, int]]:
+    """Give each form that the research upgrades from or to, if `building` trains it, and as which of its places."""
+    forms = sorted({unit for each in elite.does if each.kind == _UPGRADE for unit in (each.a, each.b)})
+    return [
+        (unit, place)
+        for unit in forms
+        if unit in tree.things
+        for place, where in enumerate(tree.things[unit].places)
+        if where.thing == building
+    ]
 
 
 def _of(tree: Tree, forms: set[int]) -> Found | None:
@@ -49,6 +62,7 @@ def _of(tree: Tree, forms: set[int]) -> Found | None:
         "made_by": sorted(n for n, units in on.items() if units),
         "units": sorted({unit for units in on.values() for unit in units}),
         "at": elite.places[0].thing,
+        "places": _places(tree, elite, elite.places[0].thing),
         "does": [(c.kind, c.a, c.b, c.c, c.d) for c in elite.does],
     }
 

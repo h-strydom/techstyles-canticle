@@ -23,7 +23,8 @@ def _tile(at: Start, number: int) -> tuple[int, int]:
 def line(command: Command, player: int | str, at: Start, given: int) -> list[str]:
     if isinstance(command, Change):
         value = f"{command.value:.6f}"
-        return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player});"]
+        where = "" if command.place is None else f", {command.place}"
+        return [f"xsEffectAmount({command.effect}, {command.target}, {command.what}, {value}, {player}{where});"]
     return [
         f"xsCreateUnit({command.unit}, {player}, xsVectorSet({x}.5, {y}.5, 0.0));"
         for x, y in (_tile(at, given + i) for i in range(command.count))

@@ -168,6 +168,7 @@ class _Elite(TypedDict):
     made_by: list[int]
     units: list[int]
     at: int
+    places: list[tuple[int, int]]
     does: list[tuple[int, int, int, int, float]]
 
 
@@ -187,6 +188,7 @@ def _elites(folder: Path) -> tuple[str, dict[str, Elite]]:
             tuple(each["made_by"]),
             tuple(each["units"]),
             each["at"],
+            tuple((unit, place) for unit, place in each["places"]),
             tuple((kind, a, b, c, d) for kind, a, b, c, d in each["does"]),
         )
         for name, each in found["units"].items()

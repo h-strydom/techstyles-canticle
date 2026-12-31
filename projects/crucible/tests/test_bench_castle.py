@@ -31,13 +31,18 @@ def _plan(*keys: str) -> CastlePlan:
     return castle.plan(load(), keys or (TARKAN,), "canticle-bench-castle-1", 77)
 
 
+def _by_itself_plan(monkeypatch: pytest.MonkeyPatch) -> CastlePlan:
+    monkeypatch.setattr(elite, "WAY", elite.BY_ITSELF)
+    return _plan()
+
+
 def _said(found: CastlePlan, change: Otherwise | None = None) -> dict[str, str]:
     roles = {each.player: each.role for each in found.holders}
     return {roles[v.subject.player]: v.what for v in judge(found, read(played(found, change), found.mark))}
 
 
 def test_a_match_in_which_everything_works_proves_the_unit_and_the_taking_away() -> None:
-    assert _said(_plan()) == {TAKEN: PROVEN, BORROWED: PROVEN, BY_ITSELF: PROVEN}
+    assert _said(_plan()) == {TAKEN: PROVEN, BORROWED: PROVEN}
 
 
 @pytest.mark.parametrize(
@@ -45,7 +50,6 @@ def test_a_match_in_which_everything_works_proves_the_unit_and_the_taking_away()
     [
         (BORROWED, "available", 0.0),
         (BORROWED, "ordered", 0.0),
-        (BY_ITSELF, "hp", 100.0),
         (TAKEN, "available", 1.0),
         (TAKEN, "state", 1.0),
     ],
@@ -84,8 +88,8 @@ def test_a_match_in_which_anyone_can_train_the_unit_proves_nothing(tmp_path: Pat
 def test_the_proof_is_of_the_way_that_battles_use_and_holds(
     way: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    found = _plan()
     monkeypatch.setattr(elite, "WAY", way)
+    found = _plan()
     places = _record(found, tmp_path)
     catalogue = load(places.data)
     piece = catalogue.piece(TARKAN)
@@ -125,7 +129,7 @@ def test_two_units_share_the_borrowing_players() -> None:
     found = _plan("goths/huskarl", TARKAN)
 
     assert len(found.holders) <= 7  # player 1 is the person at the game
-    assert [len(each.units) for each in found.holders if each.role == BORROWED] == [2]
+    assert [len(each.units) for each in found.holders if each.role == BORROWED] == [1, 1]  # as in a battle
     assert set(_said(found).values()) == {PROVEN}
 
 
@@ -186,17 +190,20 @@ def _scaled(role: str, stage: int, field: str, value: float) -> float:
     return value
 
 
-def test_bonuses_of_either_civilization_do_not_make_a_working_unit_wrong() -> None:
+def test_bonuses_of_either_civilization_do_not_make_a_working_unit_wrong(monkeypatch: pytest.MonkeyPatch) -> None:
     assert set(_said(_plan(), _scaled).values()) == {PROVEN}
+    assert set(_said(_by_itself_plan(monkeypatch), _scaled).values()) == {PROVEN}
 
 
 @pytest.mark.parametrize("role", [BORROWED, BY_ITSELF])
-def test_a_unit_that_stays_as_it_was_is_wrong_whatever_the_bonuses(role: str) -> None:
+def test_a_unit_that_stays_as_it_was_is_wrong_whatever_the_bonuses(role: str, monkeypatch: pytest.MonkeyPatch) -> None:
     def stays(who: str, stage: int, field: str, value: float) -> float:
         kept = 100.0 if (who, field) == (role, "hp") and stage > 1 else value
         return _scaled(who, stage, field, kept)
 
-    assert _said(_plan(), stays)[role] == WRONG
+    found = _by_itself_plan(monkeypatch) if role == BY_ITSELF else _plan()
+
+    assert _said(found, stays)[role] == WRONG
 
 
 def test_a_control_whose_second_unit_does_not_come_measures_nothing_and_keeps_the_proofs(tmp_path: Path) -> None:
@@ -223,7 +230,7 @@ def test_a_player_with_nothing_who_can_train_in_the_imperial_age_spoils_the_matc
         _ = _record(_plan(), tmp_path, later)
 
 
-def test_a_unit_that_the_allies_of_its_civilization_get_too_is_left_out() -> None:
+def test_a_unit_that_no_castle_trains_is_left_out() -> None:
     with pytest.raises(UndeliverableError):
         _ = castle.unit_of(load(), "berbers/genitour")
 
