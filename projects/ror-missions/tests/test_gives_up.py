@@ -756,3 +756,21 @@ def test_who_trains_fishing_ships_is_not_held_to_have_soldiers_in_them() -> None
     played = _Player(units={FISHING_BOAT: 3})
     played.run(_script(*TRAINS_BOATS), 900)
     assert played.gone_at is not None
+
+
+@pytest.mark.parametrize("dock", [{}, {str(rome_id("Dock")): 1}])
+def test_a_last_attack_does_not_wait_for_trading_ships(dock: dict[str, int]) -> None:
+    """With its men fallen it is over, whatever fishing and trade ships he still has and whether a Dock stands."""
+    boats = {FISHING_BOAT: 3, str(rome_id("Trade Boat")): 2}
+    played, text = _beaten(soldiers=12, buildings=BARRACKS_ONLY)
+    played.near = 3  # They fight in your town.
+    played.run(text, 700)
+    assert played.group == 12
+    assert played.gone_at is None
+    played.soldiers, played.group, played.units, played.buildings = 0, 0, boats, BARRACKS_ONLY | dock
+    played.run(text, 1400)
+    if not dock:
+        assert played.gone_at is not None
+        assert played.gone_at - 700 <= AT_ONCE
+    else:
+        assert played.group == 0  # No ship was picked to go on.
