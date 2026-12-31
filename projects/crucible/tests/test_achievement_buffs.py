@@ -45,6 +45,13 @@ def test_nothing_is_given_in_a_battle_that_no_match_has_shown() -> None:
     assert bonus(save, nothing, every=PROVEN).effects
 
 
+def test_no_battle_gets_the_relic_that_crashes_the_game() -> None:
+    """The trigger that puts it into the Monastery crashes the game (4404). No match is to be named as its proof."""
+    every = with_achieved(*(each.id for each in achievements()))
+    for given_here in (bonus(every, everything).effects, glory.with_upgrades(Yours(), every).effects):
+        assert "relic_in_monastery" not in {each.do for each in given_here}
+
+
 def test_what_acts_in_the_menus_needs_no_match() -> None:
     found = bonus(with_achieved("true_colours", "three_banners", "patchwork"), nothing)
     assert (found.boons, found.crowns, found.swaps) == (1, 1, 1)
