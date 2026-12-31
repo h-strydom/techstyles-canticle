@@ -11,7 +11,7 @@ from ror_missions.suite.entry import ALLY, NEUTRAL, PERSON, Entry, Part, ours
 from ror_missions.tribute import SENT_TO
 from scenarios.rome import set_stance
 
-HOUSE, VILLAGER = 70, 83
+HOUSE, VILLAGER, MARKET = 70, 83, 84
 SENT = 100
 
 BOUND, PAYEE, APART, OPEN = ours("Bound"), ours("Payee"), ours("Apart"), ours("Open")
@@ -42,6 +42,7 @@ def stance_by_trigger(cell: Cell) -> None:
 def tribute_by_hand(cell: Cell) -> None:
     person, number = _allied(cell, PAYEE)
     _ = cell.put(PAYEE, VILLAGER, (3, 3))
+    _ = cell.put(PERSON, MARKET, (6, 6))  # Without one you cannot send.
     ask = cell.at(2, "asks for food")
     _ = ask.new_effect.display_instructions(
         source_player=person, display_time=60, message=f"Send {SENT} food to Payee by hand, within 5 minutes."

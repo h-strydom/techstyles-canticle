@@ -239,7 +239,8 @@ def _walled(options: _Options) -> int:
 
 
 def _sight_ways(options: _Options) -> int:
-    print(save_sight_ways(options.folder))
+    for path in save_sight_ways(options.folder):
+        print(path)
     return 0
 
 

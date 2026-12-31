@@ -3,7 +3,7 @@
 Each opponent carries the script that opponents.py writes for him.
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from ror_missions import changes, gives_up, our_words, stranded
@@ -177,7 +177,13 @@ def outside_repositories(target: Path, holds: str = "A finished mission holds a 
         raise UnreadableError(f"{holds}, so it may not lie in a repository.")
 
 
-def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int, str] | None = None) -> Path:
+def convert(
+    mission: Mission,
+    folder: Path,
+    comfort: Comfort,
+    texts: Mapping[int, str] | None = None,
+    last: Callable[[Scenario], None] | None = None,
+) -> Path:
     """Save the scenario of a mission in a folder outside every repository, and return its path.
 
     Raises:
@@ -197,6 +203,8 @@ def convert(mission: Mission, folder: Path, comfort: Comfort, texts: Mapping[int
     gives_up.tell(scenario, asked, name)  # Of the same players as his script, whom we may have made enemies.
     _tell(scenario, original, texts or {}, name, reader)
     folder.mkdir(parents=True, exist_ok=True)
+    if last:  # A test that looks at the mission in another way (sight_ways.py).
+        last(scenario)
     refuse_unheeded(scenario)
     saved(scenario, target)
     return target
