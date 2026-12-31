@@ -84,3 +84,4 @@ class RunPage:
     note: str
     action: str
     prizes: int  # items of which one is to be picked
+    brings_item: bool  # whether the end of a run can still bring one

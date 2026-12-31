@@ -91,7 +91,7 @@ def age_of(effect: Effect) -> int:
 
 
 def _refuse_unread(effect: Effect) -> None:
-    known = _USED | {"value", "from_age", "team"}  # "team" has a refusal of its own
+    known = _USED | {"value", "from_age", "team", "uncapped"}  # "team" has a refusal of its own
     fields = cast("dict[str, object]", asdict(effect))
     extra = sorted(name for name, value in fields.items() if name not in known and value)
     if extra:
@@ -213,6 +213,9 @@ def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Comman
         if effect.do == "no_woods" and effect != Effect(effect.do):
             raise UndeliverableError("the map changes for everybody, so it takes no target and no number")
         return []
+    if effect.uncapped:
+        found = commands(catalogue, replace(effect, uncapped=False), way)
+        return [replace(each, uncapped=True) if isinstance(each, Change) else each for each in found]
     if effect.team:
         return _for_the_team(catalogue, replace(effect, team=False), way)
     return _for_one(catalogue, effect, way)

@@ -65,7 +65,8 @@ def page(catalogue: Listed, offered: tuple[Item, ...], save: Save) -> ItemsPage:
     listed = [each for each in catalogue.items if each.id in known or each.id in save.owned]
     best = sorted(listed, key=lambda each: -items.rank(save.owned.get(each.id, "")))
     found = {each.group for each in listed if each.id in save.owned}
-    worn = [each for each in save.worn if each in save.owned][: catalogue.rules.slots]
+    known_to_list = {each.id for each in listed}
+    worn = [each for each in save.worn if each in save.owned and each in known_to_list][: catalogue.rules.slots]
     return ItemsPage(
         tabs=tuple(ItemTab(key, name) for key, name in TABS if key in found),
         cards=tuple(_card(catalogue, each, save, given=each.id in known) for each in best),

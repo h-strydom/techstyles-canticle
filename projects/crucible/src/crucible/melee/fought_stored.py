@@ -26,6 +26,7 @@ class _Reward(TypedDict):
     civ: str
     item: StoredItem | None
     by: int | None
+    sure: NotRequired[bool]  # nor one from before the sure draw was marked
 
 
 class _Swapped(TypedDict):
@@ -91,6 +92,7 @@ def _reward(raw: _Reward) -> Reward:
         str(raw["civ"]),
         item(found) if found else None,
         None if by is None else int(by),
+        bool(raw.get("sure", False)),
     )
 
 

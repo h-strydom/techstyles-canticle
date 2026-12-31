@@ -442,5 +442,6 @@ export const isRunPage = record({
   note: text,
   action: text,
   prizes: count,
+  brings_item: flag,
 });
 export type RunPage = Checked<typeof isRunPage>;

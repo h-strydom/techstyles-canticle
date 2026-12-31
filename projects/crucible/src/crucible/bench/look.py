@@ -12,8 +12,10 @@ from pathlib import Path
 from AoE2ScenarioParser.datasets.object_support import Civilization  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[reportMissingTypeStubs] it has none
 
+from crucible.battle import POPULATION, population_of
 from crucible.civs.load import Catalogue
 from crucible.civs.official import ATTRIBUTES
+from crucible.give.caps import capped
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command
 from crucible.give.scenario import add as add_commands
@@ -98,7 +100,9 @@ def _borrowed(catalogue: Catalogue, key: str) -> list[Command]:
 def gifts(catalogue: Catalogue) -> Mapping[int, list[Command]]:
     """Give the commands of each player of the match."""
     yours = [command for key in (*LOOKED, *TEAM_TRIED) for command in _borrowed(catalogue, key)]
-    return shared({1: yours}, TEAMS)
+    given = shared({1: capped(yours, player=True, population=POPULATION)}, TEAMS)
+    # Again for the ally, as what is shared comes on top.
+    return {n: capped(each, player=n == 1, population=population_of(n)) for n, each in given.items()}
 
 
 def _say(name: str, waits: str, said: str) -> list[str]:

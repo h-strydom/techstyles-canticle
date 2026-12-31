@@ -28,6 +28,7 @@ class Reward(Record):
     civ: str = ""
     item: Item | None = None
     by: int | None = None  # the place of the enemy who fell and paid it; None for what comes on top
+    sure: bool = False  # one that was promised to be an item, so it is drawn as such
 
 
 def _with_potential(rolled: Rolled, prices: Prices, weights: Mapping[str, int]) -> dict[str, int]:
@@ -97,5 +98,6 @@ def won(rolled: Rolled, prices: Prices, *, dry: int = 0, more: Sequence[int] = (
         rng = _random(rolled, what)
         civ = rng.choice(rolled.enemies).civ
         drawn = _drawn(rolled, prices, weights, rng, civ=civ, value=_alone(rolled, prices))
+        drawn = replace(drawn, sure=what == "sure" and dry >= prices.item_certain_after)
         found.append(_regional(drawn, rolled, prices, what))
     return found

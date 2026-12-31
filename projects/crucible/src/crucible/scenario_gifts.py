@@ -6,6 +6,7 @@ from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[repo
 from crucible.battle import Battle, Player, population_of
 from crucible.civs.load import Catalogue, load
 from crucible.field import YOU, Field, Kind
+from crucible.give import elite
 from crucible.give.caps import capped
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command, Gift
@@ -30,6 +31,9 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
         found.append(Change(0, "cModResource", _REVEAL_ALLY, "cAttributeSet", 1))
     found += player.commands
     found += [command for effect in player.effects for command in commands(catalogue, effect)]
+    for each in player.effects:  # a research that your Civs opened for a borrowed unit would undo the switch-off
+        if each.do == "no_elite" and (form := catalogue.elite_of(each.on)):
+            found = elite.never(found, form)
     found.sort(key=lambda each: not _raises_a_research(each))  # so that every discount reaches what it adds
     if number == YOU:
         found += of_versions(catalogue, battle.pieces)

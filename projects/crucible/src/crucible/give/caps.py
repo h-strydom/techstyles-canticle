@@ -104,7 +104,7 @@ def _work(commands: Sequence[Command], caps: Caps) -> dict[int, float]:
     most |= dict.fromkeys(_traders(), 1 + caps.faster_trade / 100)
     found: dict[int, float] = {}
     works = str(ATTRIBUTES["work_rate"])
-    for each in (command for command in commands if isinstance(command, Change)):
+    for each in (command for command in commands if isinstance(command, Change) and not command.uncapped):
         if each.effect == "cMulAttribute" and each.what == works and each.target in most:
             found[each.target] = min(found.get(each.target, 1.0) * each.value, most[each.target])
     return found
@@ -177,6 +177,7 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
         elif (
             isinstance(command, Change)
             and command.value != 0
+            and not command.uncapped
             and (ends := _ends_of(command, caps, work, player=player))
         ):
             key = (command.effect, command.target, command.what)

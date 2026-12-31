@@ -23,9 +23,10 @@ from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
 # 1 was the first form, 2 that of the Glory Store, with civilizations kept another way, and 3 that of the feats,
-# with civilizations as in 1. 4 joins them.
-VERSION = 4
-READABLE = (1, 2, 3, VERSION)
+# with civilizations as in 1. 4 joins them. 5 is 4 with a run open, which a build of 4 could not play: it says so.
+VERSION = 5
+_WITHOUT_RUN = 4
+READABLE = (1, 2, 3, _WITHOUT_RUN, VERSION)
 _FIRST_FORM = (1, 3)  # their civilizations are converted, and no screen could change them
 
 
@@ -39,7 +40,8 @@ class Loaded:
 
 def stored(save: Save, *, later: bool = True) -> dict[str, object]:
     """Give all that the file of a save holds. Without `later`, without what this build does not know."""
-    return {"version": VERSION, **cast("dict[str, object]", plain(save, later=later))}
+    version = VERSION if save.run else _WITHOUT_RUN
+    return {"version": version, **cast("dict[str, object]", plain(save, later=later))}
 
 
 def write(save: Save, path: Path) -> None:

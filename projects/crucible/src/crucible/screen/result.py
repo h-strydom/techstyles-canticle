@@ -116,7 +116,7 @@ def _kings(before: Save, after: Save) -> tuple[str, ...]:
     return tuple(said)
 
 
-def _feats(before: Save, after: Save) -> tuple[str, ...]:
+def feats_said(before: Save, after: Save) -> tuple[str, ...]:
     """Give each feat that this result reached a line of its own."""
     return tuple(
         f"{each.feat.name}: {each.feat.says(each.need)}. {each.pay.amount} {_named(each.pay)}."
@@ -139,7 +139,7 @@ def ended(  # noqa: PLR0913 what a result is told from, each named
     `marks` say how far the next run is after it, and are none where nothing speaks of runs.
     """
     fallen, on_top = split(before.playing.enemies if before.playing else (), rewards)
-    reached = _feats(before, after)
+    reached = feats_said(before, after)
     more = (*_kings(before, after), *reached)
     if after.won > before.won:
         if marks and after.runs > before.runs:

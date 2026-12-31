@@ -34,6 +34,7 @@ class Effect:
     total: bool = False
     equal_ground: bool = False
     team: bool = False
+    uncapped: bool = False  # No cap cuts it: what it says is what it gives.
 
 
 @dataclass(frozen=True)

@@ -121,6 +121,10 @@ class Melee:
         """Give the save as it is now."""
         return self._save
 
+    def _shows_runs(self, save: Save) -> bool:
+        """Say whether the runs have a page. One that has begun, or left an item to pick, is never out of sight."""
+        return self._runs or bool(save.prizes) or bool(save.run and save.run.started)
+
     def _more(self) -> bool:
         """Say whether there is an item that a win could still bring."""
         return any(items.can_improve(each, self._save.owned) for each in self._items)
@@ -254,7 +258,7 @@ class Melee:
             notice=self._unwritten or self._notice,
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(self._difficulty),
-            wins=result.wins(self._save, self._prices) if self._runs else None,
+            wins=result.wins(self._save, self._prices) if self._shows_runs(self._save) else None,
             own=self._own(),
             board=self._cards.board(found, self._save.dry, items=self._more()) if found else None,
             empty="" if found else self._empty,
@@ -416,7 +420,7 @@ class Melee:
         after, rewards = progress.settle(before, found, self._prices, self._items)
         self._keep(after)
         self._fought = before.playing
-        marks = result.wins(after, self._prices) if self._runs else None
+        marks = result.wins(after, self._prices) if self._shows_runs(after) else None
         self._end = result.ended(before, after, rewards, marks, sample=self._sample, played=said.difficulty)
         return self._end
 

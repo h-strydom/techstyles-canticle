@@ -151,7 +151,12 @@ def as_played(save: Save, rules: Rules) -> tuple[Rolled, Yours, Changes]:
     theme = next((each for each in rules.themes if each.id == run.theme), None)
     found, changes = adjusted(battle, rules.pool, f"{run.seed}:{run.stage}", theme.civs if theme else ())
     worn = run.worn if run.started else _worn(save, rules)
+    offered = {each.id for each in rules.items}
+    listed = items.by_name(items.load())
+    gone = tuple(listed[name].name for name, _ in worn if name not in offered and name in listed)
+    worn = tuple((name, rarity) for name, rarity in worn if name in offered)
     mine = with_upgrades(yours(mixing, rules.stock), save)
+    changes = replace(changes, left_out=(*changes.left_out, *gone))
     return found, replace(mine, effects=items.effects_of(items.load(), worn)), changes
 
 
@@ -181,7 +186,7 @@ def claim(save: Save, place: int, rules: Rules) -> Save:
     """Take one of the items that wait at the end of a run. Without one that waits, nothing changes."""
     if not 0 <= place < len(save.prizes):
         return save
-    rewards, owned = which(save, [Reward("item", 1, item=save.prizes[place])], rules.items, 0)
+    rewards, owned = which(save, [Reward("item", 1, item=save.prizes[place], sure=True)], rules.items)
     return feats.paid(replace(paid_into(save, rewards), owned=owned, prizes=()))
 
 
@@ -224,7 +229,7 @@ def _cleared(save: Save, run: Run, item: Item, rules: Rules, rewards: list[Rewar
     count = rules.run.allowed(run.upgrades, "items")
     crowns = Reward("crowns", rules.run.crowns[item.difficulty])
     if count == 1:
-        drawn, owned = which(save, [*rewards, Reward("item", 1, item=item)], rules.items, len(rewards))
+        drawn, owned = which(save, [*rewards, Reward("item", 1, item=item, sure=True)], rules.items)
         rewards = [*drawn, crowns]
         return _ended(replace(paid_into(save, rewards), owned=owned)), rewards
     rewards.append(crowns)

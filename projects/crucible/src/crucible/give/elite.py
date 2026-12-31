@@ -8,7 +8,7 @@ loses the unit loses the research with it.
 from collections.abc import Iterable
 
 from crucible.civs.model import AGES, Elite
-from crucible.give.model import Change
+from crucible.give.model import Change, Command
 
 RESEARCH = "research"  # the research of the unit's own civilization is opened, at its usual price
 BY_ITSELF = "by itself"  # in the Imperial Age the script does what the research does, at no price
@@ -37,6 +37,12 @@ def given(elite: Elite, way: str = "") -> list[Change]:
     """Let a player train the unit and reach its Elite form."""
     trained = [Change(_CASTLE, "cEnableObject", unit, "cAttributeEnable", 0) for unit in elite.units]
     return trained + (_opened(elite) if (way or WAY) == RESEARCH else _done(elite))
+
+
+def never(commands: Iterable[Command], elite: Elite) -> list[Command]:
+    """Give the commands without those that lead to the Elite form, for who is to do without it."""
+    dropped: set[Command] = {*_opened(elite), *_done(elite)}
+    return [each for each in commands if each not in dropped]
 
 
 def taken(elite: Elite, forms: Iterable[int]) -> list[Change]:

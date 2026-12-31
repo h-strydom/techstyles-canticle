@@ -9,6 +9,7 @@ from typing import final
 from crucible.civs.load import load
 from crucible.give.later import own_units
 from crucible.maps.archetypes import ARCHETYPES
+from crucible.melee import items
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Kind, Rolled
 from crucible.melee.pool import Modifier
@@ -16,7 +17,7 @@ from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.progress import Result
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
-from crucible.melee.yours import Yours, yours
+from crucible.melee.yours import Yours, castle_units, yours
 from crucible.run import progress
 from crucible.run.deal import DIFFICULTY
 from crucible.run.lapsed import LapsedError
@@ -97,21 +98,21 @@ class RunTable:
         self._said = ""
         self._lock = threading.RLock()
 
-    def _gives(self, boon: Modifier, civ: str) -> str:
-        """Say what a wild boon gives. People's Guard names the resource of the unit of the civilization at hand."""
+    def _gives(self, boon: Modifier, mine: Yours) -> str:
+        """Say what a wild boon gives. People's Guard names the resource of the unit that your Castle trains."""
         if all(each.do != "peoples_guard" for each in boon.effects):
             return boon.gives
-        own = own_units(self._catalogue, civ)
+        own = castle_units(mine) or own_units(self._catalogue, mine.civ)
         costs = self._catalogue.costs.get("things", {})
         found = [each for each in ("food", "wood", "stone") if set(own) & set(costs.get(each, []))]
         return f"No gold cost: your unique unit, the gold is added to its {' or '.join(found) or 'food'}"
 
-    def _boon(self, chosen: Chosen, civ: str) -> RunBoon:
+    def _boon(self, chosen: Chosen, mine: Yours) -> RunBoon:
         boon, title = self._boons.get(chosen.id), titles().get(chosen.id)
         name, art_of = (title.title, title.art) if title else (chosen.name, ANY_ART)
         if boon is None or not boon.wild:  # a saved hand holds the words of its time: those of today are shown
             return RunBoon(name, boon.name if boon else chosen.name, "", wild=False, art=art_of)
-        return RunBoon(name, self._gives(boon, civ), boon.costs, wild=True, art=art_of)
+        return RunBoon(name, self._gives(boon, mine), boon.costs, wild=True, art=art_of)
 
     def _theme(self, theme: Theme, levels: dict[str, int]) -> RunTheme:
         offered = {each.id: each for each in self._rules.pool.modifiers}
@@ -168,12 +169,15 @@ class RunTable:
             won=place < run.stage,
         )
 
-    def _civ(self, save: Save) -> str:
+    def _mine(self, save: Save) -> Yours:
         run = save.run
-        return yours(run.mixing if run and run.started else save.mixing, self._rules.stock).civ
+        return yours(run.mixing if run and run.started else save.mixing, self._rules.stock)
+
+    def _brings_item(self, save: Save) -> bool:
+        return any(items.can_improve(each, save.owned) for each in self._rules.items)
 
     def _without(self, save: Save, why: str) -> RunPage:
-        civ = self._civ(save)
+        civ = self._mine(save).civ
         names = tuple(each.title() for each in DIFFICULTIES)
         return RunPage(
             self._sample,
@@ -195,6 +199,7 @@ class RunTable:
             "",
             "",
             len(save.prizes),
+            self._brings_item(save),
         )
 
     def _shown(self) -> RunPage:
@@ -203,10 +208,11 @@ class RunTable:
         if run is None:
             return self._without(save, self._said or f"No run is waiting. Every {self._wins()} wins open one.")
         theme = next(each for each in self._rules.themes if each.id == run.theme)
-        civ = self._civ(save)
+        mine = self._mine(save)
+        civ = mine.civ
         battles = tuple(self._battle(run, theme, place, each) for place, each in enumerate(run.battles))
         left = len(run.battles) - 1 - run.stage + run.more
-        offer = tuple(self._boon(each, civ) for each in run.cards)
+        offer = tuple(self._boon(each, mine) for each in run.cards)
         before = f"Battle {NUMERALS[run.stage - 1]} is won" if run.stage else f"Before battle {NUMERALS[0]}"
         title = f"{before}: pick a boon" if run.cards else ""
         traded = run.gone and run.picks and run.picks[-1].id == TRADE_IN  # on the pick that follows it only
@@ -229,7 +235,7 @@ class RunTable:
             difficulties=tuple(each.title() for each in DIFFICULTIES),
             difficulty=DIFFICULTIES.index(progress.next_difficulty(run)),
             fixed=run.started,
-            held=tuple(self._boon(each, civ) for each in run.picks),
+            held=tuple(self._boon(each, mine) for each in run.picks),
             slots=tuple(f"After {NUMERALS[place]}" for place in range(run.stage, len(run.battles) - 1))[: max(left, 0)],
             offer=offer,
             offer_title=title,
@@ -238,6 +244,7 @@ class RunTable:
             note=told if run.stage == 0 else f"{run.stage} of {len(run.battles)} won",
             action="Start the run" if not run.started else f"Play battle {NUMERALS[run.stage]}",
             prizes=len(save.prizes),
+            brings_item=self._brings_item(save),
         )
 
     def _wins(self) -> int:
@@ -387,6 +394,7 @@ class RunTable:
             lines = ("The run is over. What you won stays.",)
         else:
             lines = () if won else ("You have a life left, so the run goes on.",)
+        lines = (*lines, *result.feats_said(before, after))
         self._end = Match("won" if won else "lost", self._sample, title, lines, fallen, on_top)
         return self._end
 

@@ -92,9 +92,11 @@ function Below({ page, prepare }: { page: RunPage; prepare: () => void }): React
           <p>
             <img src={crown} alt="" /> Crowns
           </p>
-          <p>
-            <i className="reward-item" /> An item
-          </p>
+          {page.brings_item && (
+            <p>
+              <i className="reward-item" /> An item
+            </p>
+          )}
         </Card>
       </div>
     </>

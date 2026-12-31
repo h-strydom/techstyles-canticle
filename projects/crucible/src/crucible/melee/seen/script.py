@@ -4,14 +4,21 @@ The file has the form of the bench's: magic, version and mark, then records of l
 line -1 closes its stage. So `bench/result.py` reads it, and a file that is cut short gives only whole stages.
 """
 
+from collections.abc import Iterator, Mapping
+from itertools import islice
+
+from crucible.battle import population_of
 from crucible.bench.measures import AGE, ATTRIBUTE, AVAILABLE, COUNT, RESOURCE, TECH_COST, TECH_OFF, TECH_TIME
 from crucible.bench.reading import MAGIC, VERSION
 from crucible.civs.load import Catalogue
+from crucible.civs.model import Effect
+from crucible.field import YOU
+from crucible.give.caps import capped
 from crucible.give.commands import commands
-from crucible.give.model import Lasting
+from crucible.give.model import Command, Lasting
 from crucible.give.script import Start, moves
 from crucible.give.script import line as give_line
-from crucible.melee.pool import Pool
+from crucible.melee.pool import Modifier, Pool
 from crucible.melee.seen.plan import (
     AFTER,
     ALL_GONE,
@@ -22,6 +29,7 @@ from crucible.melee.seen.plan import (
     KINGS_GONE,
     MINUTE,
     PLAY,
+    Given,
     Plan,
     effects_for,
 )
@@ -111,6 +119,23 @@ def _play(found: Plan) -> list[str]:
     return [*text, *_close(), "}"]
 
 
+def _capped(
+    catalogue: Catalogue, modifiers: Mapping[str, Modifier], found: Plan
+) -> list[tuple[Given, tuple[Effect, ...], tuple[Effect, ...], list[Command]]]:
+    """Give each modifier of the match with its commands, cut as a battle cuts all that one player has."""
+    wanted = [(g, modifiers[g.id].effects * g.level) for g in found.given if not g.withheld]
+    written = [(g, each, effects_for(catalogue, found, g.player, each)) for g, each in wanted]
+    plain = [[c for effect in effects for c in commands(catalogue, effect)] for _, _, effects in written]
+    cut: dict[int, Iterator[Command]] = {}
+    for player in {g.player for g, _, _ in written}:
+        his = [c for (g, _, _), each in zip(written, plain, strict=True) if g.player == player for c in each]
+        cut[player] = iter(capped(his, player=player == YOU, population=population_of(player)))
+    return [
+        (g, each, effects, list(islice(cut[g.player], len(of))))
+        for (g, each, effects), of in zip(written, plain, strict=True)
+    ]
+
+
 def _gifts(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Start]) -> list[str]:
     """Give one function for each modifier and level, for any player, and the function that gives all of them.
 
@@ -122,13 +147,11 @@ def _gifts(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Star
     made: set[str] = set()
     how: set[str] = set()
     units = 0
-    for each in (g for g in found.given if not g.withheld):
-        written = modifiers[each.id].effects * each.level
-        effects = effects_for(catalogue, found, each.player, written)
-        given = [command for effect in effects for command in commands(catalogue, effect)]
+    for each, written, effects, given in _capped(catalogue, modifiers, found):
         how |= {command.how for command in given if isinstance(command, Lasting)}
         # What names a player, or what is written out for his civilization, is his alone.
         his = any(effect.do == "start_units" for effect in effects) or effects != written
+        his = his or given != [command for effect in effects for command in commands(catalogue, effect)]
         name = f"seenGive_{each.id}_{each.level}" + (f"_for{each.player}" if his else "")
         calls.append(f"    {name}({each.player});")
         if name in made:
