@@ -26,8 +26,8 @@ BARRACKS, RANGE, SIEGE_WORKSHOP, STORAGE_PIT, GRANARY, ACADEMY = 12, 87, 49, 103
 VARIANTS = ("plain", "siege", "defenders", "hoplites", "gap", "beside")
 GAP = range(WEST + 4, WEST + 7)  # Tiles of the north side that are open in `gap`, beside the corner that waves reach.
 # What a wave hits with the way open, beside pieces that it could turn to: a tower in the line at the edge of the gap,
-# and a House outside the wall.
-IN_LINE, OUTSIDE = (GAP.start - 1, NORTH), (WEST + 12, NORTH - 2)
+# and a House outside the west wall, on the side that the waves come from.
+IN_LINE, OUTSIDE = (GAP.start - 1, NORTH), (WEST - 3, NORTH + 2)
 
 
 def _wall() -> Iterator[tuple[int, int]]:

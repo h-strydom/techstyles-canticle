@@ -180,6 +180,7 @@
     "3": {
       "town": {"forages": true, "villagers": 8, "gather": [60, 40, 0, 0], "builds": {"Barracks": 1}, "ages": {}},
       "trains": {"Clubman": 10},
+      "on_hard": {"ages": ["Tool Age"], "researches": ["Battle Axe"], "builds": {"Archery Range": 1}, "trains": {"Bowman": 7}},
       "guards": 3,
       "attack": {"first": 16, "pause": 6, "size": [2, 6], "grows": 1, "at": ["buildings"]}
     },

@@ -8,6 +8,7 @@ It does not find a place for the building. In the game it gave one House more, a
 """
 
 import re
+from collections.abc import Sequence
 
 from ror_missions.our_scripts import Rules
 
@@ -18,22 +19,28 @@ SINCE = 200  # From here on one goal for each kind: the last second at which not
 KINDS = (12, 45, 49, 50, 68, 70, 79, 84, 87, 101, 103, 104, 109, 209, 276, 562)
 
 
-def clearing(script: str) -> str:
-    """Return the rules for every kind of building that the script orders. They need `gl-time`."""
+def clearing(script: str, *, before: str = "", only: Sequence[str] = ()) -> str:
+    """Return the rules for every kind of building that the script orders. They need `gl-time`.
+
+    A part behind another one gives that one as `before`, whose kinds are cleared already, and in `only` what has to
+    hold before its own rules run.
+    """
     names = {str(found[1]): str(found[2]) for found in re.finditer(r"\(defconst (\S+) (\d+)\)", script)}
     orders = (str(found[1]) for found in re.finditer(r"\((?:build|up-build [^()]*? c:) ([\w-]+)\)", script))
-    kinds = sorted({int(names.get(kind, kind)) for kind in orders})
+    ordered = {int(names.get(kind, kind)) for kind in orders}
+    kinds = sorted(kind for kind in ordered if f"(defconst gl-placing-{kind} " not in before)
     if not kinds:
         return ""
     rules = Rules()
-    rules.constant("gl-hung", HUNG)
+    if "(defconst gl-hung " not in before:
+        rules.constant("gl-hung", HUNG)
     for kind in kinds:
         since, waits = f"gl-placing-{kind}", f"up-pending-placement c: {kind}"
         rules.constant(since, SINCE + KINDS.index(kind))  # A new kind belongs in KINDS.
-        rules.rule([f"not ({waits})"], [f"up-modify-goal {since} g:= gl-time"])
-        rules.rule(["true"], ["up-modify-goal gl-hung g:= gl-time", f"up-modify-goal gl-hung g:- {since}"])
+        rules.rule([*only, f"not ({waits})"], [f"up-modify-goal {since} g:= gl-time"])
+        rules.rule([*only, "true"], ["up-modify-goal gl-hung g:= gl-time", f"up-modify-goal gl-hung g:- {since}"])
         rules.rule(
-            [waits, f"up-compare-goal gl-hung c:>= {PATIENCE}"],
+            [*only, waits, f"up-compare-goal gl-hung c:>= {PATIENCE}"],
             [f"up-reset-placement c: {kind}", f"up-modify-goal {since} g:= gl-time"],
         )
     return "\n".join(rules.lines).strip("\n") + "\n"

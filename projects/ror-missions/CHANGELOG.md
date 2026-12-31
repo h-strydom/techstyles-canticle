@@ -20,6 +20,10 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+### Fixed
+
+- A new wave forgets that the last one stood still or found nobody.
+
 ## 1214 - 2026-12-31
 
 ### Added

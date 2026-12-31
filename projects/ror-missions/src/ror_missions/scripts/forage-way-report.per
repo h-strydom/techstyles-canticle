@@ -1,0 +1,34 @@
+; The chat of one opponent on the map of forage_ways.py, every 15 seconds: his food, how many of his villagers stand
+; within 6 tiles of the bushes, and how many do nothing (object-data-action -1). No mission runs this.
+(defconst gl-rep-food 481)
+(defconst gl-rep-near-x 484)  ; 485
+
+(defrule
+    (true)
+=>
+    (set-goal gl-rep-near-x bush-x)
+    (set-goal 485 bush-y)
+    (up-chat-data-to-all "ready=%d" c: 1)
+    (enable-timer 40 15)
+    (disable-self)
+)
+
+(defrule
+    (timer-triggered 40)
+=>
+    (up-get-fact food-amount 0 gl-rep-food)
+    (up-chat-data-to-all "food=%d" g: gl-rep-food)
+    (up-full-reset-search)
+    (up-find-local c: villager-class c: 40)
+    (up-set-target-point gl-rep-near-x)
+    (up-remove-objects search-local object-data-distance c:> 6)
+    (up-get-search-state gl-found)
+    (up-chat-data-to-all "near=%d" g: gl-found)
+    (up-full-reset-search)
+    (up-find-local c: villager-class c: 40)
+    (up-remove-objects search-local object-data-action != -1)
+    (up-get-search-state gl-found)
+    (up-chat-data-to-all "idle=%d" g: gl-found)
+    (disable-timer 40)
+    (enable-timer 40 15)
+)

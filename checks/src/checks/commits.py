@@ -53,8 +53,9 @@ def check_fix(message: str, changes: Iterable[Change], place: str) -> Iterator[P
 
 
 def changes_of(repository: Path, commit: str) -> tuple[Change, ...]:
-    """Return what one commit changed."""
-    return read_changes(git(repository, "show", "--no-renames", "--raw", "--no-abbrev", "--format=", commit))
+    """Return what one commit changed. Without the parent to compare with, git prints a merge in another form."""
+    form = ("--no-renames", "--raw", "--no-abbrev", "--diff-merges=first-parent", "--format=")
+    return read_changes(git(repository, "show", *form, commit))
 
 
 def check(context: Context) -> Iterator[Problem]:

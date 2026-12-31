@@ -6,11 +6,10 @@ one for each three men.
 
 import re
 from dataclasses import dataclass, field
-from typing import cast
 
 import pytest
 from mission_reading import MISSIONS
-from rule_facts import COMPARE, of_goals
+from rule_facts import COMPARE, of_goals, sides
 
 from ror_missions.kept import load
 from ror_missions.opponents import script_for
@@ -29,10 +28,7 @@ def _script(mission: str, number: int) -> str:
 def _rules(text: str) -> list[tuple[list[str], list[str]]]:
     found: list[tuple[list[str], list[str]]] = []
     for rule in text.split("(defrule")[1:]:
-        facts, actions = (
-            cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", side, re.MULTILINE))
-            for side in rule.split("\n)")[0].split("=>")
-        )
+        facts, actions = sides(rule)
         found.append((facts, actions))
     return found
 
