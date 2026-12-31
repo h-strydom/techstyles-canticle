@@ -38,7 +38,6 @@ KEEPERS: dict[str, Thing] = {
 DONE = [
     ("reign-of-the-hittites-3", 2),
     ("reign-of-the-hittites-3", 3),
-    ("the-rise-of-rome-3", 3),
     ("ave-caesar-1", 2),
     ("imperium-romanum-4", 2),
     ("the-first-punic-war-2", 2),
