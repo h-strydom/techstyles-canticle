@@ -8,8 +8,7 @@ kept under another name, and the player starts anew.
 import json
 import os
 import tempfile
-from dataclasses import asdict, dataclass, replace
-from enum import Enum
+from dataclasses import dataclass
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
@@ -17,7 +16,7 @@ from crucible.melee.fought_stored import StoredFought, StoredItem, StoredTaken, 
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
-from crucible.melee.unknown import put_back, set_aside
+from crucible.melee.unknown import carried, plain
 from crucible.mixing.model import FIRST
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
@@ -37,24 +36,9 @@ class Loaded:
     said: str = ""
 
 
-def _plain(value: object) -> str:
-    if isinstance(value, Enum):
-        return str(cast("object", value.value))
-    raise TypeError(f"{value!r} cannot be written.")
-
-
-def _known(save: Save) -> dict[str, object]:
-    """Give the save as this build writes it, without its version and without what it does not know."""
-    raw = asdict(save)
-    del raw["unknown"]
-    return cast("dict[str, object]", json.loads(json.dumps(raw, default=_plain)))
-
-
-def stored(save: Save) -> dict[str, object]:
-    """Give all that the file of a save holds."""
-    known = _known(save)
-    whole = put_back(known, save.unknown) if save.unknown else known
-    return {"version": VERSION, **cast("dict[str, object]", whole)}
+def stored(save: Save, *, later: bool = True) -> dict[str, object]:
+    """Give all that the file of a save holds. Without `later`, without what this build does not know."""
+    return {"version": VERSION, **cast("dict[str, object]", plain(save, later=later))}
 
 
 def write(save: Save, path: Path) -> None:
@@ -150,8 +134,7 @@ def parse(content: bytes) -> Save:
     if not isinstance(raw, dict):
         raise TypeError("No save.")
     found = in_todays_form(cast("dict[str, object]", raw))
-    save = _save(cast("_Save", cast("object", found)))
-    return replace(save, unknown=set_aside(found, _known(save)))
+    return carried(found, _save(cast("_Save", cast("object", found))))
 
 
 def in_todays_form(raw: dict[str, object]) -> dict[str, object]:

@@ -4,6 +4,7 @@ from dataclasses import dataclass
 from enum import Enum
 
 from crucible.goals import CONQUER
+from crucible.record import Record
 
 
 class Side(Enum):
@@ -23,7 +24,7 @@ class Kind(Enum):
 
 
 @dataclass(frozen=True)
-class Chosen:
+class Chosen(Record):
     """A modifier as it was rolled. It keeps its points, so that the pay is the one of the estimate.
 
     Points of a Boon are help for you, points of a Curse make the battle harder. Those of a Global may do either:
@@ -37,7 +38,7 @@ class Chosen:
 
 
 @dataclass(frozen=True)
-class Enemy:
+class Enemy(Record):
     """One computer player against you, and what only it gets."""
 
     civ: str
@@ -45,7 +46,7 @@ class Enemy:
 
 
 @dataclass(frozen=True)
-class Item:
+class Item(Record):
     """An item that was found. There are no items yet, so it keeps what one will follow from."""
 
     seed: int
@@ -65,7 +66,7 @@ class Setup:
 
 
 @dataclass(frozen=True)
-class Rolled:
+class Rolled(Record):
     """One battle. `seed` is what the rest of it, such as the map, follows from; `number` tells it from all others."""
 
     number: int

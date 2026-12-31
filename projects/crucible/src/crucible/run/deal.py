@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 
 from crucible.melee.curses import chosen
-from crucible.melee.model import Enemy, Rolled, Setup, Side
+from crucible.melee.model import Rolled, Setup, Side
 from crucible.melee.pool import Modifier, Opponent
 from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.worth import worth
@@ -48,7 +48,7 @@ def _bossed(found: Rolled, rules: Rules, seen: dict[str, Opponent], rng: random.
     curse = next(each for each in rules.pool.modifiers if each.id == boss.curse)
     own = (chosen(curse), *(each for each in his.curses if each.id != boss.curse))
     others = tuple(each for each in found.enemies if each is not his)
-    return replace(found, enemies=(Enemy(his.civ, own), *others), goal=boss.goal), boss
+    return replace(found, enemies=(replace(his, curses=own), *others), goal=boss.goal), boss
 
 
 def _candidates(rules: Rules, rung: Rung, number: int, used: set[str], rng: random.Random) -> list[tuple[Rolled, str]]:

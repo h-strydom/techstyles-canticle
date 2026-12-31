@@ -8,11 +8,12 @@ from dataclasses import dataclass
 
 from crucible.melee.model import Rolled
 from crucible.melee.pay import Reward
+from crucible.record import Record
 from crucible.report import Tally
 
 
 @dataclass(frozen=True)
-class Swapped:
+class Swapped(Record):
     """A slot of your civilization that did not hold its own piece in Normal."""
 
     base: str  # the own piece, which names the slot
@@ -21,7 +22,7 @@ class Swapped:
 
 
 @dataclass(frozen=True)
-class Taken:
+class Taken(Record):
     """What a battle had besides its roll, as it was taken into the game."""
 
     civ: str = ""  # yours
@@ -30,7 +31,7 @@ class Taken:
 
 
 @dataclass(frozen=True)
-class Fought:
+class Fought(Record):
     """One battle that has its result."""
 
     rolled: Rolled  # enemies, ally, goal, curses, boons, and the difficulty and Potential that were played

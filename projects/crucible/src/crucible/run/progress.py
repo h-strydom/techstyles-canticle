@@ -72,7 +72,7 @@ def _own_civilization(mixing: Mixing) -> Mixing:
         key: VERSIONS[min(VERSIONS.index(version), finest)] if key in borrowed else version
         for key, version in mixing.raised.items()
     }
-    return Mixing(civ=civ, mixes=(mix,), raised=raised)
+    return replace(mixing, civ=civ, mixes=(mix,), raised=raised, beaten={}, unlocked=(), main="")
 
 
 def play(save: Save) -> Save:

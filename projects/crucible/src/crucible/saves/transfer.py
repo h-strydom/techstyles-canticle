@@ -135,7 +135,7 @@ def _refusal(raw: object) -> str:
         return NEWER
     if version not in save_file.READABLE:
         return NOT_A_SAVE
-    return "" if _sane(cast("object", raw)) else DAMAGED
+    return ""
 
 
 def _modifiers(found: tuple[Chosen, ...], lowest: int) -> bool:
@@ -183,7 +183,10 @@ def _checked(content: bytes) -> Save:
         refused = _refusal(raw)
         save = None if refused else save_file.parse(content)
         given = save_file.in_todays_form(cast("dict[str, object]", raw)) if save else {}
-        if save and not _same(given, cast("object", json.loads(_written(save)))):
+        # A later build may hold anything where this one knows nothing, so only what is known is held to its form.
+        if save and not (
+            _sane(save_file.stored(save, later=False)) and _same(given, cast("object", json.loads(_written(save))))
+        ):
             refused = DAMAGED
     except save_file.DAMAGE as error:
         raise RefusedError(DAMAGED) from error

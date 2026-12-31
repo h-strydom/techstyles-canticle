@@ -3,11 +3,13 @@
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 
+from crucible.record import Record
+
 FIRST = "Britons"  # what everybody starts with
 
 
 @dataclass(frozen=True)
-class Swap:
+class Swap(Record):
     """A piece that stands in the slot of one of the civilization's own pieces."""
 
     base: str  # the key of the own piece, which names the slot
@@ -15,7 +17,7 @@ class Swap:
 
 
 @dataclass(frozen=True)
-class Moved:
+class Moved(Record):
     """A unique technology slot that is researched in another age than its piece says."""
 
     base: str
@@ -23,7 +25,7 @@ class Moved:
 
 
 @dataclass(frozen=True)
-class Mix:
+class Mix(Record):
     """The player's version of a civilization. `swaps` are in the order in which they were put in."""
 
     civ: str
@@ -32,7 +34,7 @@ class Mix:
 
 
 @dataclass(frozen=True)
-class Mixing:
+class Mixing(Record):
     """All that the save keeps of the player's civilizations.
 
     There is one version of each civilization. `raised` holds the best version of a piece that he improved, `beaten`

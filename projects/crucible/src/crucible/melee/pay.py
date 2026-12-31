@@ -16,10 +16,11 @@ from crucible.civs.origins import origins
 from crucible.melee.model import Item, Rolled
 from crucible.melee.prices import Prices
 from crucible.melee.worth import worth
+from crucible.record import Record
 
 
 @dataclass(frozen=True)
-class Reward:
+class Reward(Record):
     """So much of one thing. Shards are of one civilization, and those of kind `region` of one region."""
 
     kind: str

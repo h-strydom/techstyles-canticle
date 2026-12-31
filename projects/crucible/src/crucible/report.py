@@ -21,6 +21,7 @@ from enum import Enum
 from importlib.resources import files
 from typing import cast
 
+from crucible.record import Record
 from crucible.report_numbers import COURSE, MINUTES, NAMES, reading
 
 MAGIC, VERSION = 7341, 7  # The old Crucible wrote version 1.
@@ -53,7 +54,7 @@ class Outcome(Enum):
 
 
 @dataclass(frozen=True)
-class Tally:
+class Tally(Record):
     """What one player did in a battle. A name that is missing was not recorded, which does not say 0.
 
     `course` holds, under each name of COURSE, one value for each minute from the start, or None for a minute in which

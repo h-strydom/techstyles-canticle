@@ -6,11 +6,12 @@ from dataclasses import dataclass, field
 from crucible.melee.fought import Fought, Taken
 from crucible.melee.model import Item, Rolled
 from crucible.mixing.model import Mixing
+from crucible.record import Record
 from crucible.run.model import Run
 
 
 @dataclass(frozen=True)
-class Save:
+class Save(Record):
     """All of it. A change gives a new value, so that the file is written from one whole state."""
 
     rolls: int = 0  # how many battles were rolled, which numbers the next one
@@ -35,5 +36,3 @@ class Save:
     name: str = ""  # what the player calls this save; without one it goes by its civilization
     played: str = ""  # when it was last opened, in UTC as ISO 8601, or never
     battles: tuple[Fought, ...] = ()  # all that have a result, the oldest first; never cut
-    # What the file held that this build does not know. It is written back as it was.
-    unknown: Mapping[str, object] = field(default_factory=dict[str, object])

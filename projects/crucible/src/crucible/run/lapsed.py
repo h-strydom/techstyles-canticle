@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
 from crucible.goals import CONQUER
-from crucible.melee.model import Chosen, Enemy, Rolled
+from crucible.melee.model import Chosen, Rolled
 from crucible.melee.pool import Modifier, Opponent, Pool
 
 
@@ -49,7 +49,7 @@ def _stand_ins(found: Rolled, pool: Pool, seed: str) -> tuple[Rolled, tuple[tupl
         stood.append((civ, chosen))
         return chosen
 
-    enemies = tuple(Enemy(standing(each.civ, each.curses), each.curses) for each in found.enemies)
+    enemies = tuple(replace(each, civ=standing(each.civ, each.curses)) for each in found.enemies)
     ally = standing(found.ally, ()) if found.ally else ""
     return replace(found, enemies=enemies, ally=ally), tuple(stood)
 
@@ -87,6 +87,6 @@ def adjusted(found: Rolled, pool: Pool, seed: str) -> tuple[Rolled, Changes]:
         goal=goal,
         globals=kept(found.globals, computers),
         boons=kept(found.boons, ()),
-        enemies=tuple(Enemy(each.civ, kept(each.curses, (each.civ,))) for each in found.enemies),
+        enemies=tuple(replace(each, curses=kept(each.curses, (each.civ,))) for each in found.enemies),
     )
     return battle, Changes(tuple(dict.fromkeys(left)), stood)

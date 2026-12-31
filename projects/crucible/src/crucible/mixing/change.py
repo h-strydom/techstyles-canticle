@@ -134,7 +134,8 @@ def set_age(save: Save, stock: Stock, have: Have, base: str, age: str) -> Save:
     mix = save.mixing.of(save.mixing.civ)
     moved = tuple(each for each in mix.moved if each.base != base)
     if age != slot.piece.age:
-        moved = (*moved, Moved(base, age))
+        before = next((each for each in mix.moved if each.base == base), Moved(base, age))
+        moved = (*moved, replace(before, age=age))  # what a later build keeps of it stays
     return _kept(save, replace(mix, moved=moved))
 
 
