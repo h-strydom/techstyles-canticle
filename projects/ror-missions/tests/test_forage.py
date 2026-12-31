@@ -1,29 +1,24 @@
-"""A town on Hard that has eaten what lies beside it, and may not farm, goes for food farther away (#4353).
+"""A town that has eaten what lies beside it, and may not farm, goes for food farther away (#4353).
 
-The rules of its script run here on a model of its food and of what it has seen. The model of script_model has no food.
+The rules of its script run here on a model of its town (forage_model.py).
 """
 
 import math
-import re
-from dataclasses import dataclass, field
 from functools import cache
-from typing import cast
+from itertools import pairwise
 
 import pytest
-from rule_facts import COMPARE, of_goals
+from forage_model import BUSH, FISH, Food, Town, Villager
+from mission_reading import MISSIONS
 
-from ror_missions.kept import KEPT, all_missions, load
-from ror_missions.layout import short_name
+from ror_missions.kept import load
 from ror_missions.names import object_name
 from ror_missions.opponents import script_for
 from ror_missions.settings import all_settings, rome_id
 
-MISSIONS = {short_name(mission): mission for mission in all_missions(KEPT)}
 FORAGERS = [("glory-of-greece-1", 3), ("glory-of-greece-1", 4)]
-HARD, MODERATE, STANDARD = 1, 2, 3
-SEARCHES = ("up-full-reset", "up-find", "up-filter", "up-clean", "up-remove", "up-get-search-state")
-SHORE_FISH, SALMON, TUNA, WHALE = (rome_id(name) for name in ("Shore Fish", "Salmon", "Tuna", "Whale"))
-BUSHES = (rome_id("Berry Bush"),) * 3
+HARD, MODERATE, EASY = 1, 2, 3
+SALMON, TUNA, WHALE = (str(rome_id(name)) for name in ("Salmon", "Tuna", "Whale"))
 
 
 @cache
@@ -31,155 +26,119 @@ def _script(mission: str, number: int) -> str:
     return script_for(load(MISSIONS[mission]), mission, number)
 
 
-def _rules(text: str) -> list[tuple[list[str], list[str]]]:
-    found: list[tuple[list[str], list[str]]] = []
-    for rule in text.split("(defrule")[1:]:
-        body = rule.split("\n)")[0]
-        if "gl-forage" in body or "food-amount 0 gl-goal-x" in body:
-            facts, actions = (
-                cast("list[str]", re.findall(r"^\s*\((.*)\)\s*$", part, re.MULTILINE)) for part in body.split("=>")
-            )
-            found.append((facts, actions))
-    return found
+def _town(mission: str, number: int, *things: tuple[str, int, int], level: int = HARD, food: int = 15) -> Town:
+    """Give the town, with what lies so many tiles from its Town Center, unseen if more than four."""
+    original = load(MISSIONS[mission])
+    (center,) = (e for e in original.players[number - 1].objects if object_name(e.kind) == "Town Center")
+    home = (int(center.x), int(center.y))
+    town = Town(_script(mission, number), home, level=level, food=food)
+    town.things = [Food(kind, (home[0] + x, home[1] + y)) for kind, x, y in things]
+    return town
 
 
-@dataclass
-class _Town:
-    level: int
-    food: int
-    seen: tuple[int, ...] = ()  # The kinds of the things with food that he has seen within reach.
-    left_out: set[int] = field(default_factory=set)  # The kinds that the search of the moment drops.
-    wood: int = 1000
-    time: int = 0
-    goals: dict[str, int] = field(default_factory=dict)
-    off: set[int] = field(default_factory=set)
-    gathered: list[int] = field(default_factory=list)  # The seconds at which villagers were sent to food.
-    walked: list[tuple[int, tuple[int, int]]] = field(default_factory=list)
-
-    def _value(self, word: str) -> int:
-        if word == "gl-time":
-            return self.time
-        return self.goals.get(word, 0) if word.startswith("gl-") else int(word)
-
-    def _true(self, fact: str) -> bool:
-        words = fact.split()
-        if (held := of_goals(words, self._value)) is not None:
-            return held
-        match words:
-            case ["difficulty", how, value]:
-                return COMPARE[how](self.level, int(value))
-            case ["food-amount", how, value]:
-                return COMPARE[how](self.food, int(value))
-            case ["wood-amount", how, value]:
-                return COMPARE[how](self.wood, int(value))
-            case ["unit-type-count-total", _, how, value]:
-                return COMPARE[how](8, int(value))
-            case _:
-                raise ValueError(fact)
-
-    def _goal(self, words: list[str]) -> None:
-        match words:
-            case ["up-modify-goal", name, "c:+", value]:
-                self.goals[name] += int(value)
-            case ["up-modify-goal", name, "c:mod", value]:
-                self.goals[name] %= int(value)
-            case ["set-goal", name, value] | ["up-modify-goal", name, "g:=", value]:
-                self.goals[name] = self._value(value)
-            case _:
-                raise ValueError(words)
-
-    def _search(self, words: list[str]) -> None:
-        match words:
-            case ["up-get-search-state", name]:
-                assert name == "gl-found"
-                self.goals["gl-found-others"] = sum(kind not in self.left_out for kind in self.seen)
-            case ["up-full-reset-search"]:
-                self.left_out.clear()
-            case ["up-remove-objects", "2", "1", "==", kind]:  # Of the others, by the id of the thing.
-                self.left_out.add(int(kind))
-            case _:
-                pass
-
-    def _do(self, action: str, rule: int) -> None:
-        words = action.split()
-        match words:
-            case ["set-goal" | "up-modify-goal", *_]:
-                self._goal(words)
-            case ["up-get-fact", "food-amount", _, name]:
-                self.goals[name] = self.food
-            case [search, *_] if search.startswith(SEARCHES):
-                self._search(words)
-            case ["up-target-objects", "0", *_]:  # At the list of the search. 1 is at what was chosen last.
-                self.gathered.append(self.time)
-            case ["up-target-point", name, *_]:
-                assert name == "gl-goal-x"
-                self.walked.append((self.time, (self.goals["gl-goal-x"], self.goals["gl-goal-y"])))
-            case ["disable-self"]:
-                self.off.add(rule)
-            case ["up-set-target-point", "gl-home-x"]:
-                pass
-            case _:
-                raise ValueError(action)
-
-    def run(self, text: str, until: int, income: int = 0) -> None:
-        rules = _rules(text)
-        assert rules
-        while self.time < until:
-            self.food += income
-            for place, (facts, actions) in enumerate(rules):
-                if place not in self.off and all(self._true(fact) for fact in facts):
-                    for action in actions:
-                        self._do(action, place)
-            self.time += 1
+def _seen(town: Town) -> Town:
+    for thing in town.things:
+        thing.seen = True
+    return town
 
 
 @pytest.mark.parametrize(("mission", "number"), FORAGERS)
 def test_a_town_without_food_sends_villagers_to_food_that_it_has_seen(mission: str, number: int) -> None:
-    town = _Town(HARD, food=15, seen=BUSHES)
-    town.run(_script(mission, number), 300)
+    town = _seen(_town(mission, number, (BUSH, 8, 0)))
+    town.run(300)
     assert town.gathered
-    assert 100 <= town.gathered[0] <= 150  # After about two minutes without any.
+    assert 100 <= town.gathered[0][0] <= 150  # After about two minutes without any.
+    # Nobody looks for food in place of what was seen: only when a minute has brought nothing.
+    assert not [time for time, _, _ in town.walked if time < town.gathered[0][0] + 50]
+
+
+@pytest.mark.parametrize(("mission", "number"), FORAGERS)
+def test_food_far_away_that_nobody_has_seen_is_found_past_water(mission: str, number: int) -> None:
+    town = _town(mission, number, (BUSH, -20, -20))
+    east, south = (int(n) for n in town.home)
+    town.water = {(east + x, south + y) for x in range(8, 13) for y in range(-6, 7)}  # East, first.
+    town.run(120 + 600)
+    assert town.gathered
+    assert math.dist(town.gathered[0][1], town.home) > 25
+
+
+@pytest.mark.parametrize(("mission", "number"), FORAGERS)
+def test_the_one_who_looks_gets_a_new_place_in_time_and_never_the_same_twice(mission: str, number: int) -> None:
+    town = _town(mission, number)
+    town.run(900)
+    assert town.walked
+    times = [time for time, _, _ in town.walked]
+    assert max(later - earlier for earlier, later in pairwise(times)) <= 60
+    places = [place for _, _, place in town.walked]
+    assert all(one != other for one, other in pairwise(places))
+    size = load(MISSIONS[mission]).width
+    assert all(0 <= x < size and 0 <= y < size and math.dist((x, y), town.home) <= 40 for x, y in places)
+
+
+@pytest.mark.parametrize("way", [(20, -20), (-20, -20), (0, -28)])
+def test_food_at_the_end_of_any_way_is_found(way: tuple[int, int]) -> None:
+    town = _town(*FORAGERS[0], (BUSH, *way))
+    town.run(1200)
+    assert town.gathered
+
+
+@pytest.mark.parametrize(("mission", "number"), FORAGERS)
+def test_two_look_where_many_stand_idle(mission: str, number: int) -> None:
+    town = _town(mission, number)
+    town.villagers = [Villager((town.home[0] + 2, town.home[1]), idle=True) for _ in range(8)]
+    town.run(150)
+    first = {who for time, who, _ in town.walked if time == town.walked[0][0]}
+    assert len(first) == 2
+
+
+@pytest.mark.parametrize(("mission", "number"), FORAGERS)
+def test_food_far_from_where_it_is_brought_gets_a_place_to_bring_it_beside_it(mission: str, number: int) -> None:
+    far = _seen(_town(mission, number, (BUSH, -28, 0)))
+    far.run(400)
+    stores = [at for name, at in far.buildings if name != "center"]
+    assert stores
+    assert all(math.dist(at, far.things[0].at) <= 10 for at in stores)
+    assert len(stores) == 1
+    near = _seen(_town(mission, number, (BUSH, 7, 0)))
+    near.run(400)
+    assert [name for name, _ in near.buildings] == ["center"]
+
+
+@pytest.mark.parametrize(("mission", "number"), FORAGERS)
+def test_a_town_whose_food_comes_in_stays_at_home(mission: str, number: int) -> None:
+    town = _seen(_town(mission, number, (BUSH, 8, 0)))
+    town.run(600, income=1)
+    assert not town.gathered
     assert not town.walked
 
 
-@pytest.mark.parametrize(("mission", "number"), FORAGERS)
-def test_a_town_that_has_seen_no_food_looks_around_farther_and_farther(mission: str, number: int) -> None:
-    town = _Town(HARD, food=15)
-    town.run(_script(mission, number), 900)
-    (center,) = (
-        each for each in load(MISSIONS[mission]).players[number - 1].objects if object_name(each.kind) == "Town Center"
-    )
-    places = [place for _, place in town.walked]
-    assert len(set(places)) >= 4
-    size = load(MISSIONS[mission]).width
-    assert all(0 <= x < size and 0 <= y < size for x, y in places)
-    assert all(math.dist(place, (center.x, center.y)) <= 32 for place in places)
-    assert not town.gathered
-
-
-@pytest.mark.parametrize(("mission", "number"), FORAGERS)
-def test_a_town_whose_food_comes_in_or_that_is_not_on_hard_stays_at_home(mission: str, number: int) -> None:
-    script = _script(mission, number)
-    for town, income in (
-        (_Town(HARD, food=15, seen=BUSHES), 1),
-        (_Town(MODERATE, 15, BUSHES), 0),
-        (_Town(STANDARD, 15, BUSHES), 0),
-    ):
-        town.run(script, 600, income=income)
-        assert not town.gathered
-        assert not town.walked
+@pytest.mark.parametrize("level", [MODERATE, EASY])
+def test_below_hard_a_town_goes_only_when_it_starves(level: int) -> None:
+    fed = _seen(_town(*FORAGERS[0], (BUSH, 8, 0), level=level, food=60))  # Enough for a villager.
+    fed.run(900)
+    assert not fed.gathered
+    starved = _seen(_town(*FORAGERS[0], (BUSH, 8, 0), level=level, food=15))
+    starved.run(900)
+    assert starved.gathered
+    assert starved.gathered[0][0] >= 300
 
 
 @pytest.mark.parametrize(("mission", "number"), FORAGERS)
 def test_fish_in_deep_water_is_no_food_for_a_villager_and_fish_at_the_shore_is(mission: str, number: int) -> None:
-    script = _script(mission, number)
-    deep = _Town(HARD, food=15, seen=(SALMON, TUNA, WHALE))
-    deep.run(script, 300)
+    deep = _seen(_town(mission, number, (SALMON, 8, 0), (TUNA, 9, 0), (WHALE, 10, 0)))
+    deep.run(300)
     assert not deep.gathered
     assert deep.walked
-    shore = _Town(HARD, food=15, seen=(SALMON, SHORE_FISH))
-    shore.run(script, 300)
+    shore = _seen(_town(mission, number, (SALMON, 8, 0), (FISH, 9, 0)))
+    shore.run(300)
     assert shore.gathered
+
+
+@pytest.mark.parametrize(("mission", "number"), FORAGERS)
+def test_looking_for_food_leaves_the_goal_of_the_waves_alone(mission: str, number: int) -> None:
+    town = _town(mission, number)
+    town.run(300)
+    assert (town.goals["gl-goal-x"], town.goals["gl-goal-y"]) == (7, 7)
 
 
 def test_no_other_town_goes_foraging() -> None:

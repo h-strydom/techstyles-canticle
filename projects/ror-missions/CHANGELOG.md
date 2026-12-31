@@ -28,6 +28,7 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 - All missions: no small plants stand on the faces and top edges of cliffs.
 - Claiming Territory: on Hard the Danaans reach the Tool Age and train up to 7 Bowmen.
+- Claiming Territory: on Hard the Danaans and Achaeans search farther for food and build beside it.
 - The extra damage of Horse Archers and Composite Bowmen to buildings is only in The Canyon of Death.
 - A beaten enemy without a Dock is not kept in the game by fishing or trade ships.
 - Fujiwara Revolts: each kind of building to destroy has its own objective and counter.
