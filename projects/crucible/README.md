@@ -165,7 +165,7 @@ uv run python -m crucible.bench make --out FOLDER britons/shepherds:removed brit
 
 ### Castle matches
 
-A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0045](../../standards/decisions/0045-crucible-a-borrowed-castle-unit.md)). One match tries two units. **None has been played yet.**
+A unit with an Elite form is tried by another kind of match, in which the script also gives the orders: it trains the unit at the Castle and researches the Elite form, as a player would ([decision 0046](../../standards/decisions/0046-crucible-a-castle-unit-judged-by-the-players-own-elite.md)). One match tries two units. **None has been played yet.** The unit is compared with what the same player's own Elite unit has at the same moment, so the bonuses of a civilization do not count against it. A unit that a team bonus gives to all allies, the Genitour, cannot be tried.
 
 ```
 uv run python -m crucible.bench castle --out FOLDER [goths/huskarl huns/tarkan ...]
@@ -186,7 +186,7 @@ Without units it writes two matches, with Huskarl and Tarkan, then Ratha and Kon
 
 `uv run python -m crucible.bench arrival --out FOLDER [goths/huskarl]` writes a battle of the Grand Melee in which Britons have this unit in the place of the Longbowman, with a Castle beside the start. It is read by the same `read`, which says whether the unit arrived and writes no proof.
 
-What a proof does not show: that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
+What a proof does not show: any price, neither of training a unit nor of its Elite research, that villagers gather faster when a work rate is higher, that allies get a team effect, or what a unit does in a fight.
 
 ## Start it
 

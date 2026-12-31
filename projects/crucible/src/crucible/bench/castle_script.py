@@ -8,14 +8,30 @@ from crucible.bench.castle import CastlePlan, Holder, Unit
 from crucible.bench.reading import GIVE_AT, MAGIC, VERSION
 
 # What is read of each unit of each player, in this order.
-FIELDS = ("age", "available", "trained", "ordered", "state", "count", "object", "hp", "melee", "pierce", "range")
+# By its number of the game, and the damage class where one is needed.
+_ATTRIBUTES = {
+    "hp": "0, -1",
+    "melee": "9, 4",
+    "pierce": "9, 3",
+    "range": "12, -1",
+    "reload": "10, -1",
+    "armor": "8, 4",
+    "pierce_armor": "8, 3",
+}
+# What shows the form of a unit. It is read on the unit that stands, and as what the player's own Elite unit has.
+SHOWN = tuple(_ATTRIBUTES)
+FORM = "form_"
+FIELDS = (
+    *("age", "available", "trained", "ordered", "state", "count", "object"),
+    *SHOWN,
+    *(FORM + each for each in SHOWN),
+)
 CASTLE_STAGE, TRAINED_STAGE, IMPERIAL_STAGE, RESEARCHED_STAGE, AGAIN_STAGE = 1, 2, 3, 4, 5
 _STOCK = 20000
 # The second, and what happens then. A Castle unit takes less than 60 seconds, a research less than 100.
 _AGES = {8: (101,), 11: (102,), 78: (103,)}
 _TRAIN, _RESEARCH, _AGAIN = 16, 88, 192
 _STAGES = {17: CASTLE_STAGE, 75: TRAINED_STAGE, 86: IMPERIAL_STAGE, 190: RESEARCHED_STAGE, 260: AGAIN_STAGE}
-_ATTRIBUTES = {"hp": "0, -1", "melee": "9, 4", "pierce": "9, 3", "range": "12, -1"}
 
 type Slot = tuple[Holder, Unit, int]  # The last is which building of its kind the player uses for the unit.
 
@@ -56,46 +72,55 @@ def _helpers() -> list[str]:
     ]
 
 
-def _value(field: str, n: int, slot: Slot) -> list[str]:
-    holder, unit, _ = slot
-    p = holder.player
-    if field in _ATTRIBUTES:
-        return [
-            f"if (crucibleUnit{n} >= 0) {{ v = v + xsGetUnitAttribute(crucibleUnit{n}, {_ATTRIBUTES[field]}); }}",
-            f"if (crucibleUnit{n} < 0) {{ v = -1.0; }}",
-        ]
-    if field == "object":
-        return [
-            f"if (crucibleUnit{n} >= 0) {{ v = v + xsGetUnitObjectId(crucibleUnit{n}); }}",
-            f"if (crucibleUnit{n} < 0) {{ v = -1.0; }}",
-        ]
+def _value(field: str) -> list[str]:
+    """Give the statements that leave one field of the unit in `v`."""
+    if field in _ATTRIBUTES or field == "object":
+        call = "xsGetUnitObjectId(who)" if field == "object" else f"xsGetUnitAttribute(who, {_ATTRIBUTES[field]})"
+        return ["v = -1.0;", f"if (who >= 0) {{ v = 0.0; v = v + {call}; }}"]
     if field == "available":
-        return [f"if (xsIsObjectAvailable({unit.base}, {p})) {{ v = 1.0; }}"]
+        return ["v = 0.0;", "if (xsIsObjectAvailable(kind, p)) { v = 1.0; }"]
     if field == "count":
-        return [f"v = v + xsGetObjectCount({p}, {unit.base});", f"v = v + xsGetObjectCount({p}, {unit.form});"]
+        return ["v = 0.0;", "v = v + xsGetObjectCount(p, kind);", "v = v + xsGetObjectCount(p, elite);"]
     said = {
-        "age": f"xsPlayerAttribute({p}, cAttributeCurrentAge)",
-        "trained": f"crucibleTrained{n}",
-        "ordered": f"crucibleOrdered{n}",
-        "state": f"xsGetTechState({unit.research}, {p})",
+        "age": "xsPlayerAttribute(p, cAttributeCurrentAge)",
+        "trained": "trained",
+        "ordered": "ordered",
+        "state": "xsGetTechState(tech, p)",
     }
-    return [f"v = v + {said[field]};"]
+    if field.startswith(FORM):
+        said[field] = f"xsGetObjectAttribute(p, elite, {_ATTRIBUTES[field.removeprefix(FORM)]})"
+    return ["v = 0.0;", f"v = v + {said[field]};"]
+
+
+def _reader() -> list[str]:
+    """Give the one function that writes all fields of one unit of one player."""
+    text = [
+        "void crucibleSlot(int line = 0, int stage = 0, int p = 1, int kind = 0, int elite = 0, int tech = 0,",
+        "    int who = -1, int trained = 0, int ordered = 0) {",
+        "    float v = 0.0;",
+    ]
+    for place, field in enumerate(FIELDS):
+        text += [f"    {each}" for each in _value(field)]
+        text += [f"    xsWriteInt(line + {place});", "    xsWriteInt(stage);", "    xsWriteFloat(v);"]
+    return [*text, "}"]
 
 
 def _stage(found: list[Slot], stage: int) -> list[str]:
-    """Give the functions that write one stage: one for each unit of a player, and one that calls them."""
-    text: list[str] = []
-    for n, slot in enumerate(found):
-        text += [f"void crucibleSlot{stage}_{n}() {{", "    float v = 0.0;"]
-        for place, field in enumerate(FIELDS):
-            text += ["    v = 0.0;", *(f"    {each}" for each in _value(field, n, slot))]
-            line = n * len(FIELDS) + place
-            text += [f"    xsWriteInt({line});", f"    xsWriteInt({stage});", "    xsWriteFloat(v);"]
-        text.append("}")
-    text += [f"void crucibleStage{stage}() {{", "    xsCreateFile(true);"]
-    text += [f"    crucibleSlot{stage}_{n}();" for n in range(len(found))]
-    text += ["    xsWriteInt(-1);", f"    xsWriteInt({stage});", "    xsWriteFloat(0.0);", "    xsCloseFile();", "}"]
-    return text
+    """Give the function that writes one stage."""
+    text = [f"void crucibleStage{stage}() {{", "    xsCreateFile(true);"]
+    text += [
+        f"    crucibleSlot({n * len(FIELDS)}, {stage}, {holder.player}, {unit.base}, {unit.form}, {unit.research}, "
+        f"crucibleUnit{n}, crucibleTrained{n}, crucibleOrdered{n});"
+        for n, (holder, unit, _) in enumerate(found)
+    ]
+    return [
+        *text,
+        "    xsWriteInt(-1);",
+        f"    xsWriteInt({stage});",
+        "    xsWriteFloat(0.0);",
+        "    xsCloseFile();",
+        "}",
+    ]
 
 
 def _order(found: list[Slot], name: str, call: str) -> list[str]:
@@ -136,6 +161,7 @@ def script(found: CastlePlan) -> str:
     text += _order(units, "crucibleTrain", "xsTrainObject(building, {base}, 1)")
     text += _order(units, "crucibleResearch", "xsInitiateResearch(building, {research})")
     text += _find(units, "crucibleFirst", newer=False) + _find(units, "crucibleNewest", newer=True)
+    text += _reader()
     for stage in _STAGES.values():
         text += _stage(units, stage)
     stock = [

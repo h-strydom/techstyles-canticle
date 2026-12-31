@@ -69,6 +69,24 @@ class Civs:
             return piece.technology, card.split(" Age). ", 1)[-1]
         return "", card.removeprefix(TEAM)
 
+    def _gone_with(self, save: Save, slot: Place) -> str:
+        """Name your unit if it is swapped out and this own technology of yours goes with it.
+
+        Such a technology trains the unit in one more place, so it would bring back what was taken away.
+        """
+        piece = slot.piece
+        if piece.slot != "technology" or piece.civ != slot.own.civ:
+            return ""
+        catalogue = self._stock.catalogue
+        research = catalogue.technologies.get(piece.technology, ())
+        for swap in save.mixing.of(piece.civ).swaps:
+            own = catalogue.piece(swap.base)
+            units: tuple[str, ...] = next((each.on for each in own.versions["normal"] if each.do == "train"), ())
+            found = catalogue.elite_of(units)
+            if own.slot == "unit" and found and set(research) & set(found.made_by):
+                return "".join(units[:1])  # the unit, before its Elite form
+        return ""
+
     def _picture(self, piece: Piece, age: str = "") -> str:
         if piece.slot == "unit":
             number = self._stock.catalogue.things[piece.versions["normal"][0].on[0]][0]
@@ -93,6 +111,8 @@ class Civs:
         kind = KINDS[slot.own.slot]
         label = f"{slot.own.age.capitalize()} tech" if kind == "ut" else LABELS[kind]
         name, text = self._said(piece, slot.version)
+        if gone := self._gone_with(save, slot):
+            text = f"{text}. Gone while your {gone} is swapped out."
         tiers: tuple[values.Level, ...] = (
             () if piece.slot == "unit" else tuple(_level(each) for each in VERSIONS if each in piece.versions)
         )

@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from crucible.bench.castle import unit_of
 from crucible.bench.group import Chosen, choose
 from crucible.civs.ladder import Key, strengths
 from crucible.civs.load import Catalogue
@@ -43,8 +44,19 @@ def stock(catalogue: Catalogue, repository: Path) -> Stock:
     )
 
 
+def _triable(catalogue: Catalogue, piece: Piece, version: str) -> bool:
+    """Say whether some match of the bench can try this: one that reads numbers, or for a unit a castle match."""
+    if isinstance(choose(catalogue, piece.key, version), Chosen):
+        return True
+    try:
+        _ = unit_of(catalogue, piece.key)
+    except UndeliverableError:
+        return False
+    return True
+
+
 def _givable(catalogue: Catalogue, piece: Piece, version: str) -> bool:
-    if not isinstance(choose(catalogue, piece.key, version), Chosen):
+    if not _triable(catalogue, piece, version):
         return False
     try:
         _ = sent(catalogue, effects_of(piece, version))

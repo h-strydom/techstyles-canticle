@@ -12,8 +12,8 @@ from crucible.civs.load import load
 from crucible.melee import save_file
 from crucible.melee.save import Save
 from crucible.mixing import facts
-from crucible.mixing.model import Mixing
-from crucible.mixing.stock import Stock
+from crucible.mixing.model import Mix, Mixing, Swap
+from crucible.mixing.stock import Stock, unproven
 from crucible.screen.civs import Civs
 from crucible.screen.melee import Melee
 from crucible.session import Session
@@ -85,3 +85,18 @@ def test_a_place_that_does_not_exist_is_refused(tmp_path: Path) -> None:
         _ = civs.options(UNIT + "x")
     with pytest.raises(ValueError, match="age"):
         _ = civs.set_age(UNIT, "imperial")
+
+
+def test_a_technology_that_goes_with_the_unit_says_so(tmp_path: Path) -> None:
+    mine = Mixing("Goths", unlocked=("Goths", "Franks"))
+    swapped = Mixing(
+        "Goths", (Mix("Goths", swaps=(Swap("goths/huskarl", "franks/throwing_axeman"),)),), unlocked=mine.unlocked
+    )
+    said: list[str] = []
+    for folder, mixing in ((tmp_path / "own", mine), (tmp_path / "swapped", swapped)):
+        folder.mkdir()
+        civs = opened(folder, unproven(load()), Save(mixing=mixing))
+        said.append(next(p.text for p in civs.your_civs().places if p.key == "goths/anarchy"))
+
+    own, gone = said
+    assert gone != own

@@ -95,6 +95,12 @@ def unit_of(catalogue: Catalogue, key: str) -> Unit:
         raise UndeliverableError(f"{key} is not a unit with an Elite form")
     if found.at == _DOCK:
         raise UndeliverableError(f"{key} comes from the Dock, and the bench has no water")
+    names = set(trained[0].on)
+    if any(
+        each.civ == piece.civ and each.slot == "team" and any(names & set(e.on) for e in each.versions["normal"])
+        for each in catalogue.pieces.values()
+    ):
+        raise UndeliverableError(f"{key} comes to all allies by a team bonus, and the players of a match are allies")
     base = found.units[0]
     form = next(second for kind, first, second, *_ in found.does if first == base and kind == _UPGRADE)
     return Unit(key, base, form, found.research, found.at)

@@ -1,6 +1,6 @@
 # 0045: How a civilization gets and loses a unit with an Elite form
 
-Status: accepted
+Status: superseded by 0046
 Date: 2026-12-31
 
 ## Context

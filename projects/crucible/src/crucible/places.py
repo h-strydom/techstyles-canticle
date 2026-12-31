@@ -62,3 +62,20 @@ def gift_start(used: set[tuple[int, int]], size: int, start: Thing, count: int, 
         if not used & {(x + dx, y + dy) for dx, dy in spots}:
             return x, y
     raise NoRoomError
+
+
+def free_square(used: set[tuple[int, int]], size: int, start: Thing, side: int) -> tuple[int, int]:
+    """Return the first tile of the square of free tiles, `side` each way, that is closest to the start.
+
+    Raises:
+        NoRoomError: the map has no such place.
+    """
+    middle = side / 2
+    near = sorted(
+        ((x, y) for x in range(1, size - side) for y in range(1, size - side)),
+        key=lambda at: (math.dist((at[0] + middle, at[1] + middle), (start.x, start.y)), at),
+    )
+    for x, y in near:
+        if not used & {(x + dx, y + dy) for dx in range(side) for dy in range(side)}:
+            return x, y
+    raise NoRoomError
