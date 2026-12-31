@@ -119,6 +119,15 @@
     (up-get-point position-object gl-breach-front-x)
 )
 
+; The whole wave again, for the orders that march.per gives after these rules: without this who shoots got none.
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+=>
+    (up-reset-search 1 1 0 0)
+    (up-set-group search-local c: wave)
+)
+
 (defrule
     (timer-triggered 2)
     (up-group-size c: wave > 0)
