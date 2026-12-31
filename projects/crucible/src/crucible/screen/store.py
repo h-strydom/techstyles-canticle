@@ -36,9 +36,11 @@ def shop(save: Save, cost: int, said: str = "") -> Shop:
 
 def _action(save: Save, upgrade: glory.Upgrade) -> str:
     at = glory.level(save, upgrade)
-    if at != upgrade.top:
-        return "Buy" if at == 0 else "Raise"
-    return "Mastered" if upgrade.id in save.mastered else "Master"
+    if glory.cost(save, upgrade) is None:
+        return "Mastered" if upgrade.id in save.mastered else "At its highest"
+    if at == upgrade.top:
+        return "Master"
+    return "Buy" if at == 0 else "Raise"
 
 
 def _upgrade(save: Save, upgrade: glory.Upgrade) -> Upgrade:
@@ -52,7 +54,7 @@ def _upgrade(save: Save, upgrade: glory.Upgrade) -> Upgrade:
         at,
         upgrade.top or 0,
         upgrade.said(at) if at else "",
-        upgrade.said(at + 1) if at != upgrade.top else "",
+        upgrade.said(at + 1) if at != upgrade.top and price is not None else "",
         price or 0,
         _action(save, upgrade),
         lock if price is not None else "You have all of it",

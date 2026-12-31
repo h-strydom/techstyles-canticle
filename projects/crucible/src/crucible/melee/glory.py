@@ -1,8 +1,9 @@
 """The upgrades of the Glory Store, from `data/glory_store.json`: what each level gives, what it costs, and what a
 battle does for those that were bought. They go to the player alone.
 
-Only what the script of a battle can give is in the data. A level gives its step on top of those before it, and an
-upgrade with `then` goes on with that step for ever. One without ends, and can then be mastered once.
+Only what the script of a battle can give is in the data. `values` says what each level gives in all. An upgrade
+with `then` goes on past them, each level adding that much, up to the cap of its kind (`give/caps.py`). One without
+ends with its last value, and can then be mastered once.
 """
 
 import json
@@ -16,6 +17,7 @@ from crucible.battle import POPULATION
 from crucible.civs.load import effect
 from crucible.civs.load import load as catalogue
 from crucible.civs.model import Effect
+from crucible.give import caps
 from crucible.give.commands import commands
 from crucible.give.model import Command
 from crucible.melee.save import Save
@@ -44,20 +46,24 @@ class Upgrade:
     art: str
     text: str
     gives: Effect
-    steps: tuple[int, ...]
+    values: tuple[int, ...]
     prices: tuple[int, ...]
-    then: int = 0  # the step of every level after those of `steps`; 0: it ends there
+    then: int = 0  # what every level after those of `values` adds; 0: it ends there
     price_step: int = 0  # how much more each level after those of `prices` costs
     mastery: Mastery | None = None
 
     @property
     def top(self) -> int | None:
         """Give the highest level, or nothing for one that goes on for ever."""
-        return None if self.then else len(self.steps)
+        return None if self.then else len(self.values)
 
     def total(self, level: int) -> int:
-        """Give what that many levels give together."""
-        return sum(self.steps[:level]) + self.then * max(0, level - len(self.steps))
+        """Give what that many levels give in all."""
+        if level <= 0:
+            return 0
+        found = self.values[min(level, len(self.values)) - 1] + self.then * max(0, level - len(self.values))
+        most = caps.load().most(self.gives, POPULATION)
+        return found if most is None else min(found, most)
 
     def price(self, level: int) -> int:
         """Give what it costs to go from a level to the next."""
@@ -72,7 +78,12 @@ class Upgrade:
     def effect(self, level: int) -> Effect:
         """Give what a battle does for that many levels."""
         total = self.total(level)
-        return replace(self.gives, value=1 + total / 100 if self.gives.do == "faster" else total)
+        if self.gives.do == "faster":
+            return replace(self.gives, value=1 + total / 100)
+        if self.gives.do in ("times", "techs_cost"):  # a price goes down, all else up
+            less = self.gives.do == "techs_cost" or self.gives.stat.endswith("_cost")
+            return replace(self.gives, value=1 + (-total if less else total) / 100)
+        return replace(self.gives, value=total)
 
 
 class _Mastery(TypedDict):
@@ -88,7 +99,7 @@ class _Upgrade(TypedDict):
     art: str
     text: str
     gives: dict[str, object]
-    steps: list[int]
+    values: list[int]
     prices: list[int]
     then: NotRequired[int]
     price_step: NotRequired[int]
@@ -103,7 +114,7 @@ def _upgrade(raw: _Upgrade) -> Upgrade:
         raw["art"],
         raw["text"],
         effect(raw["gives"]),
-        tuple(raw["steps"]),
+        tuple(raw["values"]),
         tuple(raw["prices"]),
         raw.get("then", 0),
         raw.get("price_step", 0),
@@ -129,8 +140,8 @@ def level(save: Save, upgrade: Upgrade) -> int:
 def cost(save: Save, upgrade: Upgrade) -> int | None:
     """Give the price of the next thing to buy of an upgrade, or nothing when there is no more."""
     at = level(save, upgrade)
-    if at != upgrade.top:
-        return upgrade.price(at)
+    if at != upgrade.top:  # an endless one stops where the cap of its kind is
+        return None if upgrade.then and upgrade.total(at + 1) == upgrade.total(at) else upgrade.price(at)
     return None if upgrade.mastery is None or upgrade.id in save.mastered else upgrade.mastery.price
 
 

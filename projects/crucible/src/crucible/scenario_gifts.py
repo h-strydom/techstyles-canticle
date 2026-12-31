@@ -1,8 +1,9 @@
 """What the script gives the players at the start: modifiers, pieces, and the sight of their allies."""
 
-from crucible.battle import Battle, Player
+from crucible.battle import POPULATION, Battle, Player
 from crucible.civs.load import Catalogue, load
 from crucible.field import YOU, Field
+from crucible.give.caps import capped
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command, Gift
 from crucible.give.scenario import add as add_commands
@@ -23,7 +24,7 @@ def _of(catalogue: Catalogue, battle: Battle, number: int, player: Player) -> li
     found += [command for effect in player.effects for command in commands(catalogue, effect)]
     if number == YOU:
         found += of_versions(catalogue, battle.pieces)
-    return found
+    return capped(found, player=number == YOU, population=POPULATION)
 
 
 def add(scenario: Scenario, battle: Battle, field: Field) -> None:

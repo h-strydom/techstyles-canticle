@@ -1,0 +1,9 @@
+{
+  "guess": "The owner set the population and the two discounts on 2026-12-31. The other numbers are placeholders until he has been through the list.",
+  "resources": {"food": 1000, "wood": 1000, "gold": 1000, "stone": 1000},
+  "population": 500,
+  "villagers": 10,
+  "line_of_sight": 10,
+  "discount_player": 80,
+  "discount_computer": 90
+}

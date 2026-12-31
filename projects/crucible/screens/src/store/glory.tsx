@@ -12,7 +12,7 @@ const TABS = [
   { id: "ending", name: "With a mastery" },
   { id: "endless", name: "Endless" },
 ] as const;
-const ACTIONS = ["Buy", "Raise", "Master", "Mastered"];
+const ACTIONS = ["Buy", "Raise", "Master", "Mastered", "At its highest"];
 
 const art = (one: Upgrade): string => UPGRADE_ART[one.art] ?? "";
 const figure = (number: number): ReactNode => (

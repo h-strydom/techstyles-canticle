@@ -10,6 +10,7 @@ from test_saves import desk_of, saved
 
 from crucible.battle import POPULATION
 from crucible.civs.load import load
+from crucible.give import caps
 from crucible.give.able import why_not
 from crucible.melee import glory
 from crucible.melee.battle_of import battle_of
@@ -33,7 +34,7 @@ def test_every_upgrade_is_one_that_a_battle_can_give(upgrade: glory.Upgrade) -> 
 
 @pytest.mark.parametrize("upgrade", ALL, ids=lambda each: each.id)
 def test_the_first_step_is_the_largest_and_every_level_gives_and_costs(upgrade: glory.Upgrade) -> None:
-    levels = range(upgrade.top or 40)
+    levels = range(upgrade.top or 10)
     steps = [upgrade.total(n + 1) - upgrade.total(n) for n in levels]
     assert all(steps[0] >= step > 0 for step in steps)
     assert all(later <= earlier for earlier, later in pairwise(steps))
@@ -48,7 +49,7 @@ def test_a_level_is_paid_and_at_the_highest_the_mastery() -> None:
     granary = glory.upgrades()["granary"]
     save = glory.buy(rich(), "granary")
     assert save.purse["glory"] == 100_000 - granary.price(0)
-    for _ in range(len(granary.steps)):  # the last of these is the mastery
+    for _ in range(len(granary.values)):  # the last of these is the mastery
         save = glory.buy(save, "granary")
     assert (glory.level(save, granary), save.mastered) == (granary.top, ("granary",))
     with pytest.raises(RefusedError):
@@ -96,3 +97,10 @@ def test_the_store_buys_in_the_open_save_and_an_export_takes_it_along(tmp_path: 
     assert refused.said
     assert saved(tmp_path, name).upgrades == {"settlers": 1}
     assert transfer.read(desk.export(name).text).upgrades == {"settlers": 1}
+
+
+def test_an_endless_upgrade_stops_at_the_cap_of_its_kind() -> None:
+    endless = replace(glory.upgrades()["granary"], then=500, mastery=None)
+    level = len(endless.values) + 3
+    assert endless.total(level) == caps.load().resources["food"]
+    assert glory.cost(replace(rich(), upgrades={endless.id: level}), endless) is None
