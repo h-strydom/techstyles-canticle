@@ -13,6 +13,7 @@ from typing import cast
 
 from crucible.maps.archetypes import LAND
 from crucible.maps.dials import rolled
+from crucible.maps.fitted import fitted
 from crucible.maps.make import NoMapError, Spec, make
 
 SLOW = 1.5
@@ -27,7 +28,7 @@ def mixed(seed: int, kind: str) -> Spec:
     else:
         first = rng.randint(1, players - 1)
         teams = tuple(int(n >= first) for n in range(players))
-    return Spec(seed, kind, teams, rolled(LAND[kind].dials, rng))
+    return Spec(seed, kind, teams, fitted(kind, rolled(LAND[kind].dials, rng), len(set(teams))))
 
 
 def _say(line: str) -> None:

@@ -18,6 +18,8 @@ from crucible.maps.land.levels import levels
 from crucible.maps.land.turns import frame
 from crucible.maps.seats import EDGE, SIZES, Seat, seats
 from crucible.maps.shapes import turned
+from crucible.sites import place
+from crucible.sites.pick import picked
 
 # Tiles from the middle to the ring of starts, as parts of the size: the game's Arabia (`Arabia.rms`, 2026-12-31).
 RING = {120: 0.33, 144: 0.34, 168: 0.35, 200: 0.36, 220: 0.37}
@@ -150,6 +152,11 @@ def draw(rng: random.Random, archetype: Archetype, dials: Dials, teams: Sequence
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
     finish.decorate(canvas)
     field = Field(canvas.size, tuple(canvas.things), soil, heights, tuple(teams), dials["biome"])
+    sites = picked(canvas.random, dials["sites"], len(set(teams)))
+    try:
+        field = place.on(field, sites, turn=canvas.random.randrange(len(teams)))
+    except place.NoSiteError as error:
+        raise NoPlaceError from error
     return Drawn(field, feature, _needs(dials, given))
 
 

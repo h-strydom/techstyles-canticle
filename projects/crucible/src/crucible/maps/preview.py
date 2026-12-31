@@ -38,6 +38,7 @@ OBJECTS: dict[Kind, Colour] = {
     Kind.GATE_X: (222, 222, 228),
     Kind.GATE_Y: (222, 222, 228),
     Kind.RELIC: (255, 150, 245),
+    Kind.SITE: (255, 255, 255),
     Kind.CLIFF: (96, 70, 52),
     Kind.ROCK: (130, 122, 110),
     Kind.WOLF: (20, 20, 20),

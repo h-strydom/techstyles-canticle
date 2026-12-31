@@ -49,6 +49,7 @@ class Kind(Enum):
     CASTLE = "castle"
     ARCHERY_RANGE = "archery range"
     STABLE = "stable"
+    SITE = "site"  # a monument or ruins; `frame` says which (`sites/data.py`)
 
 
 GATES = frozenset({Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y, Kind.GATE_X, Kind.GATE_Y})
@@ -61,6 +62,7 @@ BLOCKS: dict[Kind, tuple[float, float]] = {
     Kind.HOUSE: (1.0, 1.0),
     **dict.fromkeys((Kind.BARRACKS, Kind.ARCHERY_RANGE, Kind.STABLE, Kind.BLACKSMITH), (1.5, 1.5)),
     Kind.CASTLE: (2.0, 2.0),
+    Kind.SITE: (1.0, 1.0),
     **dict.fromkeys((Kind.LUMBER_CAMP, Kind.MINING_CAMP, Kind.MILL), (1.0, 1.0)),
     **dict.fromkeys((Kind.OUTPOST, Kind.TOWER, Kind.FORTIFIED_PALISADE), (0.5, 0.5)),
     Kind.CLIFF: (1.5, 1.5),

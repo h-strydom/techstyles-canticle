@@ -1,8 +1,14 @@
 """What a team effect gives reaches the allies of the one who has it, and nobody else."""
 
+from dataclasses import replace
+from math import prod
+
+import pytest
+
 from crucible.battle import Battle, Player
 from crucible.civs.load import load
 from crucible.civs.model import Effect
+from crucible.civs.official import ATTRIBUTES
 from crucible.give.commands import commands
 from crucible.give.model import Change, Command
 from crucible.give.script import script
@@ -64,3 +70,16 @@ def test_what_an_ally_gets_waits_for_the_age_of_the_one_who_has_it() -> None:
 def test_a_team_research_that_is_borrowed_can_now_be_given() -> None:
     for effect in CATALOGUE.piece("berbers/kasbah").versions["normal"]:
         assert commands(CATALOGUE, effect)
+
+
+def test_what_an_ally_shares_counts_against_the_cap() -> None:
+    cheap = Effect("times", stat="food_cost", on=("Spearman",), value=0.3)
+    battle = _battle(Player("Britons", 1, (cheap,)), Player("Goths", 1, (replace(cheap, team=True),)))
+
+    factors = [
+        each.value
+        for each in gifts_of(CATALOGUE, battle)[1]
+        if isinstance(each, Change) and each.what == str(ATTRIBUTES["food_cost"]) and each.target == 93
+    ]
+
+    assert prod(factors) == pytest.approx(0.2)

@@ -279,6 +279,14 @@ uv run crucible-look FOLDER --map pit --dial centre=animals --enemy Franks --dif
 
 **Not yet seen in the game:** which gate object lies along which axis, how walls placed by a scenario are drawn, the heights, the ponds and the small things lying about. Of the maps with levels also the cliffs (which frame joins which pieces), the wolves, the Relics and the rocks.
 
+## Sites
+
+A monument and ruins change hands (`sites/`, decision 0061). A player takes one with a soldier at it while no enemy has one there, and keeps it when he leaves. A monument gives 60 of a resource a minute and 50 population room. A ruin gives one small bonus (`sites/data.py`). The dial `sites` of a map with levels puts a monument near the middle and a ruin between each two neighbours, one or two between two sides; `maps/fitted.py` holds which maps have no place for a monument. `--lure` sends computer players to the sites, which no match has shown. The bonus is written over the site, a line in the middle of the screen says who holds it, and the chat says nothing. No roll offers them yet. To look at them:
+
+```bash
+uv run crucible-look FOLDER --map arabia-2 --monument gold --ruin villagers --enemy Franks --difficulty hard
+```
+
 ## The test bench
 
 Only a piece that a match has shown is offered (rule 6 of the plan). The bench writes small matches, reads what the game reported, and writes the proofs. Why it is built this way: [decision 0030](../../standards/decisions/0030-crucible-test-bench-and-proofs.md). Five records of matches in the game, with version 101.103.57257, hold 76 proofs.

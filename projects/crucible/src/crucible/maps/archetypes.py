@@ -5,8 +5,9 @@ from crucible.maps.biomes import BIOME
 from crucible.maps.dials import FOOD, MIDDLE, MINES, PONDS, PREY, START, WAYS
 from crucible.maps.land import levels
 from crucible.maps.land.holdings import DEFENCE, DEVELOPED
+from crucible.sites.pick import SITE_DIAL
 
-HOLDINGS = (DEFENCE, DEVELOPED)
+HOLDINGS = (DEFENCE, DEVELOPED, SITE_DIAL)
 ARABIA = Archetype(
     "Arabia",
     (START, MINES, FOOD, PREY, PONDS),

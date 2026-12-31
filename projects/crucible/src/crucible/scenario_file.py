@@ -1,15 +1,20 @@
 """Writes a battle as a scenario of AoE2 DE."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 from AoE2ScenarioParser.datasets.trigger_lists import Operation, VictoryCondition  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible import report, scenario_biomes, scenario_gifts, scenario_goals, scenario_players
 from crucible.battle import COMPUTER_POPULATION, POPULATION, Battle
+from crucible.civs import load as catalogue
 from crucible.field import YOU, Field, Ground, Kind
+from crucible.give.caps import further
 from crucible.goals import KING
 from crucible.scenario_objects import CLIFFS
+from crucible.sites import place as site_places
+from crucible.sites import triggers
+from crucible.sites.data import SITES
 from scenarios.library import Scenario, blank, new_trigger, saved
 from scenarios.rome import Spot, lay, place
 
@@ -27,6 +32,8 @@ def objects(scenario: Scenario, field: Field) -> tuple[dict[int, int], dict[int,
     kings: dict[int, int] = {}
     towns: dict[int, int] = {}
     for thing in field.things:
+        if thing.kind is Kind.SITE:  # put down with its triggers (`sites/triggers.py`)
+            continue
         height = field.heights[int(thing.y) * field.size + int(thing.x)] if field.heights else 0
         const = CLIFFS.get(thing.frame, looks[thing.kind]) if thing.kind is Kind.CLIFF else looks[thing.kind]
         number = place(scenario, thing.player, const, Spot(thing.x, thing.y, height, thing.frame))
@@ -46,16 +53,28 @@ def defeat_triggers(scenario: Scenario, players: int) -> None:
         _ = trigger.new_effect.change_variable(quantity=1, operation=Operation.SET, variable=variable)
 
 
+def _cuts(battle: Battle, field: Field) -> list[float]:
+    """Give each player's factor on the Villagers' food price when he holds that ruin, within the cap."""
+    ruin = next((SITES[t.frame].cut for t in field.things if t.kind is Kind.SITE and SITES[t.frame].cut), 0.0)
+    if not ruin:
+        return []
+    gifts = scenario_gifts.gifts_of(catalogue.shipped(), battle)
+    return [further(ruin, gifts[number], player=number == YOU) for number in range(YOU, len(battle.players) + YOU)]
+
+
 type Probe = Callable[[Scenario, Field], None]
 
 
-def write(battle: Battle, path: Path, probe: Probe | None = None, *, also: Probe | None = None) -> None:
+def write(
+    battle: Battle, path: Path, probe: Probe | None = None, *, also: Probe | None = None, sites: Sequence[int] = ()
+) -> None:
     """Save the scenario of a battle. A file that stands there is replaced in one step.
 
     `probe` adds what the test bench reads. It takes the place of the report, as a scenario has one result file.
-    `also` adds what only a test match has, beside the report.
+    `also` adds what only a test match has, beside the report. `sites` are numbers in `sites/data.py` of the monument
+    and ruins to put on the map.
     """
-    field = battle.field()
+    field = site_places.on(battle.field(), sites)
     scenario = blank()
     scenario.map_manager.map_size = field.size
     ground_of(scenario, field)
@@ -72,6 +91,8 @@ def write(battle: Battle, path: Path, probe: Probe | None = None, *, also: Probe
     scenario_gifts.add(scenario, battle, field)
     scenario_goals.add(scenario, battle, kings_of, towns)
     defeat_triggers(scenario, len(battle.players))
+    civs = [each.civ for each in battle.players]
+    triggers.add(scenario, field, civs, cuts=_cuts(battle, field))
     for each in (probe, also):
         if each:
             each(scenario, field)

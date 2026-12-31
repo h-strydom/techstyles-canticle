@@ -10,6 +10,7 @@ from crucible.maps.archetypes import ALL, ARCHETYPES, LAND
 from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.check import problems
 from crucible.maps.dials import filled
+from crucible.maps.fitted import fitted
 from crucible.maps.land import draw
 from crucible.maps.land.levels import feature_of
 from crucible.maps.rim import Rim
@@ -42,6 +43,8 @@ def can_be_bare(archetype: str, dials: Mapping[str, str]) -> bool:
 def _dials(spec: Spec) -> dict[str, str]:
     archetype = ALL[spec.archetype]
     dials = filled(archetype.dials, spec.dials)
+    if fitted(spec.archetype, dials, len(set(spec.teams))) != dials:
+        raise ValueError(f"On this map {len(set(spec.teams))} sides have no fair place for a monument.")
     if not spec.woods and not can_be_bare(spec.archetype, dials):
         raise ValueError(f"The map {archetype.name} cannot be without trees like this.")
     return dials

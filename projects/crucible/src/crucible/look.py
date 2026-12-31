@@ -25,6 +25,9 @@ from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
 from crucible.melee.yours import Yours
 from crucible.session import SCENARIO
+from crucible.sites import lure
+from crucible.sites.data import BY_ID, RESOURCES, SITES
+from crucible.sites.place import NoSiteError
 
 
 @dataclass
@@ -46,6 +49,9 @@ class Wanted:
     curse: list[str] = field(default_factory=list[str])
     upgrade: list[str] = field(default_factory=list[str])
     mastered: list[str] = field(default_factory=list[str])
+    monument: str = ""
+    ruin: list[str] = field(default_factory=list[str])
+    lure: bool = False
     read: Path | None = None
     mark: int = 0
 
@@ -67,6 +73,10 @@ def _parser() -> argparse.ArgumentParser:
     _ = parser.add_argument("--curse", action="append", default=[], metavar="ENEMY:ID[:LEVEL]")
     _ = parser.add_argument("--upgrade", action="append", default=[], metavar="ID:LEVEL", help="of the Glory Store")
     _ = parser.add_argument("--mastered", action="append", default=[], metavar="ID", help="of the Glory Store")
+    _ = parser.add_argument("--monument", choices=RESOURCES, help="put a monument on the map that gives this")
+    ruins = [site.id for site in SITES if not site.monument]
+    _ = parser.add_argument("--ruin", action="append", default=[], choices=ruins, help="once for each ruin")
+    _ = parser.add_argument("--lure", action="store_true", help="send computer players to the sites")
     _ = parser.add_argument("--read", type=Path, metavar="FILE", help="say what a report file holds")
     _ = parser.add_argument("--mark", type=int, default=0, help="the number of the battle of --read")
     return parser
@@ -152,6 +162,11 @@ def _numbers(players: Sequence[report.Tally]) -> list[str]:
     return lines
 
 
+def _sites(wanted: Wanted) -> list[int]:
+    monument = [f"monument-{wanted.monument}"] if wanted.monument else []
+    return [BY_ID[name] for name in (*monument, *wanted.ruin)]
+
+
 def _read(file: Path, mark: int) -> int:
     found = report.read(file.read_bytes(), mark)
     print(f"{found.outcome.value}, second {found.second}, {found.difficulty}, enemies fallen: {found.defeated}")
@@ -173,10 +188,16 @@ def main(arguments: Sequence[str] | None = None) -> int:
         found = battle(wanted, pools.load())
         wanted.folder.mkdir(parents=True, exist_ok=True)
         path = wanted.folder / f"{wanted.name}.aoe2scenario"
-        scenario_file.write(found, path)
-    except (ValueError, CannotPlayError) as error:
+        scenario_file.write(found, path, also=lure.add if wanted.lure else None, sites=_sites(wanted))
+    except (ValueError, CannotPlayError, NoSiteError) as error:
         parser.error(str(error))
-    for line in (*_said(found), f"Set the difficulty in the game to {wanted.difficulty.title()}.", f"Written: {path}"):
+    said = [f"Site: {SITES[number].words}" for number in _sites(wanted)]
+    for line in (
+        *_said(found),
+        *said,
+        f"Set the difficulty in the game to {wanted.difficulty.title()}.",
+        f"Written: {path}",
+    ):
         print(line)
     return 0
 

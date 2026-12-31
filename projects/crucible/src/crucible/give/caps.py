@@ -21,6 +21,7 @@ from crucible.give.model import Change, Command, Gift, Lasting
 
 FILE = Path(__file__).parent / "data" / "caps.json"
 VILLAGERS = (83, 293)  # the game's numbers of the two Villagers that can be given
+_VILLAGER_CLASS = 904  # its number of the class of all Villagers
 _PRICES = frozenset(str(ATTRIBUTES[f"{each}_cost"]) for each in ("food", "wood", "gold", "stone"))
 _TECH_PRICES = frozenset(f"cAttrMul{each}Cost" for each in ("Food", "Wood", "Gold", "Stone"))
 
@@ -74,6 +75,25 @@ def _traders() -> frozenset[int]:
     return frozenset(number for name in found.groups["trade_units"].things for number in found.things[name])
 
 
+def _end(caps: Caps, *, player: bool) -> float:
+    """Give what a price may be lowered to, as a factor on it."""
+    return 1 - (caps.discount_player if player else caps.discount_computer) / 100
+
+
+def further(part: float, commands: Sequence[Command], *, player: bool) -> float:
+    """Give the factor that a further cut of the Villagers' food price to `part` of it may take.
+
+    With the factors that these commands already hold, it stays within what all discounts may come to.
+    """
+    food = str(ATTRIBUTES["food_cost"])
+    held = dict.fromkeys((*VILLAGERS, _VILLAGER_CLASS), 1.0)
+    for each in (command for command in commands if isinstance(command, Change)):
+        if each.effect == "cMulAttribute" and each.what == food and each.target in held:
+            held[each.target] *= each.value
+    lowest = min(held[each] for each in VILLAGERS) * held[_VILLAGER_CLASS]
+    return min(1.0, max(part, _end(load(), player=player) / lowest)) if lowest else 1.0
+
+
 def _numbers_of(names: list[str]) -> frozenset[int]:
     return frozenset(number for name in names for number in catalogue().things[name])
 
@@ -122,7 +142,7 @@ def _speed_ends(command: Change, caps: Caps, work: dict[int, float]) -> tuple[fl
 
 def _ends_of(command: Change, caps: Caps, work: dict[int, float], *, player: bool) -> tuple[float, float] | None:
     """Give the lowest and the highest that all factors on the same number may come to, if it has an end."""
-    cheaper = (1 - (caps.discount_player if player else caps.discount_computer) / 100, float("inf"))
+    cheaper = (_end(caps, player=player), float("inf"))
     if command.effect == "cModifyTech":
         return cheaper if command.what in _TECH_PRICES else None
     if command.effect != "cMulAttribute":

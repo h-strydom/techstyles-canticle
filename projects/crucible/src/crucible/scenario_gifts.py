@@ -50,7 +50,11 @@ def given(battle: Battle, field: Field) -> tuple[dict[int, list[Command]], dict[
 def gifts_of(catalogue: Catalogue, battle: Battle) -> dict[int, list[Command]]:
     """Give the commands of each player, with what he has of his allies."""
     own = {number: _of(catalogue, battle, number, each) for number, each in enumerate(battle.players, start=YOU)}
-    return shared(own, battle.teams)
+    # Again, as what an ally shares comes on top of what was already cut.
+    return {
+        number: capped(found, player=number == YOU, population=population_of(number))
+        for number, found in shared(own, battle.teams).items()
+    }
 
 
 def add(scenario: Scenario, battle: Battle, field: Field) -> None:
