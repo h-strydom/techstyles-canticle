@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from melee_battles import POOL, battle
 from mixing_proofs import proven
-from run_rules import RULES, opened
+from run_rules import RULES, only, opened
 
 from crucible.civs.load import load
 from crucible.give.able import why_not
@@ -271,3 +271,13 @@ def test_a_run_offers_what_was_bought_and_no_more() -> None:
     started = progress.play(replace(save, run=run), RULES)
     assert started.run
     assert {each.id for each in run_crown.actions(started.run, RULES, NUMERALS)} == {"all_in"}
+
+
+def test_a_new_theme_where_there_is_no_other_is_said_and_uses_nothing_up() -> None:
+    lone = only("horde")
+    save = opened(rules=lone)
+    assert save.run
+    save = replace(save, run=replace(save.run, upgrades={"retheme": 1}))
+
+    with pytest.raises(ValueError, match="theme"):
+        _ = run_crown.use(save, lone, "retheme", "")

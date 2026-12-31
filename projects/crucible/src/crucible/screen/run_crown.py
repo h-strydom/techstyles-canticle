@@ -2,6 +2,7 @@
 
 from collections.abc import Callable, Sequence
 
+from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.yours import yours
 from crucible.run import crown
@@ -84,4 +85,7 @@ def use(save: Save, rules: Rules, name: str, choice: str) -> Save:
     }
     if name not in ways:
         raise ValueError(f"There is no upgrade {name}.")
-    return ways[name]()
+    try:
+        return ways[name]()
+    except NothingToOfferError as error:  # no other theme can be played
+        raise ValueError(f"No other theme can be played. {error}") from error
