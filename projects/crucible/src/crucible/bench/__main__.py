@@ -221,10 +221,6 @@ def _castle_todo(catalogue: Catalogue) -> list[str]:
 def _castle(catalogue: Catalogue, found: dict[str, object]) -> int:
     """Run the `castle` command."""
     out = cast("Path", found["out"])
-    if found["held"]:
-        fresh.check(catalogue)
-        _write_castle(catalogue, castle.held_plan(catalogue, f"{NAME}-castle-held", new_mark()), out)
-        return 0
     wanted = _castle_todo(catalogue) if found["todo"] else cast("list[str]", found["pieces"])
     _make_castle(catalogue, wanted, out)
     return 0
@@ -309,7 +305,6 @@ def main(arguments: list[str] | None = None) -> int:
         "pieces", nargs="*", help="unit pieces, such as goths/huskarl. None: the four that cover all cases"
     )
     _ = units.add_argument("--todo", action="store_true", help="every unit without a holding proof, two in a match")
-    _ = units.add_argument("--held", action="store_true", help="one match that tries the units that are not given")
     _ = units.add_argument("--out", type=Path, required=True)
     arrive = commands.add_parser("arrival", help="write a Grand Melee battle that looks whether a borrowed unit came")
     _ = arrive.add_argument("piece", nargs="?", default="franks/throwing_axeman")

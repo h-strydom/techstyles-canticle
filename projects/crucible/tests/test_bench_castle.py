@@ -297,27 +297,3 @@ def test_matches_for_chosen_units_do_not_take_the_names_of_the_usual_ones(tmp_pa
     assert main(["castle", "franks/throwing_axeman", "japanese/samurai", "--out", str(tmp_path)]) == 0
 
     assert len(set(tmp_path.glob("*.plan.json"))) == len(usual) + 1
-
-
-def test_a_unit_that_is_not_given_is_in_no_match_for_proofs(tmp_path: Path) -> None:
-    assert main(["castle", "--todo", "--out", str(tmp_path)]) == 0
-
-    plans = [_planned(p) for p in tmp_path.glob("*.plan.json")]
-    assert not {"goths/huskarl", "huns/tarkan"} & {unit.key for plan in plans for unit in plan.units}
-
-
-def test_the_match_for_the_held_units_tries_each_way_for_each_and_writes_no_proof_of_giving(tmp_path: Path) -> None:
-    assert main(["castle", "--held", "--out", str(tmp_path)]) == 0
-    (path,) = tmp_path.glob("*.plan.json")
-    found = _planned(path)
-
-    tried = {(each.role, key) for each in found.holders if each.role in elite.TRIED for key in each.units}
-    assert tried == {(way, key) for way in elite.TRIED for key in ("goths/huskarl", "huns/tarkan")}
-    assert max(each.player for each in found.holders) <= 8
-    assert {each.what for each in judge(found, read(played(found), found.mark))} == {PROVEN}
-    places = _record(found, tmp_path / "read")
-    written = [
-        cast("dict[str, dict[str, object]]", json.loads(p.read_text(encoding="utf-8")))
-        for p in (places.data / "proofs").glob("*.json")
-    ]
-    assert not [f for f in written for key in castle.HELD if "normal" in f.get(key, {})]
