@@ -3,6 +3,13 @@
 (defconst gl-breach-has 465)
 
 (defrule
+    (true)
+=>
+    (set-goal gl-breach-has 0)
+    (disable-self)
+)
+
+(defrule
     (timer-triggered 2)
     (goal gl-breach-has 1)
 =>

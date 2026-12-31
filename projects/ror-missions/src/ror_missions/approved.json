@@ -4,7 +4,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
-      "2": "e1cb2fb3bf954b7416422f22579299aa881f2b1f3885bf5f290d5ba272111ab6",
+      "2": "bbadb4b3f1319bd8c91c10ab4cbea7f4e0d1377aa12dd97e637db1b8619bb397",
       "3": "f78153a946997a67d0c5be76a01f9f8b5a64d8c92a4359f2197fc2cbfe87d7c2"
     },
     "could_have_siege": [
@@ -34,7 +34,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
-      "2": "7f919830c1f9ef8bbdd7e6562aff41857bbfe523a87238425068198048409fd5"
+      "2": "e0c0fbebcd0766af8e4c606ca8896a454c4c967f46b6f15aba68587407f6c217"
     }
   },
   "voices-of-babylon-5": {
@@ -54,7 +54,7 @@
     "version": 1024,
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
-      "2": "0ab8eb8ddadf23dac790d4653475377cb4554de6c63bf12f7cb11f5f5a82caf9",
+      "2": "2865b1c88127e131ca6055ab47d62f14dd5ef4adc9f98e7ebfe786c3fe4b3126",
       "3": "38358adbaff53f6a0c4435b0c0d50fe75b81ea0e9159447a6456b88dbd1a158f"
     },
     "could_have_siege": [
@@ -67,7 +67,7 @@
     "reason": "The owner answered \"Right\" for this mission. Re-recorded for the rules of a closed wall alone, which the owner asked for on 2026-12-30 (#4335). On 2026-12-30 the owner changed when a beaten enemy gives up (ticket 4338). Only that part of the scripts differs. Re-recorded for the repair of the breach at a closed wall alone (#4335, 2026-12-31).",
     "scripts": {
       "2": "cdfd9c48a28c7c0268ed2cff2736fa84f589cbab7df4b531ff03c9c8221d91da",
-      "3": "972309462c7565be6614721d37724abb6df767ed4ed82777d7544c9223738879"
+      "3": "f2ee03494b008d0a59f309b0c09e9232441b32f7b0930f95270d1e2a477a8007"
     }
   }
 }
