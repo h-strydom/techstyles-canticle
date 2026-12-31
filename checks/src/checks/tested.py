@@ -24,6 +24,7 @@ FAILED = re.compile(r"^(?:FAILED|ERROR) (?P<path>.+?\.py)(?:::(?P<name>.+?))?(?:
 TEST_FILE = re.compile(r"(?:^|/)(?:test_[^/]*|[^/]*_test)\.py$")  # The names by which pytest finds tests.
 NO_TESTS_FOUND = 5
 SHOWN_LINES = 10
+LONGEST_REASON = 200
 
 
 class _File(TypedDict):
@@ -108,6 +109,13 @@ def _too_large(target: str, data: Path) -> list[Problem]:
     return [Problem(target, 1, RULE, f"{text} Keep less at once, or split the file.")]
 
 
+def _reason(name: str | None, printed: str) -> str:
+    """Give the first line in which pytest says why this test failed. On a far computer nobody can run it again."""
+    place = re.escape((name or "").replace("::", "."))
+    said = re.search(rf"^_+ (?:ERROR .* )?{place} _+$.*?^E +(?P<why>\S.*?)$", printed, re.MULTILINE | re.DOTALL)
+    return f" It says: {said['why'][:LONGEST_REASON]}." if name and said else ""
+
+
 def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -> list[Problem]:
     """Run some tests. Each file has its own run, so that they can run at the same time."""
     pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", "-p", "checks.peak", target]
@@ -121,9 +129,14 @@ def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -
     failed = list(FAILED.finditer(printed))
     if not failed:
         raise ToolFailedError(f"pytest stopped with code {code} in {target}:\n{printed}{errors}")
-    text = "This test fails: {}. Run: uv run pytest {}"
+    text = "This test fails: {}.{} Run: uv run pytest {}"
     return [
-        Problem(match["path"], 1, RULE, text.format(match["name"] or "the file does not load", match["path"]))
+        Problem(
+            match["path"],
+            1,
+            RULE,
+            text.format(match["name"] or "the file does not load", _reason(match["name"], printed), match["path"]),
+        )
         for match in failed
     ]
 
