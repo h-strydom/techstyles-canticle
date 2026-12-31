@@ -43,7 +43,7 @@ To settle from played matches: many weak enemies on Easiest pay a lot. One again
 | Goal | In the game | Pay |
 |---|---|---|
 | Conquer | The game's own conquest | As weighed |
-| Kill the King | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
+| Regicide | Each enemy has a King. When it dies, he is out, and a moment later everything of his is taken away, again and again | 80% |
 | Raze | An enemy whose first Town Center fell, and who has no other, loses everything | 80% |
 
 Relics and Wonders do not win, and no computer player can build a Wonder. A goal other than Conquer is offered only with a match that showed it, as is a modifier, and is rolled only when every computer player was seen with it. The modifiers in `melee/data/pool.json` are those that the script can give; a test refuses any other.

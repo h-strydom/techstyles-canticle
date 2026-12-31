@@ -222,7 +222,7 @@ def test_the_item_tile_says_how_near_the_certain_item_is() -> None:
 def test_a_corner_shows_what_the_roll_has_and_stays_quiet_otherwise() -> None:
     found = corners(GOALS["king"], GOLDEN_PIT.dials, {"start": "stone", "mines": "rich", "food": "hunting"})
     goal, layout, resources, landmark = found
-    assert (goal.name, goal.art) == ("Kill the King", "regicide")
+    assert (goal.name, goal.art) == ("Regicide", "regicide")
     assert layout.art
     assert (len(resources.lines), bool(resources.more)) == (2, True)
     assert landmark.art  # the middle of Golden Pit is always something
