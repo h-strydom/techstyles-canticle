@@ -12,13 +12,15 @@ _NONE = -1.0
 type Otherwise = Callable[[str, int, str, float], float]  # role, stage, field and what a working game reads
 
 
-def _working(role: str, stage: int, field: str) -> float:
+def working(role: str, stage: int, field: str) -> float:
     """Give what a game in which everything works reads."""
     age = 2.0 if stage <= 2 else 3.0
     if field == "age":
         return age
     if role == NOTHING:
         return 0.0
+    if field.startswith("form_"):
+        return _ELITE if field == "form_hp" else 0.0  # what the player's own Elite unit would have
     if role == TAKEN:
         return _NONE if field in ("state", "object", "hp", "melee", "pierce", "range") else 0.0
     upgraded = stage >= (3 if role == BY_ITSELF else 4)
@@ -40,7 +42,7 @@ def played(found: CastlePlan, change: Otherwise | None = None) -> bytes:
     for stage in range(1, 6):
         for n, (holder, _, _) in enumerate(slots(found)):
             for place, field in enumerate(FIELDS):
-                value = _working(holder.role, stage, field)
+                value = working(holder.role, stage, field)
                 if change:
                     value = change(holder.role, stage, field, value)
                 parts.append(struct.pack("<iif", n * len(FIELDS) + place, stage, value))

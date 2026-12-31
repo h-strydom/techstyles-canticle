@@ -8,8 +8,10 @@ from crucible.bench.castle_script import (
     AGAIN_STAGE,
     CASTLE_STAGE,
     FIELDS,
+    FORM,
     IMPERIAL_STAGE,
     RESEARCHED_STAGE,
+    SHOWN,
     TRAINED_STAGE,
     slots,
 )
@@ -19,7 +21,7 @@ from crucible.bench.result import Values
 
 _READY, _DONE, _DISABLED = 1, 3, -1  # cTechState
 _CASTLE_AGE, _IMPERIAL_AGE = 2, 3
-_SHOWN = ("hp", "melee", "pierce", "range")
+_ALIKE = 0.001
 
 
 @dataclass(frozen=True)
@@ -31,9 +33,17 @@ class Read:
     def at(self, stage: int, field: str) -> float:
         return self.values[stage, field]
 
-    def change(self, before: int, after: int) -> tuple[float, ...]:
-        """Give what changed on the unit that stands."""
-        return tuple(self.at(after, each) - self.at(before, each) for each in _SHOWN)
+    def elite(self, stage: int) -> bool:
+        """Say whether the unit that stands is what the player's own Elite unit is.
+
+        Both are of one player at one time, so the bonuses of his civilization and of his age are in both.
+        """
+        return self.at(stage, "hp") > 0 and all(
+            abs(self.at(stage, each) - self.at(stage, FORM + each)) < _ALIKE for each in SHOWN
+        )
+
+    def became_elite(self, before: int, after: int) -> bool:
+        return not self.elite(before) and self.elite(after)
 
 
 def reads(found: CastlePlan, values: Values) -> dict[tuple[int, str], Read]:
@@ -68,15 +78,18 @@ def _control(read: Read) -> str:
             "it could not research the Elite form": read.at(IMPERIAL_STAGE, "state") == _READY
             and read.at(RESEARCHED_STAGE, "ordered") == 1
             and read.at(RESEARCHED_STAGE, "state") == _DONE,
-            "nothing that is read changes with the Elite form": any(read.change(IMPERIAL_STAGE, RESEARCHED_STAGE)),
+            "what is read does not show that it became Elite": read.became_elite(IMPERIAL_STAGE, RESEARCHED_STAGE),
+            "a unit that is trained afterwards is not there or not Elite": read.elite(AGAIN_STAGE),
         }
     )
 
 
 def _nothing(read: Read) -> bool:
-    """Say whether a civilization with nothing could not train the unit, as it must be."""
-    return not (
-        read.at(CASTLE_STAGE, "available") or read.at(CASTLE_STAGE, "trained") or read.at(TRAINED_STAGE, "count")
+    """Say whether a civilization with nothing could not train the unit at any time, as it must be."""
+    return not any(
+        read.values.get((stage, each), 0)
+        for stage in range(CASTLE_STAGE, AGAIN_STAGE + 1)
+        for each in ("available", "trained", "count")
     )
 
 
@@ -101,36 +114,26 @@ def _trains(read: Read) -> bool:
     )
 
 
-def _borrowed(read: Read, control: Read | None) -> str:
-    """Say what a borrowed unit with its research did not do. Without a control, any change counts as the Elite one."""
-    changed = read.change(IMPERIAL_STAGE, RESEARCHED_STAGE)
-    expected = control.change(IMPERIAL_STAGE, RESEARCHED_STAGE) if control else None
+def _borrowed(read: Read) -> str:
+    """Say what a borrowed unit with its research did not do."""
     return _faults(
         {
             "it cannot be trained": _trains(read),
             "the research was not there in the Imperial Age": read.at(IMPERIAL_STAGE, "state") == _READY,
             "the research did not run": read.at(RESEARCHED_STAGE, "ordered") == 1
             and read.at(RESEARCHED_STAGE, "state") == _DONE,
-            f"the research changed the unit by {changed}, and {expected} for its own civilization": (
-                changed == expected if expected else any(changed)
-            ),
-            "a unit that is trained afterwards is not Elite": all(
-                read.at(AGAIN_STAGE, each) == read.at(RESEARCHED_STAGE, each) for each in _SHOWN
-            ),
+            "it did not become Elite by the research": read.became_elite(IMPERIAL_STAGE, RESEARCHED_STAGE),
+            "a unit that is trained afterwards is not there or not Elite": read.elite(AGAIN_STAGE),
         }
     )
 
 
-def _by_itself(read: Read, control: Read) -> str:
-    changed = read.change(TRAINED_STAGE, IMPERIAL_STAGE)
-    expected = control.change(IMPERIAL_STAGE, RESEARCHED_STAGE)
+def _by_itself(read: Read) -> str:
     return _faults(
         {
             "it cannot be trained": _trains(read),
-            f"the Imperial Age changed the unit by {changed}, the Elite form is {expected}": changed == expected,
-            "a unit that is trained afterwards is not Elite": all(
-                read.at(AGAIN_STAGE, each) == read.at(IMPERIAL_STAGE, each) for each in _SHOWN
-            ),
+            "it did not become Elite with the Imperial Age": read.became_elite(TRAINED_STAGE, IMPERIAL_STAGE),
+            "a unit that is trained afterwards is not there or not Elite": read.elite(AGAIN_STAGE),
         }
     )
 
@@ -152,10 +155,9 @@ def _verdict(found: CastlePlan, all_read: Mapping[tuple[int, str], Read], subjec
     if holder.role == TAKEN:
         why = _taken(read)
     elif holder.role == BY_ITSELF:
-        assert control  # A by-itself player only stands in a match with controls.
-        why = _by_itself(read, control)
+        why = _by_itself(read)
     else:
-        why = _borrowed(read, control)
+        why = _borrowed(read)
     return Verdict(subject, WRONG if why else PROVEN, why)
 
 
@@ -167,8 +169,7 @@ def blind(found: CastlePlan, values: Values) -> list[str]:
         for holder in found.holders
         if holder.role == NOTHING
         for key in holder.units
-        if (TRAINED_STAGE, "count") in all_read[holder.player, key].values
-        and not _nothing(all_read[holder.player, key])
+        if not _nothing(all_read[holder.player, key])
     ]
 
 

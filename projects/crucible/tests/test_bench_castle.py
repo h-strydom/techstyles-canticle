@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 from bench_matches import GAME, repository
-from castle_matches import Otherwise, played
+from castle_matches import Otherwise, played, working
 
 from crucible.bench import castle
 from crucible.bench.__main__ import main
@@ -22,6 +22,7 @@ from crucible.give.commands import UndeliverableError, commands
 from crucible.give.model import Change
 from crucible.give.sent import sent
 from crucible.give.take import REMOVED, effects_of
+from scenarios.library import opened
 
 TARKAN = "huns/tarkan"
 
@@ -174,3 +175,98 @@ def test_a_look_into_a_battle_says_whether_the_unit_came_and_writes_no_proof(
 
     assert main(["read", str(plan), str(result), "--game", GAME]) == 0
     assert "goths/huskarl" in capsys.readouterr().out
+
+
+def _scaled(role: str, stage: int, field: str, value: float) -> float:
+    """Give the unit's own civilization a factor on hit points, and the others more range in the Imperial Age."""
+    if role == CONTROL and field in ("hp", "form_hp") and value > 0:
+        return value * 1.2
+    if role in (BORROWED, BY_ITSELF) and field in ("range", "form_range") and stage >= 3:
+        return value + 1
+    return value
+
+
+def test_bonuses_of_either_civilization_do_not_make_a_working_unit_wrong() -> None:
+    assert set(_said(_plan(), _scaled).values()) == {PROVEN}
+
+
+@pytest.mark.parametrize("role", [BORROWED, BY_ITSELF])
+def test_a_unit_that_stays_as_it_was_is_wrong_whatever_the_bonuses(role: str) -> None:
+    def stays(who: str, stage: int, field: str, value: float) -> float:
+        kept = 100.0 if (who, field) == (role, "hp") and stage > 1 else value
+        return _scaled(who, stage, field, kept)
+
+    assert _said(_plan(), stays)[role] == WRONG
+
+
+def test_a_control_whose_second_unit_does_not_come_measures_nothing_and_keeps_the_proofs(tmp_path: Path) -> None:
+    found = _plan()
+    places = _record(found, tmp_path / "first")
+    before = sorted((places.data / "proofs").glob("*.json"))
+    kept = [path.read_text(encoding="utf-8") for path in before]
+
+    def once(who: str, stage: int, field: str, value: float) -> float:
+        return -1.0 if (who, field) == (CONTROL, "hp") and stage == 5 else value
+
+    assert set(_said(found, once).values()) == {NOT_MEASURABLE}
+    result = tmp_path / "again.xsdat"
+    _ = result.write_bytes(played(found, once))
+    _ = record(load(), found, result, GAME, places)
+    assert [path.read_text(encoding="utf-8") for path in before] == kept
+
+
+def test_a_player_with_nothing_who_can_train_in_the_imperial_age_spoils_the_match(tmp_path: Path) -> None:
+    def later(who: str, stage: int, field: str, value: float) -> float:
+        return 1.0 if (who, field) == (NOTHING, "available") and stage > 2 else value
+
+    with pytest.raises(TrapError):
+        _ = _record(_plan(), tmp_path, later)
+
+
+def test_a_unit_that_the_allies_of_its_civilization_get_too_is_left_out() -> None:
+    with pytest.raises(UndeliverableError):
+        _ = castle.unit_of(load(), "berbers/genitour")
+
+
+def _arrival(folder: Path) -> tuple[Path, CastlePlan]:
+    assert main(["arrival", "--out", str(folder)]) == 0
+    plan = folder / "canticle-bench-arrival.plan.json"
+    return plan, castle.from_stored(json.loads(plan.read_text(encoding="utf-8")))
+
+
+def test_the_battle_of_a_look_holds_the_borrowed_unit_and_takes_the_own_one(tmp_path: Path) -> None:
+    _ = _arrival(tmp_path)
+
+    scenario = opened(tmp_path / "canticle-bench-arrival.aoe2scenario")
+    said = "".join(e.message for t in scenario.trigger_manager.triggers for e in t.effects)
+
+    assert "xsEffectAmount(cEnableObject, 41, cAttributeEnable, 0.000000, 1);" in said  # the Huskarl
+    assert "xsEffectAmount(cEnableObject, 8, cAttributeDisable, 0.000000, 1);" in said  # the Longbowman
+
+
+def test_the_castle_of_a_look_stands_on_free_ground(tmp_path: Path) -> None:
+    _ = _arrival(tmp_path)
+
+    units = opened(tmp_path / "canticle-bench-arrival.aoe2scenario").unit_manager.get_all_units()
+    (site,) = [u for u in units if u.unit_const == 82]
+
+    assert not [u for u in units if u is not site and abs(u.x - site.x) < 2 and abs(u.y - site.y) < 2]
+
+
+@pytest.mark.parametrize("way", [elite.RESEARCH, elite.BY_ITSELF])
+def test_a_look_judges_the_way_that_the_battle_was_given(
+    way: str, tmp_path: Path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(elite, "WAY", way)
+    plan, found = _arrival(tmp_path)
+    result = tmp_path / "match.xsdat"
+
+    def by_way(_: str, stage: int, field: str, value: float) -> float:
+        role = BY_ITSELF if way == elite.BY_ITSELF else BORROWED
+        return working(role, stage, field)
+
+    _ = result.write_bytes(played(found, by_way))
+    _ = capsys.readouterr()
+
+    assert main(["read", str(plan), str(result), "--game", GAME]) == 0
+    assert "arrived" in capsys.readouterr().out
