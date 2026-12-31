@@ -314,7 +314,7 @@
         "how": "ships"
       },
       "levels": {"standard": {"size": [2, 2]}, "hard": {"size": [5, 5]}},
-      "landing": {"near": 40, "first": 13, "pause": 8, "size": 5, "siege": 1, "wood": 300, "keeps_yards": true}
+      "landing": {"near": 40, "first": 13, "pause": 8, "size": 5, "siege": 1, "wood": 300, "keeps_yards": true, "escort": true}
     }
   }
 }

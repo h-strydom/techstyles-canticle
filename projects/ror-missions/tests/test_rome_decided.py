@@ -10,6 +10,7 @@ from ror_missions.ending import end
 from ror_missions.kept import load
 from ror_missions.layout import laid_out, wanted
 from ror_missions.names import object_name
+from ror_missions.opponents import script_for
 from scenarios.library import Trigger
 
 YOU = 1
@@ -82,3 +83,9 @@ def test_syracuse_is_won_by_the_legions_alone() -> None:
     assert all(any(c.condition_type != ConditionId.PLAYER_DEFEATED for c in each.conditions) for each in yours)
     objectives = [each.short_description for each in triggers if each.display_as_objective]
     assert not [each for each in objectives if "all enemies" in each]
+
+
+def test_the_roman_transport_of_tunis_has_its_warships_beside_it() -> None:
+    """Its sheet: "never sends a transport alone"."""
+    name, fleet = "the-first-punic-war-3", 3
+    assert "gl-escort-far" in script_for(wanted(load(MISSIONS[name]), name, switched_on()), name, fleet)
