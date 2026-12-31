@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from AoE2ScenarioParser.datasets.terrains import TerrainId  # pyright: ignore[reportMissingTypeStubs] it has none
 from xs_checker import judged
 
 from crucible.achievement_match import main
@@ -12,7 +13,7 @@ RELIC, CARRIER = 285, 286
 
 def test_each_match_is_written(tmp_path: Path) -> None:
     assert main(["--out", str(tmp_path)]) == 0
-    assert len(list(tmp_path.glob("*.aoe2scenario"))) == 3
+    assert len(list(tmp_path.glob("*.aoe2scenario"))) == 4
 
 
 def test_the_count_match_tells_free_carried_and_held_apart(tmp_path: Path) -> None:
@@ -32,3 +33,9 @@ def test_the_scripts_of_the_monk_pass_the_check_of_the_game(tmp_path: Path) -> N
     script = tmp_path / "match.xs"
     _ = script.write_text(text, encoding="utf-8")
     assert judged(script).returncode == 0
+
+
+def test_the_shore_match_has_water_near_your_town(tmp_path: Path) -> None:
+    assert main(["--out", str(tmp_path)]) == 0
+    tiles = opened(tmp_path / "canticle-crucible-relic-shore.aoe2scenario").map_manager.terrain
+    assert [tile for tile in tiles if tile.terrain_id == TerrainId.WATER_MEDIUM]

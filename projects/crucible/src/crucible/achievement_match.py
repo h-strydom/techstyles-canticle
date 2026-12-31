@@ -6,6 +6,7 @@ Relic who comes to your first Monastery. No match puts anything into a building:
 """
 
 import argparse
+import math
 import sys
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -14,6 +15,7 @@ from typing import cast
 
 from AoE2ScenarioParser.datasets.other import OtherInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.players import PlayerId  # pyright: ignore[reportMissingTypeStubs] it has none
+from AoE2ScenarioParser.datasets.terrains import TerrainId  # pyright: ignore[reportMissingTypeStubs] it has none
 from AoE2ScenarioParser.datasets.units import UnitInfo  # pyright: ignore[reportMissingTypeStubs] it has none
 
 from crucible import scenario_file, variables
@@ -29,6 +31,7 @@ MARK = 4404
 _CASTLE = 2
 _AWAY = 8  # tiles from your Town Center
 _EVERY = 10  # seconds between two lines
+_POND = 8  # tiles along one side of the water of the shore match
 _HELD, _RATE = 7, 191  # the player resources of the Relics held and of what each gives
 _READY = (Effect("start_age", value=_CASTLE), Effect("give", stat="wood", value=1000))
 
@@ -45,6 +48,26 @@ def _near(scenario: Scenario, field: Field, units: Sequence[tuple[int, int]]) ->
         used |= set(spot.tiles())
         height = field.heights[int(spot.y) * field.size + int(spot.x)] if field.heights else 0
         _ = place(scenario, owner, unit, Spot(spot.x, spot.y, height))
+
+
+def _pond(scenario: Scenario, field: Field) -> None:
+    """Paint a square of water on free, flat ground near your town, with no beach, to build a Monastery against.
+
+    No map of Crucible has water, so this asks only what the Monk does where one side of the Monastery is water.
+    """
+    start = field.start(YOU)
+    used = closed_to(field, start)
+
+    def free(left: int, top: int) -> bool:
+        tiles = ((x, y) for x in range(left, left + _POND) for y in range(top, top + _POND))
+        return all((x, y) not in used and not (field.heights and field.heights[y * field.size + x]) for x, y in tiles)
+
+    corners = [(x, y) for x in range(field.size - _POND) for y in range(field.size - _POND)]
+    corners.sort(key=lambda at: math.dist((at[0] + _POND / 2, at[1] + _POND / 2), (start.x, start.y)))
+    left, top = next(at for at in corners if free(*at))
+    for x in range(left, left + _POND):
+        for y in range(top, top + _POND):
+            scenario.map_manager.get_tile(x=x, y=y).terrain_id = TerrainId.WATER_MEDIUM
 
 
 def _says(lines: Sequence[tuple[str, str]]) -> str:
@@ -103,6 +126,7 @@ MATCHES = (
     Match("canticle-crucible-gifts", (*_buffs("common_folk"), *_buffs("faithful")), _monk, _GOLD),
     Match("canticle-crucible-relic-count", (), _four_relics, _COUNT),
     Match("canticle-crucible-relic-outside", _buffs("against_the_world"), _nothing, _OUTSIDE),
+    Match("canticle-crucible-relic-shore", _buffs("against_the_world"), _pond, _OUTSIDE),
 )
 
 

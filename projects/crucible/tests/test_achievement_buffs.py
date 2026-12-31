@@ -38,7 +38,7 @@ def with_achieved(*names: str) -> Save:
 
 
 def test_nothing_is_given_in_a_battle_that_no_match_has_shown() -> None:
-    save = with_achieved("two_fronts", "common_folk")
+    save = with_achieved("two_fronts", "untouchable")
     found = bonus(save, nothing)
     assert (found.upgrades, found.effects) == ({}, ())
     assert bonus(save, everything).upgrades == {"flock": 1}  # proven with the upgrade that it goes into
