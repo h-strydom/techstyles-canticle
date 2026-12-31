@@ -21,7 +21,7 @@ def test_a_relic_that_was_given_is_one_more_to_hold() -> None:
     assert told(match).players[0].numbers["relics_on_map"] == 4  # not before it is there
     for effect in scenario.trigger_manager.triggers[-1].effects:  # the first Monastery stands
         if effect.effect_type == EffectId.CHANGE_VARIABLE:
-            match.variables[effect.variable] = effect.quantity
+            match.variables[effect.variable] = int(effect.quantity)
     match.counts[0, RELICS] = 3  # a Monk carries one off
     match.second(600)
     assert told(match).players[0].numbers["relics_on_map"] == 5
