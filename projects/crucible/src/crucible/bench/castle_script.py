@@ -27,12 +27,14 @@ FIELDS = (
     *(FORM + each for each in SHOWN),
 )
 CASTLE_STAGE, TRAINED_STAGE, IMPERIAL_STAGE, RESEARCHED_STAGE, AGAIN_STAGE = 1, 2, 3, 4, 5
+DARK_STAGE, FEUDAL_STAGE = 6, 7  # Only in a match of units without an Elite form, which may come before the Castle Age.
 _STOCK = 20000
 _CASTLE_BUILDING = 82
 # The second, and what happens then. A Castle unit takes less than 60 seconds, a research less than 100.
 _AGES = {8: (101,), 11: (102,), 78: (103,)}
 _TRAIN, _RESEARCH, _AGAIN = 16, 88, 192
 _STAGES = {17: CASTLE_STAGE, 75: TRAINED_STAGE, 86: IMPERIAL_STAGE, 190: RESEARCHED_STAGE, 260: AGAIN_STAGE}
+_EARLY = {7: DARK_STAGE, 10: FEUDAL_STAGE}  # after the gifts, before the Feudal and before the Castle Age
 
 type Slot = tuple[Holder, Unit, int]  # The last is which building of its kind the player uses for the unit.
 
@@ -170,7 +172,8 @@ def script(found: CastlePlan) -> str:
     text += _order(units, "crucibleResearch", "xsInitiateResearch(building, {research})")
     text += _find(units, "crucibleFirst", newer=False) + _find(units, "crucibleNewest", newer=True)
     text += _reader()
-    for stage in _STAGES.values():
+    stages = _STAGES if any(unit.research for unit in found.units) else {**_EARLY, **_STAGES}
+    for stage in stages.values():
         text += _stage(units, stage)
     stock = [
         f"xsEffectAmount(cModResource, cAttribute{each}, cAttributeSet, {_STOCK}, {p});"
@@ -185,7 +188,7 @@ def script(found: CastlePlan) -> str:
     steps[_TRAIN] = ["crucibleTrain();"]
     steps[_RESEARCH] = ["crucibleResearch();"]
     steps[_AGAIN] = ["crucibleTrain();"]
-    for second, stage in _STAGES.items():
+    for second, stage in stages.items():
         found_first = {TRAINED_STAGE: ["crucibleFirst();"], AGAIN_STAGE: ["crucibleNewest();"]}.get(stage, [])
         steps[second] = [*found_first, f"crucibleStage{stage}();"]
     return "\n".join([*text, *timed("crucibleBench", found.mark, steps)])

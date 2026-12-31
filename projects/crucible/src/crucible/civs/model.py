@@ -67,6 +67,7 @@ class Trained:
 
     at: int  # The building.
     places: tuple[tuple[int, int], ...]  # Each form that is trained there, and which of its places to be trained it is.
+    age: int = 0  # The age in which its own civilization gets it, by its place in `AGES`.
 
 
 @dataclass(frozen=True)

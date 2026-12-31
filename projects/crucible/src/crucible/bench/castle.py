@@ -47,6 +47,7 @@ class Unit:
     form: int  # The Elite form.
     research: int
     at: int
+    age: int = 0  # Of a unit without an Elite form: before this age nobody may be able to train it.
 
 
 @dataclass(frozen=True)
@@ -98,7 +99,7 @@ def unit_of(catalogue: Catalogue, key: str, *, held: bool = False) -> Unit:
         if where.at == _WATER:
             raise UndeliverableError(f"{key} is a ship, and a match has no water")
         base = where.places[0][0]
-        return Unit(key, base, base, 0, where.at)  # no Elite form, and so no research
+        return Unit(key, base, base, 0, where.at, where.age)  # no Elite form, and so no research
     if piece.slot != "unit" or not found or not found.units:
         raise UndeliverableError(f"{key} is not a unit that a castle match can try")
     if found.at != elite.CASTLE:

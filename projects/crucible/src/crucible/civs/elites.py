@@ -11,10 +11,11 @@ from pathlib import Path
 from typing import TypedDict
 
 from crucible.civs.load import DATA, Catalogue, load
-from techtree.tree import Technology, Tree
+from techtree.tree import People, Technology, Tree
 from techtree.tree import load as load_tree
 
 _SWITCH, _UPGRADE = 2, 3  # The numbers of two effects in the game's data.
+_CASTLE = 82
 
 
 class Found(TypedDict):
@@ -86,7 +87,36 @@ class FoundTrained(TypedDict):
     """What `trained.json` holds about one unit."""
 
     at: int
+    age: int
     places: list[tuple[int, int]]
+
+
+def _age(tree: Tree, number: int, people: int, seen: tuple[int, ...] = ()) -> int | None:
+    """Give the age from which this civilization can have a technology, or nothing if it never can."""
+    ages = {each.technology: place for place, each in enumerate(tree.ages)}
+    if number in ages:
+        return ages[number]
+    technology = tree.technologies.get(number)
+    if technology is None or number in seen or technology.people not in (-1, people):
+        return None
+    found = [_age(tree, each, people, (*seen, number)) for each in technology.needs if each >= 0]
+    had = sorted(each for each in found if each is not None)
+    if technology.enough <= 0 or not had:
+        return 0
+    return had[min(technology.enough, len(had)) - 1]
+
+
+def _unit_age(tree: Tree, unit: int, people: People) -> int | None:
+    """Give the age of the earliest technology that switches a unit on or upgrades to it, if one does."""
+    found = [
+        _age(tree, number, people.number)
+        for number, each in tree.technologies.items()
+        if each.people in (-1, people.number)
+        and any(
+            (c.kind == _SWITCH and c.a == unit and c.b != 0) or (c.kind == _UPGRADE and c.b == unit) for c in each.does
+        )
+    ]
+    return min((each for each in found if each is not None), default=None)
 
 
 def take_trained(tree: Tree, catalogue: Catalogue) -> dict[str, FoundTrained]:
@@ -105,8 +135,13 @@ def take_trained(tree: Tree, catalogue: Catalogue) -> dict[str, FoundTrained]:
             ]
             if places:
                 building = places[0][0]
+                people = tree.people(piece.civ)
+                # The latest of its forms: the Flemish Militia that is trained comes with the research of the others.
+                forms = [_unit_age(tree, unit, people) for name in effect.on for unit in catalogue.things[name]]
+                age = max(each for each in forms if each is not None)
                 found[effect.on[0]] = {
                     "at": building,
+                    "age": 0 if building == _CASTLE else age,  # of the Castle, its standing is age enough
                     "places": [(unit, place) for at, unit, place in places if at == building],
                 }
     return found

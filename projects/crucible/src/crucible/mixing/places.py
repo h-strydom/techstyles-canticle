@@ -3,7 +3,9 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 
-from crucible.civs.model import VERSIONS, Piece
+from crucible.civs.model import VERSIONS, Effect, Piece
+from crucible.give.buttons import clash
+from crucible.give.take import effects_of
 from crucible.mixing.model import Mix, Mixing
 from crucible.mixing.stock import Stock
 
@@ -52,12 +54,16 @@ def _swapped(
     own = {each.key: each for each in stock.own(mix.civ)}
     found: dict[str, tuple[Piece, str]] = {}
     taken: set[str] = set()
+    brought: list[Effect] = []
     for swap in reversed(mix.swaps):
         piece, slot = stock.catalogue.pieces.get(swap.piece), own.get(swap.base)
         if not piece or not slot or held[swap.base] or swap.base in found or swap.piece in taken:
             continue
         fits = piece.civ != mix.civ and piece.slot == slot.slot
         if fits and (version := best(stock, mixing, piece, finest)):
+            if clash(stock.catalogue, [*brought, *effects_of(piece, version)]):
+                continue  # on one button with a swap that was made later
+            brought += effects_of(piece, version)
             found[swap.base] = piece, version
             taken.add(piece.key)
     return found

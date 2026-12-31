@@ -37,6 +37,7 @@ class Catalogue:
     elites: Mapping[str, Elite] = field(default_factory=dict[str, Elite])  # By the first unit that the piece names.
     elites_game: str = ""  # The version of the game whose data `elites` comes from.
     trained: Mapping[str, Trained] = field(default_factory=dict[str, Trained])  # By the first unit the piece names.
+    trained_game: str = ""  # The version of the game whose data `trained` comes from.
 
     def trained_of(self, units: tuple[str, ...]) -> Trained | None:
         """Find where the units that an effect names are trained, if they have no Elite form."""
@@ -206,20 +207,23 @@ def _elites(folder: Path) -> tuple[str, dict[str, Elite]]:
 
 class _Trained(TypedDict):
     at: int
+    age: int
     places: list[tuple[int, int]]
 
 
 class _AllTrained(TypedDict):
+    version: str
     units: dict[str, _Trained]
 
 
-def _trained(folder: Path) -> dict[str, Trained]:
+def _trained(folder: Path) -> tuple[str, dict[str, Trained]]:
     path = folder / "trained.json"
     if not path.exists():
-        return {}
-    return {
-        name: Trained(each["at"], tuple((unit, place) for unit, place in each["places"]))
-        for name, each in cast("_AllTrained", _read(path))["units"].items()
+        return "", {}
+    found = cast("_AllTrained", _read(path))
+    return found["version"], {
+        name: Trained(each["at"], tuple((unit, place) for unit, place in each["places"]), each["age"])
+        for name, each in found["units"].items()
     }
 
 
@@ -278,6 +282,7 @@ def load(folder: Path = DATA) -> Catalogue:
     }
     lacks = _lacks(folder)
     elites_game, elites = _elites(folder)
+    trained_game, trained = _trained(folder)
     return Catalogue(
         pieces=pieces,
         groups=groups,
@@ -288,7 +293,8 @@ def load(folder: Path = DATA) -> Catalogue:
         elites=elites,
         elites_game=elites_game,
         retired=_retired(folder),
-        trained=_trained(folder),
+        trained=trained,
+        trained_game=trained_game,
         things=_numbers(folder / "things.json"),
         technologies=_numbers(folder / "technologies.json"),
         rare={name: tuple(civs) for name, civs in cast("dict[str, list[str]]", _read(folder / "rare.json")).items()},

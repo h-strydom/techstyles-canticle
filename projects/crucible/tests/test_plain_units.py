@@ -16,6 +16,7 @@ from crucible.bench.result import read
 from crucible.civs.load import load
 from crucible.civs.offer import proof_fault
 from crucible.give.commands import commands
+from crucible.give.model import Change
 from crucible.give.script import script
 from crucible.give.take import effects_of
 
@@ -48,6 +49,26 @@ def test_a_match_proves_it_by_the_unit_that_stands(came: bool, verdict: str) -> 
     assert not found.arrival
     assert not blind(found, values)
     assert {each.what for each in judge(found, values)} == {verdict}
+
+
+@pytest.mark.parametrize(
+    ("key", "from_age"),
+    [("italians/condottiero", 3), ("romans/legionary", 3), ("persians/savar", 3), ("armenians/warrior_priest", 2)],
+)
+def test_it_is_not_given_before_its_own_civilization_has_it(key: str, from_age: int) -> None:
+    catalogue = load()
+    given = [c for effect in effects_of(catalogue.piece(key), "normal") for c in commands(catalogue, effect)]
+
+    assert {each.age for each in given if isinstance(each, Change)} == {from_age}
+
+
+@pytest.mark.parametrize("field", ["available", "count"])
+def test_a_unit_that_comes_too_soon_is_wrong(field: str) -> None:
+    found = castle.plan(load(), ("italians/condottiero",), "canticle-bench-castle-plain-1", 7)
+    # As if it were there from the start.
+    content = played(found, lambda role, stage, what, value: 1.0 if (what, stage) == (field, 2) else value)
+
+    assert {each.what for each in judge(found, read(content, found.mark))} == {WRONG}
 
 
 def test_the_matches_for_them_are_written_and_leave_ships_out(tmp_path: Path) -> None:

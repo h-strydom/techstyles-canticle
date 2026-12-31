@@ -11,6 +11,8 @@ from crucible.bench.castle import BY_ITSELF, CONTROL, NOTHING, TAKEN, CastlePlan
 from crucible.bench.castle_script import (
     AGAIN_STAGE,
     CASTLE_STAGE,
+    DARK_STAGE,
+    FEUDAL_STAGE,
     FIELDS,
     FORM,
     IMPERIAL_STAGE,
@@ -26,6 +28,8 @@ from crucible.bench.result import Values
 _READY, _DONE, _DISABLED = 1, 3, -1  # cTechState
 _CASTLE_AGE, _IMPERIAL_AGE = 2, 3
 _ALIKE = 0.001
+# The age of each reading before the Imperial Age, by its number in the game's ages, the Dark Age being 0.
+_EARLY = {DARK_STAGE: 0, FEUDAL_STAGE: 1, CASTLE_STAGE: _CASTLE_AGE, TRAINED_STAGE: _CASTLE_AGE}
 
 
 @dataclass(frozen=True)
@@ -61,7 +65,7 @@ def reads(found: CastlePlan, values: Values) -> dict[tuple[int, str], Read]:
             {
                 (stage, field): values[n * len(FIELDS) + place, stage]
                 for place, field in enumerate(FIELDS)
-                for stage in range(CASTLE_STAGE, AGAIN_STAGE + 1)
+                for stage in range(CASTLE_STAGE, FEUDAL_STAGE + 1)
                 if (n * len(FIELDS) + place, stage) in values
             }
         )
@@ -116,10 +120,16 @@ def _trains(read: Read) -> bool:
     return read.at(CASTLE_STAGE, "available") == 1 and read.at(TRAINED_STAGE, "count") >= 1
 
 
-def _plain(read: Read) -> str:
-    """Say what a borrowed unit without an Elite form did not do. It is ordered last in the Imperial Age."""
+def _plain(read: Read, age: int) -> str:
+    """Say what a borrowed unit without an Elite form did not do. `age` is when its own civilization has it."""
+    before = [stage for stage, then in _EARLY.items() if then < age]
     return _faults(
-        {"it cannot be trained": read.at(AGAIN_STAGE, "available") == 1 and read.at(AGAIN_STAGE, "count") >= 1}
+        {
+            "it can be trained before its own civilization has it": not any(read.at(s, "available") for s in before)
+            # The first order is given in the Castle Age: what only the Imperial Age brings must not come of it.
+            and not (age > _CASTLE_AGE and read.at(TRAINED_STAGE, "count")),
+            "it cannot be trained": read.at(AGAIN_STAGE, "available") == 1 and read.at(AGAIN_STAGE, "count") >= 1,
+        }
     )
 
 
@@ -160,8 +170,9 @@ def _verdict(found: CastlePlan, all_read: Mapping[tuple[int, str], Read], subjec
     read = all_read[subject.player, subject.key]
     if control and (why := _control(control)):
         return Verdict(subject, NOT_MEASURABLE, f"the control: {why}")
-    if not found.unit(subject.key).research:
-        why = _plain(read)
+    unit = found.unit(subject.key)
+    if not unit.research:
+        why = _plain(read, unit.age)
     elif holder.role == TAKEN:
         why = _taken(read)
     elif holder.role == BY_ITSELF:

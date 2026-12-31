@@ -143,11 +143,13 @@ def _units(catalogue: Catalogue, effect: Effect, way: str) -> list[Command]:
         raise UndeliverableError("the data names no research for its Elite form")
     how = "cAttributeEnable" if effect.do == "train" else "cAttributeDisable"
     moved: list[Command] = []
-    if effect.do == "train" and not catalogue.then:  # An earlier match was given the unit without a button.
+    age = age_of(effect)
+    if effect.do == "train" and not catalogue.then:  # An earlier match was given the unit as soon as it began.
         if not (where := catalogue.trained_of(effect.on)):
             raise UndeliverableError("the data names no building that trains it")
-        moved = list(elite.placed(where, age_of(effect)))
-    return moved + [Change(age_of(effect), "cEnableObject", n, how, 0) for each in things.values() for n in each]
+        age = max(age, where.age)  # no sooner than its own civilization has it
+        moved = list(elite.placed(where, age))
+    return moved + [Change(age, "cEnableObject", n, how, 0) for each in things.values() for n in each]
 
 
 def commands(catalogue: Catalogue, effect: Effect, way: str = "") -> list[Command]:

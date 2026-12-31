@@ -85,10 +85,11 @@ def test_a_match_whose_trap_was_not_caught_writes_nothing(tmp_path: Path) -> Non
     assert not (tmp_path / "repository" / "data" / "proofs").exists()
 
 
-def test_what_a_unit_lacks_is_not_believed_for_another_game(tmp_path: Path) -> None:
+@pytest.mark.parametrize("part", ["lacks_game", "elites_game", "trained_game"])
+def test_data_of_another_game_is_not_believed(part: str, tmp_path: Path) -> None:
     catalogue = load()
     found = _trapped(catalogue)
-    newer = replace(catalogue, lacks_game="101.102.1")
+    newer = replace(catalogue, **{part: "101.102.1"})
 
     with pytest.raises(StaleError):
         _ = _record(tmp_path, found, _played(catalogue, found), newer)
