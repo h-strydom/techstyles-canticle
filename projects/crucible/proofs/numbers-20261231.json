@@ -1,0 +1,11 @@
+{
+  "what": "A test match of crucible.number_match of 4be5ca1e, played on Easiest on 2026-12-31 without a crash or a script error. The numbers are those of the report file, yours and then the Franks'.",
+  "game": "101.103.57257",
+  "matches": {
+    "canticle-crucible-numbers": {
+      "report_sha256": "2db0226064687f66f31c50287f51788277942d246b5fb316c4f00c55be895f1b",
+      "seen": "All four as the module expects them: your Champions razed a House of the Franks, your Castle trained a Longbowman, your Monks converted three Villagers, and the Franks started in the Imperial Age.",
+      "numbers": {"buildings_lost": [0, 1], "most_unique_units": [1, 0], "age": [2, 3], "conversions": [3, 0]}
+    }
+  }
+}

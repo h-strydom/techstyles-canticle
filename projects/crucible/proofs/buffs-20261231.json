@@ -1,0 +1,32 @@
+{
+  "what": "Test matches of crucible.buff_match played on Easiest on 2026-12-31. The first, of 4be5ca1e: 'You' had the buffs of eight achievements. The computer player of the game ran the other side although it was set to none, so its seconds are no comparison: each value is held against what the data file of the game (101.103.57257) gives for the same order without a buff. The orders were given at second 5.",
+  "game": "101.103.57257",
+  "matches": {
+    "canticle-crucible-buffs": {
+      "report_sha256": "421cbb574ff9254249365829a30fa0911000b7cd01607e1bf226f94a366a56a3",
+      "seen": {
+        "villager_trained_at_second": {"you": 25, "data_without_buff": 30, "data_with_buff": 25},
+        "monk_trained_at_second": {"you": 39, "data_without_buff": 56, "data_with_buff": 39},
+        "imperial_age_at_second": {"you": 157, "data_without_buff": 195, "data_with_buff": 157},
+        "militia_and_monks_at_the_start": {"you": [4, 1], "other": [0, 0]},
+        "lumberjack_rate": {"you": 0.5148, "data_without_buff": 0.468, "data_with_buff": 0.5148}
+      },
+      "not_valid": "Fletching read done at second 3 for both, as the start in the Castle Age already gives it. The other side's lumberjack rate, 0.4125, is that of a Britons shepherd (0.33 by 1.25): it was herding. The sheep were not read, the chat showed five rows of six."
+    },
+    "canticle-crucible-buffs-2": {
+      "report_sha256": "9b615c84f1a4a9c5dfc69c97c4116bfe0a3047de4f6648188c1b0313ffd00c12",
+      "pictures_sha256": {
+        "before": "eb77b7f02c5b56f8940e1b9e25c6c31723a8ecbcc8aac859807f5ef31ba140c0",
+        "after": "66cbd1486977e7fa33823a01237828c1e332ec4b88b4c6bee59bab01fb0208cc"
+      },
+      "how": "One player. A Knight and Bodkin Arrow at second 5 without a buff, the buffs at second 45, a Knight and Iron Casting at second 50. The stock went from 2200 food and 2100 gold to 1940 and 1925, then to 1666 and 1737, and the report file ends with these last two. The data of the game gives Bodkin Arrow 200 food and 100 gold in 35 seconds, Iron Casting 220 and 120 in 75 seconds, and a Knight 60 and 75, none of them changed for Britons.",
+      "seen": {
+        "sheep": {"before": 4, "after": 5},
+        "paid_first_order": {"food": 260, "gold": 175, "the_knight": [60, 75]},
+        "paid_second_order": {"food": 274, "gold": 188, "the_knight": [54, 68]},
+        "bodkin_arrow_at_second": {"you": 40, "data_without_buff": 40},
+        "iron_casting_at_second": {"you": 110, "data_without_buff": 125, "data_with_buff": 110}
+      }
+    }
+  }
+}
