@@ -107,7 +107,10 @@ def test_the_settings_leave_out_nothing_more() -> None:
     }
     assert types["typeCheckingMode"] == "recommended"
     assert types["exclude"] == [".venv", "borrowed/*"]
-    assert tools["coverage"] == {"report": {"exclude_lines": ["if TYPE_CHECKING:"]}}
+    assert tools["coverage"] == {
+        "run": {"relative_files": True},  # leaves nothing out: it only writes the names without the folder
+        "report": {"exclude_lines": ["if TYPE_CHECKING:"]},
+    }
     assert "deptry" not in tools
 
 

@@ -3,6 +3,7 @@
 The book is a picture of the installed game, with blank pages. The maps are those that AoE1 DE shows.
 """
 
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -92,6 +93,6 @@ def sheet(chart: Image.Image, title: str, screen: Path, game: Path) -> Image.Ima
     made.paste(_sized(frame, end - left, low - top), (left, top))
     inner = _sized(chart, round(chart.width * across), round(chart.height * down))
     made.paste(inner, (left + (end - left - inner.width) // 2, top + (low - top - inner.height) // 2))
-    letters = ImageFont.truetype(game / FONT, LETTERS)
+    letters = ImageFont.truetype(BytesIO((game / FONT).read_bytes()), LETTERS)
     ImageDraw.Draw(made).text(BAR, title, GOLD, letters, anchor="mm")
     return made

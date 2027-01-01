@@ -25,7 +25,7 @@ You need git and [uv](https://docs.astral.sh/uv/). Restart VS Code after you ins
 
 The checks on TypeScript do nothing while there is no such file. The quick run has the format, the tokens, the imports and the rules of the linter that need no types.
 
-The check `tests` runs each Python test file in a process of its own, several at once, and adds their coverage up. So a test file cannot count on what another one left behind. A process gives its memory back when its file is done: keep each file below 1 GB, which the check holds you to on Linux.
+The check `tests` runs each Python test file in a process of its own, several at once, and adds their coverage up. It leaves out a file that passed before and would read the same again: its modules, the data that it opens, the folders that it lists, and the versions of Python and the packages ([passed.py](src/checks/passed.py), [decision 0079](../standards/decisions/0079-a-test-that-reads-the-same-is-not-run-again.md)). A test that starts another program may read anything, so it is run again after every change and every commit. A library that opens a path in C is not seen: give it the bytes, as our code does for the letters of Pillow and the sounds of miniaudio. The passes are in the folder `canticle-passed` of git, which all worktrees share. Remove it to run everything. So a test file cannot count on what another one left behind. A process gives its memory back when its file is done: keep each file below 1 GB, which the check holds you to on Linux.
 
 Each problem is one line: the place, the rule, and what to do. The exit code is 0 when nothing is wrong, 1 for problems, and 2 when a check could not run.
 

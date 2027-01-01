@@ -69,6 +69,9 @@ extraPaths = [
     "tools/techtree/tests",
 ]
 
+[tool.coverage.run]
+relative_files = true # what one worktree measured counts in another
+
 [tool.coverage.report]
 # This replaces the list of coverage itself, so a "no cover" comment does nothing.
 exclude_lines = ["if TYPE_CHECKING:"]

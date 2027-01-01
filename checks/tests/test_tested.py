@@ -72,7 +72,7 @@ def test_lines_that_any_process_runs_count(repo: Repo) -> None:
     assert _found(repo) == []
 
 
-@pytest.mark.parametrize(("cores", "free", "processes"), [(12, 64, 4), (12, 3, 3), (2, 64, 2), (8, 0, 1)])
+@pytest.mark.parametrize(("cores", "free", "processes"), [(12, 64, 8), (12, 3, 3), (2, 64, 2), (8, 0, 1)])
 def test_a_process_for_each_core_as_far_as_the_memory_goes(
     cores: int, free: int, processes: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
