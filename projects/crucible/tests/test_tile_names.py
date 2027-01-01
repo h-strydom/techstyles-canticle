@@ -4,6 +4,7 @@ The widths are those of the screens, measured in a browser at 1280 and 1920, and
 """
 
 import re
+from io import BytesIO
 from pathlib import Path
 
 import pytest
@@ -20,7 +21,8 @@ SIZES = {1280: (13.0, 129, 81), 1920: (19.2, 203, 123)}
 
 
 def _width(name: str, weight: str, size: float) -> float:
-    return ImageFont.truetype(LETTERS / f"texgyrepagella-{weight}.otf", size).getlength(name)
+    letters = BytesIO((LETTERS / f"texgyrepagella-{weight}.otf").read_bytes())  # so that the check sees what it reads
+    return ImageFont.truetype(letters, size).getlength(name)
 
 
 def _rules(selector: str) -> str:

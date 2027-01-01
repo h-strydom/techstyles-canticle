@@ -130,7 +130,7 @@ def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -
         "-p",
         "checks.peak",
         "-p",
-        "checks.reads",
+        "checks.recorder",
         target,
     ]
     command = [sys.executable, "-m", "coverage", "run", *coverage, "-m", *pytest]
@@ -180,7 +180,11 @@ def _run_all(context: Context, targets: list[str], coverage: list[str], folder: 
     A target that passed before with the same files is not run again, and its coverage of then counts.
     """
     passed = Passed.of(context.repository, context.tree)
-    before = {target: data for target in targets if (data := passed.find(target))}
+    before: dict[str, Path] = {}
+    for number, target in enumerate(targets):
+        if (data := passed.find(target)) is not None:
+            before[target] = folder / f"before-{number}"
+            _ = before[target].write_bytes(data)
     all_targets, targets = targets, [target for target in targets if target not in before]
     print(f"tests: {len(targets)} of {len(all_targets)} files can have changed")
     files = [folder / str(number) / "data" for number in range(len(targets))]
@@ -213,7 +217,8 @@ def _check_python(context: Context) -> Iterator[Problem]:
         failures = _run_all(context, targets, coverage, Path(folder))
         yield from failures
         if not failures:
-            command = [sys.executable, "-m", "coverage", "xml", settings, "-o", str(report)]
+            # With -i, as the coverage of an earlier pass may name a file that is gone now.
+            command = [sys.executable, "-m", "coverage", "xml", "-i", settings, "-o", str(report)]
             _ = run(command, context.repository, COVERAGE_FILE=str(data))
             yield from _untested_lines(context, base_of_the_change(context.repository), report)
 

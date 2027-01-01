@@ -1,10 +1,12 @@
 """A test file that passed is run again only when something that it read changed."""
 
+import sys
 from pathlib import Path
 from typing import final
 
 import pytest
 
+from checks import passed
 from checks.problem import Problem
 from checks.tested import check
 from repo import Repo, everything
@@ -48,6 +50,7 @@ class Counted:
 @pytest.fixture
 def counted(repo: Repo, tmp_path_factory: pytest.TempPathFactory) -> Counted:
     """Give a test file that counts its runs outside the repository."""
+    repo.write(".gitignore", "__pycache__/\n")
     return Counted(repo, tmp_path_factory.mktemp("count") / "runs")
 
 
@@ -107,7 +110,6 @@ def test_shared_settings_of_the_tests_that_come_later_matter(counted: Counted) -
 
 
 def test_after_another_program_every_file_matters(counted: Counted) -> None:
-    counted.repo.write(".gitignore", "__pycache__/\n")
     counted.write('_ = subprocess.run([sys.executable, "-c", ""], check=True)', "import subprocess\nimport sys\n")
     assert [_again(counted), _again(counted)] == [1, 0]
     counted.repo.write("notes.txt", "a note\n")
@@ -148,3 +150,94 @@ def test_new_code_that_no_test_runs_is_still_reported(counted: Counted) -> None:
     )
     assert [problem.rule for problem in counted.check()] == ["TST-3"]
     assert counted.runs == 1
+
+
+def _notes(counted: Counted) -> list[Path]:
+    return list((counted.repo.root / ".git" / "canticle-passed").rglob("*.json"))
+
+
+def test_a_code_file_that_goes_away_does_not_stop_the_check(counted: Counted) -> None:
+    spare = "tools/scenarios/src/scenarios/spare.py"
+    counted.repo.write(spare, '"""Spare."""\n')
+    counted.write()
+    counted.repo.commit()
+    assert _again(counted) == 1
+    counted.repo.remove(spare)
+    counted.repo.write("tools/scenarios/src/scenarios/__init__.py", '"""One more line."""\n')
+    assert counted.check() == []
+
+
+def test_a_test_that_asks_git_runs_again_after_a_commit(counted: Counted) -> None:
+    counted.write('_ = subprocess.run(["git", "--version"], check=True)', "import subprocess\n")
+    counted.repo.commit()
+    assert [_again(counted), _again(counted)] == [1, 0]
+    _ = counted.repo.git("commit", "-q", "--allow-empty", "-m", "nothing new")
+    assert _again(counted) == 1
+
+
+def test_a_note_that_cannot_be_read_is_no_pass(counted: Counted) -> None:
+    counted.write()
+    assert _again(counted) == 1
+    for note in _notes(counted):
+        _ = note.write_text('{"system": ', encoding="utf-8")
+    assert [_again(counted), _again(counted)] == [1, 0]
+
+
+def test_a_pass_while_the_files_changed_is_not_remembered(counted: Counted) -> None:
+    counted.repo.write("data.txt", "bad\n")
+    place = (counted.repo.root / "data.txt").as_posix()
+    repaired = f'_ = Path({place!r}).write_text("good\\n", encoding="utf-8")'
+    counted.write(f'{repaired}\n    _ = subprocess.run(["git", "--version"], check=True)', "import subprocess\n")
+    assert _again(counted) == 1
+    counted.repo.write("data.txt", "bad\n")
+    assert _again(counted) == 1
+
+
+def test_a_folder_that_comes_later_matters(counted: Counted) -> None:
+    place = (counted.repo.root / "late").as_posix()
+    counted.write(f"_ = list(Path({place!r}).glob('*'))")
+    assert [_again(counted), _again(counted)] == [1, 0]
+    counted.repo.write("late/one.txt", "1\n")
+    assert _again(counted) == 1
+
+
+def test_a_module_that_was_not_there_and_comes_later_matters(counted: Counted) -> None:
+    counted.write("try:\n        import scenarios.late\n    except ImportError:\n        pass")
+    assert [_again(counted), _again(counted)] == [1, 0]
+    counted.repo.write("tools/scenarios/src/scenarios/late.py", "")
+    assert _again(counted) == 1
+
+
+def test_a_program_counts_from_every_folder(counted: Counted) -> None:
+    more = 'os.chdir(Path(__file__).parents[1])\n    _ = subprocess.run(["git", "--version"], check=True)'
+    counted.write(more, "import os\nimport subprocess\n")
+    assert _again(counted) == 1
+    counted.repo.write("notes.txt", "a note\n")
+    assert _again(counted) == 1
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows cannot split a process.")
+def test_what_a_split_process_reads_matters(counted: Counted) -> None:
+    counted.repo.write("data.txt", "1\n")
+    place = (counted.repo.root / "data.txt").as_posix()
+    more = (
+        'with ProcessPoolExecutor(1, mp_context=get_context("fork")) as pool:\n'
+        f"        assert pool.submit(Path({place!r}).read_text).result()"
+    )
+    counted.write(more, "from concurrent.futures import ProcessPoolExecutor\nfrom multiprocessing import get_context\n")
+    assert [_again(counted), _again(counted)] == [1, 0]
+    counted.repo.write("other.txt", "1\n")
+    assert _again(counted) == 0
+    counted.repo.write("data.txt", "2\n")
+    assert _again(counted) == 1
+
+
+def test_a_pass_that_cannot_be_kept_is_a_pass(counted: Counted, monkeypatch: pytest.MonkeyPatch) -> None:
+    def full(_data: bytes, _place: Path) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(passed, "_put", full)
+    counted.write()
+    assert counted.check() == []
+    assert counted.check() == []
+    assert counted.runs == 2

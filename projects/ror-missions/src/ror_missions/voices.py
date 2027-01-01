@@ -43,7 +43,7 @@ def voice(path: Path) -> bytes:
 
 def seconds(path: Path) -> float:
     """Return how long an MP3 file sounds."""
-    return miniaudio.mp3_get_file_info(str(path)).duration
+    return miniaudio.mp3_get_info(path.read_bytes()).duration
 
 
 def silence(seconds: int) -> bytes:
