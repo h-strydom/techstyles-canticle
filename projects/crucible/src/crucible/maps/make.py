@@ -5,7 +5,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 
 from crucible.field import Field, Kind
-from crucible.maps import finish, groups, ponds, start, terrain, town, walls
+from crucible.maps import chokes, finish, groups, ponds, start, terrain, town, walls
+from crucible.maps.archetype import Archetype
 from crucible.maps.archetypes import ALL, ARCHETYPES, LAND
 from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.check import problems
@@ -52,6 +53,25 @@ def _dials(spec: Spec) -> dict[str, str]:
     return dials
 
 
+def _towns(canvas: Canvas, archetype: Archetype, wall: str) -> None:
+    """Put every town down, with a ring of walls where `wall` names one and the map has no passages to close."""
+    ring = walls.Shape.of(canvas.random)
+    for seat in canvas.seats:
+        town.put(canvas, seat)
+        if wall != "open" and not archetype.closed:
+            walls.build(canvas, seat, wall, ring)
+    if archetype.closed:
+        _ = terrain.pockets(canvas)
+
+
+def _woods(canvas: Canvas, archetype: Archetype, wall: str, *, woods: bool) -> None:
+    """Grow the forests, and close the passages between them where the map is closed and `wall` names a wall."""
+    terrain.forests(canvas, archetype, woods=woods)
+    if wall != "open" and archetype.closed:
+        for seat in canvas.seats:
+            chokes.build(canvas, seat, wall)
+
+
 def attempt(spec: Spec, number: int) -> Field:
     """Draw one try of a map of the old dials, unchecked.
 
@@ -68,31 +88,27 @@ def attempt(spec: Spec, number: int) -> Field:
     canvas = Canvas(rng, size, seats(rng, spec.teams))
     if archetype.rim:
         canvas.rim = Rim.of(rng, size, canvas.seats)
-    walled = dials["start"] != "open"
     if archetype.closed:
-        terrain.close(canvas, walled=walled, ways=int(dials["ways"]))
-    ring = walls.Shape.of(rng)
-    for seat in canvas.seats:
-        town.put(canvas, seat)
-        if walled:
-            walls.build(canvas, seat, dials["start"], ring)
-    if archetype.closed:
-        _ = terrain.pockets(canvas)
-    wanted = start.groups(dials, pond=rng.randint(16, 28), woods=spec.woods)
-    reach = (terrain.WALLED_CLEARING if walled else terrain.CLEARING) - 4 if archetype.closed else 28.0
-    designs = groups.design(canvas, wanted, walled=walled, reach=reach)
+        terrain.close(canvas, walled=False, ways=int(dials["ways"]))
+    _towns(canvas, archetype, dials["start"])
+    wanted = start.groups(dials, pond=rng.randint(16, 28), woods=spec.woods, closed=archetype.closed)
+    reach = terrain.CLEARING - 4 if archetype.closed else 28.0
+    ringed = dials["start"] != "open" and not archetype.closed
+    designs = groups.design(canvas, wanted, walled=ringed, reach=reach)
     terrain.dig_pit(canvas, archetype)
     for seat in canvas.seats:
         groups.stamp(canvas, seat, designs)
     terrain.middle(canvas, archetype, dials)
     if dials["ponds"] == "ponds":
         ponds.further_out(canvas, archetype)
-    terrain.forests(canvas, archetype, woods=spec.woods)
+    _woods(canvas, archetype, dials["start"], woods=spec.woods)
     heights = finish.heights(canvas, archetype)
     soil = finish.ground(canvas)  # lone trees are not in the forest yet, and stand on open ground
     for x, y in sorted(canvas.forest):
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
-    finish.decorate(canvas)
+    if spec.woods:
+        finish.lone_trees(canvas)
+    finish.decorate(canvas, soil)
     return Field(canvas.size, tuple(canvas.things), soil, heights, spec.teams)
 
 
@@ -100,7 +116,7 @@ def _tried(spec: Spec, number: int) -> tuple[Field, list[str]]:
     """Draw one try and say what is wrong with it."""
     if spec.archetype not in LAND or len(spec.teams) not in SIZES:
         made = attempt(spec, number)
-        return made, problems(made, woods=spec.woods)
+        return made, problems(made, woods=spec.woods, closed=ALL[spec.archetype].closed)
     rng = random.Random(f"{spec.seed}:{number}")
     drawn = draw.draw(rng, LAND[spec.archetype], _dials(spec), spec.teams, has_woods=spec.woods)
     return drawn.field, draw.wrong(drawn, has_woods=spec.woods)

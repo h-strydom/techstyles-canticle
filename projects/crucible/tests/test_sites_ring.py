@@ -68,7 +68,8 @@ def test_a_ruin_of_a_duel_stands_out_on_a_flank_and_not_beside_the_monument(ruin
     assert min(found) > 0.2 * field.size, found
 
 
-@pytest.mark.parametrize("seed", [0, 1])
+# Not every map has room for both. Such a map is not offered: `land.draw` then tries the next one.
+@pytest.mark.parametrize("seed", [1, 3])
 def test_no_soldier_stands_at_two_sites(seed: int) -> None:
     plain = make.make(make.Spec(seed, "black-forest-2", (0, 1)))
     field = place.on(plain, [BY_ID["monument-gold"], BY_ID["villagers"]])

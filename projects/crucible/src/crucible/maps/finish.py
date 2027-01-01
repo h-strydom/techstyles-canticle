@@ -8,12 +8,22 @@ from crucible.maps.archetype import Archetype
 from crucible.maps.canvas import Canvas
 from crucible.maps.shapes import Blob, Tile
 from crucible.maps.terrain import TOWN
+from crucible.maps.walk import around_tile, beside
 
 PATCH = 9  # tiles between the points that the mix of the ground is drawn from
 GRASSES = ((0.30, Ground.GRASS_LUSH), (0.62, Ground.GRASS), (0.74, Ground.GRASS_DRY), (1.0, Ground.DIRT))
-ONE_IN = 45  # open tiles with one small thing on them
+# What grows on each ground, and on which part of its tiles: read from the terrains of the game's data.
+GROWS = {
+    Ground.GRASS: {Kind.TUFT: 0.06, Kind.PLANT: 0.01},
+    Ground.GRASS_LUSH: {Kind.TUFT: 0.08, Kind.SHRUB: 0.02},
+    Ground.GRASS_DRY: {Kind.TUFT: 0.05, Kind.DEAD_PLANT: 0.01},
+    Ground.DIRT: {Kind.DEAD_PLANT: 0.01, Kind.TUFT: 0.02},
+    Ground.EARTH: {Kind.DEAD_PLANT: 0.02},
+}
+AT_THE_EDGE = {Kind.FERN: 0.12, Kind.STUMP: 0.02, Kind.SHRUB: 0.05}  # of a forest
+TREES_AWAY, BOULDERS_AWAY = 13, 18  # tiles from every Town Center
+TREE_ON, BOULDER_ON = 90, 350  # open tiles for each group of lone trees, and for each rock
 DRY_IN_THE_PIT = 0.7  # of the mix, from which the pit shows other earth
-FIRST_SCREEN = 22  # tiles from a Town Center that the first view shows
 
 
 def _noise(rng: random.Random, size: int) -> list[float]:
@@ -95,14 +105,58 @@ def heights(canvas: Canvas, archetype: Archetype) -> bytes:
     return bytes(found)
 
 
-def decorate(canvas: Canvas) -> None:
-    """Strew grass and plants, some of them in small clumps, and only single ones near a start."""
-    kinds = (Kind.TUFT, Kind.TUFT, Kind.PLANT)
-    for _ in range(canvas.size * canvas.size // (ONE_IN * 3)):
-        x, y = canvas.random.randrange(1, canvas.size - 1), canvas.random.randrange(1, canvas.size - 1)
-        kind = canvas.random.choice(kinds)
-        near = any(math.dist((x, y), (s.x, s.y)) <= FIRST_SCREEN for s in canvas.seats)
-        for _ in range(1 if near else canvas.random.randint(1, 5)):
-            tile = (x + canvas.random.randint(-2, 2), y + canvas.random.randint(-2, 2))
-            if canvas.free(tile):
-                canvas.add(kind, tile[0] + 0.5, tile[1] + 0.5, margin=0)
+def _open(canvas: Canvas, away: float) -> list[Tile]:
+    """Return the tiles with nothing on them or beside them, this far from every Town Center, in a random order."""
+    span = range(2, canvas.size - 2)
+    found = [
+        (x, y)
+        for x in span
+        for y in span
+        if (x, y) not in canvas.kept and all(math.dist((x, y), (s.x, s.y)) >= away for s in canvas.seats)
+    ]
+    found = [t for t in found if canvas.free(t) and all(map(canvas.free, around_tile(t)))]
+    canvas.random.shuffle(found)
+    return found
+
+
+def lone_trees(canvas: Canvas) -> None:
+    """Strew trees over the open land, alone or two and three together. They leave a way around them."""
+    spots = _open(canvas, TREES_AWAY)
+    for spot in spots[: len(spots) // TREE_ON]:
+        tiles = [spot]
+        for _ in range(canvas.random.choice((0, 0, 1, 2))):
+            x, y = tiles[-1]
+            tiles.append((x + canvas.random.choice((-1, 0, 1)), y + canvas.random.choice((-1, 1))))
+        for tile in tiles:
+            # An earlier group may have come close by now.
+            if canvas.free(tile) and tile not in canvas.kept and all(map(canvas.free, {*around_tile(tile)} - {*tiles})):
+                canvas.add(Kind.TREE, tile[0] + 0.5, tile[1] + 0.5, margin=0)
+
+
+def _boulders(canvas: Canvas) -> None:
+    spots = _open(canvas, BOULDERS_AWAY)
+    for spot in spots[: len(spots) // BOULDER_ON]:
+        if all(map(canvas.free, around_tile(spot))):
+            canvas.add(Kind.BOULDER, spot[0] + 0.5, spot[1] + 0.5, margin=0)
+
+
+def decorate(canvas: Canvas, soil: bytes) -> None:
+    """Strew what the game grows on each ground, ferns and stumps along the forests, and a few rocks.
+
+    On a map that the game makes, the grounds grow this by themselves. In a scenario they do not.
+    """
+    _boulders(canvas)
+    rng = canvas.random
+    for number, each in enumerate(soil):
+        y, x = divmod(number, canvas.size)
+        grows = GROWS.get(Ground(each), {})
+        if any(near in canvas.forest for near in beside((x, y))):
+            grows = {**grows, **AT_THE_EDGE}
+        if not grows or not canvas.free((x, y)):
+            continue
+        roll = rng.random()
+        for kind, part in grows.items():
+            roll -= part
+            if roll < 0:
+                canvas.add(kind, x + 0.5, y + 0.5, margin=0)
+                break

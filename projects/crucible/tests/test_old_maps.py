@@ -1,4 +1,4 @@
-"""A map of the old dials stays the map that it was: a stored roll holds only its seed."""
+"""A map of the old dials changes only on purpose: a stored roll holds only its seed."""
 
 import hashlib
 
@@ -6,15 +6,15 @@ import pytest
 
 from crucible.maps import make
 
-# Read from the maps of before the levels came.
+# Read on 2027-01-01, when the start, the lone trees and the walls of Black Forest changed by the player's word.
 OLD = [
-    (make.Spec(1), "c57600f8b0135e80"),
+    (make.Spec(1), "bdda3a330da781db"),
     (
         make.Spec(5, "arabia", (1, 1, 2, 2), {"mines": "rich", "food": "hunting", "start": "stone", "ponds": "ponds"}),
-        "86580c1ec62f4b64",
+        "81c2fab797f814cd",
     ),
-    (make.Spec(4, "golden-pit", (1, 2, 3), {"middle": "wood"}), "bfa6fae2258961cd"),
-    (make.Spec(7, "black-forest", (1, 2), {"ways": "3", "prey": "bushes"}), "818477dad22b79ce"),
+    (make.Spec(4, "golden-pit", (1, 2, 3), {"middle": "wood"}), "1c1b3df16a0c9f77"),
+    (make.Spec(7, "black-forest", (1, 2), {"ways": "3", "prey": "bushes"}), "1728a10b1073cb18"),
 ]
 
 

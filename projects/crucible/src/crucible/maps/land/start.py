@@ -28,7 +28,7 @@ def _mines(kind: Kind, piles: amounts.Piles, at: tuple[tuple[int, int], ...], *,
 
 
 def _animals(food: amounts.Food) -> list[Group]:
-    found = [Group(Kind.SHEEP, 4, 6, 8, loose=True)]
+    found = [Group(Kind.SHEEP, 4, 10, 12, loose=True)]
     found += [Group(Kind.SHEEP, 2, 17, 23, loose=True)] * food.pairs
     found += [Group(Kind.BERRIES, count, 10 + 7 * number, 13 + 7 * number) for number, count in enumerate(food.bushes)]
     found += [Group(Kind.BOAR, 1, 16, 20)] * food.boar
@@ -49,7 +49,7 @@ def groups(dials: Dials, *, pond: int, woods: bool, closed: bool, given: tuple[i
     walled = dials["start"] != "open"
     inside = [Group(Kind.TREE, count, 11, 15) for count in (28, 24)] if woods and walled else []
     water = [Group(None, pond, 14, 24, outside=True)] if dials["ponds"] == "ponds" else []
-    trees = [Group(Kind.TREE, 1, 5, 9)] * (5 if woods else 0)
+    trees = [Group(Kind.TREE, 1, 6, 11)] * (5 if woods else 0)
     return [
         *inside,
         *water,

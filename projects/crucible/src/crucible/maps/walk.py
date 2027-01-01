@@ -15,6 +15,12 @@ def beside(tile: Tile) -> Iterable[Tile]:
     return ((x + dx, y + dy) for dx, dy in SIDES)
 
 
+def around_tile(tile: Tile) -> Iterable[Tile]:
+    """Give the eight tiles that touch this one, corners too."""
+    x, y = tile
+    return ((x + dx, y + dy) for dx, dy in (*SIDES, *CORNERS))
+
+
 def reachable(size: int, blocked: set[Tile], starts: Iterable[Tile]) -> set[Tile]:
     """Return the free tiles that a way leads to, without squeezing through corners."""
     found = {(x, y) for x, y in starts if 0 <= x < size and 0 <= y < size and (x, y) not in blocked}

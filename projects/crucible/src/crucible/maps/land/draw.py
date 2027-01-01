@@ -170,7 +170,7 @@ def draw(rng: random.Random, archetype: Archetype, dials: Dials, teams: Sequence
     soil, heights = mountain.raised(canvas, feature, soil, heights)
     for x, y in sorted(canvas.forest):
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
-    finish.decorate(canvas)
+    finish.decorate(canvas, soil)
     field = Field(canvas.size, tuple(canvas.things), soil, heights, tuple(teams), dials["biome"])
     sites = picked(canvas.random, dials["sites"], len(set(teams)))
     try:

@@ -61,14 +61,17 @@ def _neighbours(field: Field) -> list[tuple[int, int]]:
     return pairs[:1] if len(ring) == 2 else pairs
 
 
-def _start(field: Field, value: str, _kind: str, _players: int) -> None:
+def _start(field: Field, value: str, kind: str, _players: int) -> None:
     walls = [t for t in field.things if t.kind in WALLS]
     if value == "open":
         assert not walls
         return
+    # In Black Forest the walls close the ways between the woods, elsewhere they run around the town.
+    chokes = kind == "black-forest"
     for player in field.players():
-        assert sum(t.player == player and t.kind in GATES for t in walls) == 4
-        assert sum(t.player == player and t.kind is STARTS[value] for t in walls) > 60
+        gates = sum(t.player == player and t.kind in GATES for t in walls)
+        assert gates >= 1 if chokes else gates == 4
+        assert sum(t.player == player and t.kind is STARTS[value] for t in walls) > (1 if chokes else 60)
 
 
 def _mines(_field: Field, _value: str, kind: str, players: int) -> None:

@@ -9,7 +9,7 @@ import math
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, replace
 
-from crucible.field import BLOCKS, GATES, Field, Kind, Thing
+from crucible.field import BLOCKS, DECORATION, GATES, Field, Kind, Thing
 from crucible.maps.shapes import Point, Tile
 from crucible.maps.walk import beside
 from crucible.sites.data import SITES
@@ -62,7 +62,8 @@ def _fitting(size: int, used: set[Tile]) -> Iterator[Tile]:
 def _read(field: Field) -> _Map:
     blocked = {tile for t in field.things if t.kind in BLOCKS and t.kind not in GATES for tile in t.tiles()}
     ground = Ground(field.size, blocked | field.water())
-    used = {tile for thing in field.things for tile in thing.tiles()} | field.water()
+    # Grass and ferns are no hindrance: what stands under a site is taken away.
+    used = {tile for t in field.things if t.kind not in DECORATION for tile in t.tiles()} | field.water()
     players = field.players()
     starts = [field.start(player) for player in players]
     walks = tuple(ground.walk([way for tile in start.tiles() for way in beside(tile)]) for start in starts)
@@ -167,5 +168,7 @@ def on(field: Field, sites: Sequence[int], turn: int = 0) -> Field:
     ruins = [place for place, number in enumerate(sites) if not SITES[number].monument]
     if ruins:
         spots |= dict(zip(ruins, _ruins(found, len(ruins), taken, turn), strict=True))
-    things = (Thing(Kind.SITE, spots[n][0] + 1, spots[n][1] + 1, frame=number) for n, number in enumerate(sites))
-    return replace(field, things=(*field.things, *things))
+    things = [Thing(Kind.SITE, spots[n][0] + 1, spots[n][1] + 1, frame=number) for n, number in enumerate(sites)]
+    under = {tile for thing in things for tile in thing.tiles()}
+    kept = (t for t in field.things if t.kind not in DECORATION or under.isdisjoint(t.tiles()))
+    return replace(field, things=(*kept, *things))

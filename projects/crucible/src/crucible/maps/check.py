@@ -133,9 +133,17 @@ def _close_to(start: Thing) -> Iterator[Tile]:
 
 
 def problems(
-    field: Field, *, woods: bool = True, needs: Needs | None = None, apart: frozenset[Tile] | None = None
+    field: Field,
+    *,
+    woods: bool = True,
+    needs: Needs | None = None,
+    apart: frozenset[Tile] | None = None,
+    closed: bool = False,
 ) -> list[str]:
-    """Return what is wrong with a map. An empty list means that it can be offered."""
+    """Return what is wrong with a map. An empty list means that it can be offered.
+
+    `closed` is a map of forest, where walls stand only across the ways.
+    """
     players = field.players()
     centres = Counter(t.player for t in field.things if t.kind is Kind.TOWN_CENTER)
     if len(players) < FEWEST_PLAYERS or len(set(centres.values())) > 1 or players != tuple(range(1, len(players) + 1)):
@@ -147,7 +155,7 @@ def problems(
     if any(math.dist((a.x, a.y), (b.x, b.y)) < FAR_APART for n, a in enumerate(starts) for b in starts[n + 1 :]):
         found.append(f"Two players are less than {FAR_APART} tiles apart.")
     blocked = field.blocked()
-    found.extend(walking_problems(field, blocked))
+    found.extend(walking_problems(field, blocked, closed=closed))
     gates = {tile for t in field.things if t.kind in GATES for tile in t.tiles()}
     all_found: dict[int, dict[Kind, Found]] = {}
     # What a feature holds lies where the feature is, not at anybody's start.
@@ -157,7 +165,7 @@ def problems(
     beside = {p: sum(math.dist(at, (s.x, s.y)) <= NEAR for at in wood) for p, s in zip(players, starts, strict=True)}
     here: set[Tile] = set()
     for player, start in zip(players, starts, strict=True):
-        found.extend(_units(field, player, woods=woods))
+        found.extend(_units(field, player, woods=woods and not closed))
         all_found[player] = near(own, start, blocked - gates)
         door = around(start)
         if here.isdisjoint(door):  # most starts share their land, which need not be walked once for each

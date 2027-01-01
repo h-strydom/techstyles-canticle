@@ -44,6 +44,11 @@ OBJECTS: dict[Kind, Colour] = {
     Kind.WOLF: (20, 20, 20),
     Kind.TUFT: (134, 160, 70),
     Kind.PLANT: (80, 118, 50),
+    Kind.SHRUB: (70, 110, 46),
+    Kind.FERN: (62, 100, 44),
+    Kind.DEAD_PLANT: (150, 130, 84),
+    Kind.STUMP: (104, 78, 50),
+    Kind.BOULDER: (130, 122, 110),
 }
 PLAYER_COLOURS: tuple[Colour, ...] = (
     (30, 80, 230),

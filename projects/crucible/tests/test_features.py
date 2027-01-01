@@ -42,7 +42,13 @@ def test_only_the_resource_of_the_feature_is_very_low_at_the_starts(
         ]
         assert at_starts[0] < 0.75 * at_starts[1]
         return
-    assert _outside(field, Kind.TREE) > 0.75 * _outside(plain, Kind.TREE)
+    # One map may hold a few hundred trees more than another by chance.
+    shape = "cliffs" if kind == "divide" else "mountain"
+    trees = [
+        sum(_outside(of(kind, seed=seed, **chosen), Kind.TREE) for seed in range(3))
+        for chosen in (dials, {next(iter(dials)): shape})
+    ]
+    assert trees[0] > 0.75 * trees[1]
     for player in field.players():
         assert within(field, field.start(player), scarce, 17) < within(plain, plain.start(player), scarce, 17)
 

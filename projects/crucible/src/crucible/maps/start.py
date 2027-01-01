@@ -6,8 +6,9 @@ Source: the pages Arabia, Black Forest, Golden Pit and Arena of https://ageofemp
 
 The distances are in tiles. They follow the examples of the "Definitive Random Map Scripting Guide" by Zetnus
 (https://docs.google.com/document/d/1jnhZXoeL9mkRUJxcGlKnO98fIwFKStP_OBozpr0CHXo): Villagers 6 to 7, Scout 7 to 9,
-near Sheep and Forage Bushes 7 to 10, far Sheep 18 to 23, Deer 14 to 22, Boar 16 to 22, far stone 20 to 27.
-Those are examples in a manual, not measured from a map of the game.
+Forage Bushes 7 to 10, far Sheep 18 to 23, Deer 14 to 22, Boar 16 to 22, far stone 20 to 27.
+Those are examples in a manual, not measured from a map of the game. The near Sheep lie 10 to 12 tiles away and the
+lone trees from 5 on, as in the game's own scripts (`includes/land_resources.inc` and `stragglers.inc`).
 """
 
 from dataclasses import dataclass
@@ -54,7 +55,7 @@ def _animals(food: str, prey: str, middle: str) -> list[Group]:
     bushes = {"usual": [6], "boar": [], "bushes": [6, 4] if food == "little" else [8, 6]}[prey]
     if food == "plenty" and prey == "usual":
         bushes = [8]
-    found = [Group(Kind.SHEEP, 4, 6, 8, loose=True)]
+    found = [Group(Kind.SHEEP, 4, 10, 12, loose=True)]
     found += [Group(Kind.SHEEP, 2, 17, 23, loose=True)] * sheep_pairs
     found += [Group(Kind.BERRIES, count, 9 + 4 * number, 12 + 5 * number) for number, count in enumerate(bushes)]
     # With animals in the middle there is one Boar less at home, unless food is short as it is.
@@ -64,11 +65,18 @@ def _animals(food: str, prey: str, middle: str) -> list[Group]:
     return found
 
 
-def groups(dials: Dials, *, pond: int, woods: bool = True) -> list[Group]:
-    """Return what each player gets near the start. `pond` is the number of tiles of water, if the dial asks."""
+def groups(dials: Dials, *, pond: int, woods: bool = True, closed: bool = False) -> list[Group]:
+    """Return what each player gets near the start. `pond` is the number of tiles of water, if the dial asks.
+
+    `closed` is a map whose forest stands around each start.
+    """
     middle = dials.get("middle", "")
     # Wood to begin with inside the walls, as nobody wants to open them for it.
-    inside = [Group(Kind.TREE, count, 11, 15) for count in (28, 24)] if woods and dials["start"] != "open" else []
+    inside = (
+        [Group(Kind.TREE, count, 11, 15) for count in (28, 24)]
+        if woods and not closed and dials["start"] != "open"
+        else []
+    )
     water = [Group(None, pond, 14, 24, outside=True)] if dials["ponds"] == "ponds" else []
-    trees = [Group(Kind.TREE, 1, 7, 18)] * (5 if woods else 0)  # lone trees, for the first wood
+    trees = [Group(Kind.TREE, 1, 6, 11)] * (5 if woods else 0)  # lone trees, for the first wood
     return [*inside, *water, *_mines(dials["mines"], middle), *_animals(dials["food"], dials["prey"], middle), *trees]

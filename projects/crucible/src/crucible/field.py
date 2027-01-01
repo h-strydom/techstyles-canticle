@@ -43,6 +43,11 @@ class Kind(Enum):
     WOLF = "wolf"
     TUFT = "tuft of grass"
     PLANT = "plant"
+    SHRUB = "shrub"
+    FERN = "fern"
+    DEAD_PLANT = "dead plant"
+    STUMP = "stump"
+    BOULDER = "boulder"  # a rock that stands in the way, unlike `ROCK`
     FORTIFIED_PALISADE = "fortified palisade"
     OUTPOST = "outpost"
     TOWER = "watch tower"
@@ -54,7 +59,9 @@ class Kind(Enum):
 
 GATES = frozenset({Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y, Kind.GATE_X, Kind.GATE_Y})
 WALLS = frozenset({Kind.PALISADE, Kind.FORTIFIED_PALISADE, Kind.WALL}) | GATES
-DECORATION = frozenset({Kind.TUFT, Kind.PLANT, Kind.ROCK})  # nobody gathers it and it is in nobody's way
+DECORATION = frozenset(  # nobody gathers it and it is in nobody's way
+    {Kind.TUFT, Kind.PLANT, Kind.SHRUB, Kind.FERN, Kind.DEAD_PLANT, Kind.STUMP, Kind.ROCK}
+)
 
 # Half the width along x and y of what fills its place. What is not listed walks, or lies flat.
 BLOCKS: dict[Kind, tuple[float, float]] = {
@@ -66,7 +73,9 @@ BLOCKS: dict[Kind, tuple[float, float]] = {
     **dict.fromkeys((Kind.LUMBER_CAMP, Kind.MINING_CAMP, Kind.MILL), (1.0, 1.0)),
     **dict.fromkeys((Kind.OUTPOST, Kind.TOWER, Kind.FORTIFIED_PALISADE), (0.5, 0.5)),
     Kind.CLIFF: (1.5, 1.5),
-    **dict.fromkeys((Kind.TREE, Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.PALISADE, Kind.WALL), (0.5, 0.5)),
+    **dict.fromkeys(
+        (Kind.TREE, Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.PALISADE, Kind.WALL, Kind.BOULDER), (0.5, 0.5)
+    ),
     **dict.fromkeys((Kind.PALISADE_GATE_X, Kind.GATE_X), (2.0, 0.5)),
     **dict.fromkeys((Kind.PALISADE_GATE_Y, Kind.GATE_Y), (0.5, 2.0)),
 }

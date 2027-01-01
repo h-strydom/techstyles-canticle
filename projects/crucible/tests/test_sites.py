@@ -8,7 +8,7 @@ from AoE2ScenarioParser.datasets.effects import EffectId  # pyright: ignore[repo
 from feature_maps import of
 
 from crucible import scenario_file
-from crucible.field import BLOCKS, GATES, Field, Kind, Thing
+from crucible.field import BLOCKS, DECORATION, GATES, Field, Kind, Thing
 from crucible.maps import make
 from crucible.maps.walk import beside, distances
 from crucible.sites import place, triggers
@@ -43,10 +43,11 @@ def test_every_site_is_as_far_for_one_side_as_for_another_and_stands_on_nothing(
     teams = tuple(n * 2 // players for n in range(players))
     plain = make.make(make.Spec(3, kind, teams))
     field = place.on(plain, [BY_ID[name] for name in ASKED])
-    assert field.things[: len(plain.things)] == plain.things
+    solid = [t for t in plain.things if t.kind not in DECORATION]
+    assert [t for t in field.things if t.kind not in {*DECORATION, Kind.SITE}] == solid
     found = _sites(field)
     assert [t.frame for t in found] == [BY_ID[name] for name in ASKED]
-    others = {tile for t in plain.things for tile in t.tiles()}
+    others = {tile for t in field.things if t.kind is not Kind.SITE for tile in t.tiles()}
     for site in found:
         assert not others & set(site.tiles())
         walks = _walks(field, site)

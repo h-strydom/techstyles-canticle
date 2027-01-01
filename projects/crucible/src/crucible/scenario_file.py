@@ -11,7 +11,7 @@ from crucible.civs import load as catalogue
 from crucible.field import YOU, Field, Ground, Kind
 from crucible.give.floor import further
 from crucible.goals import KING
-from crucible.scenario_objects import CLIFFS
+from crucible.scenario_objects import CLIFFS, LOOKS, look
 from crucible.sites import place as site_places
 from crucible.sites import triggers
 from crucible.sites.data import SITES
@@ -35,8 +35,12 @@ def objects(scenario: Scenario, field: Field) -> tuple[dict[int, int], dict[int,
         if thing.kind is Kind.SITE:  # put down with its triggers (`sites/triggers.py`)
             continue
         height = field.heights[int(thing.y) * field.size + int(thing.x)] if field.heights else 0
-        const = CLIFFS.get(thing.frame, looks[thing.kind]) if thing.kind is Kind.CLIFF else looks[thing.kind]
-        number = place(scenario, thing.player, const, Spot(thing.x, thing.y, height, thing.frame))
+        const, frame = looks[thing.kind], thing.frame
+        if thing.kind is Kind.CLIFF:
+            const = CLIFFS.get(frame, const)
+        elif const in LOOKS:
+            const, frame = look(const, thing.x, thing.y)
+        number = place(scenario, thing.player, const, Spot(thing.x, thing.y, height, frame))
         if thing.kind is Kind.KING:
             kings[thing.player] = number
         elif thing.kind is Kind.TOWN_CENTER:
