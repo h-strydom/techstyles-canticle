@@ -23,6 +23,7 @@ SHEEP, VILLAGERS = 6, 3
 INSIDE_WALLS = 40  # trees that a walled player has without opening a gate
 UNFAIR_WAY = 8.0  # tiles that the way to the nearest of a kind may differ between two players
 UNFAIR_WOOD = 1.6  # times as many trees as another player
+PLENTY_OF_WOOD = 150  # trees near the start
 UNFAIR_PILES = 6  # gold, stone or bushes more than another player
 
 
@@ -83,15 +84,18 @@ def _needs(player: int, found: Mapping[Kind, Found], room: int, *, woods: bool, 
         yield f"Player {player} can reach {food} food near the start, and needs {needs.food}."
 
 
-def _unfair(all_found: Mapping[int, Mapping[Kind, Found]], beside: Mapping[int, int]) -> Iterator[str]:
-    """`beside` are the trees of a feature near each start: they may make up for wood, but make nobody rich."""
+def _unfair(all_found: Mapping[int, Mapping[Kind, Found]], beside: Mapping[int, int], *, closed: bool) -> Iterator[str]:
+    """`beside` are the trees of a feature near each start: they may make up for wood, but make nobody rich.
+
+    On a `closed` map allies have fewer trees beside their opening, and nobody runs out of them.
+    """
     for kind in next(iter(all_found.values())):
         ways = [found[kind].nearest for found in all_found.values()]
         if min(ways) < math.inf and max(ways) - min(ways) > UNFAIR_WAY:
             yield f"The nearest {kind.value} is {min(ways):.0f} tiles away for one and {max(ways):.0f} for another."
     most = max(found[Kind.TREE].count for found in all_found.values())
     least = min(found[Kind.TREE].count + beside.get(player, 0) for player, found in all_found.items())
-    if most > UNFAIR_WOOD * least:
+    if most > UNFAIR_WOOD * least and not (closed and least >= PLENTY_OF_WOOD):
         yield f"One player has {most} trees near the start and another {least}."
     for kind in (Kind.GOLD, Kind.STONE, Kind.BERRIES):
         counts = [found[kind].count for found in all_found.values()]
@@ -133,7 +137,7 @@ def problems(
 ) -> list[str]:
     """Return what is wrong with a map. An empty list means that it can be offered.
 
-    `closed` is a map of forest, where walls stand only across the ways.
+    `closed` is a map of forest, where allies share an opening and walls stand only across the ways.
     """
     players = field.players()
     centres = Counter(t.player for t in field.things if t.kind is Kind.TOWN_CENTER)
@@ -163,5 +167,5 @@ def problems(
             here = reachable(field.size, blocked, door)
         room = sum(tile in here for tile in _close_to(start))
         found.extend(_needs(player, all_found[player], room, woods=woods, needs=needs or Needs()))
-    found.extend(_unfair(all_found, beside))
+    found.extend(_unfair(all_found, beside, closed=closed))
     return found

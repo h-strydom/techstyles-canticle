@@ -9,10 +9,14 @@ from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.dials import Dials
 from crucible.maps.seats import Seat
 from crucible.maps.shapes import Blob, Point, Tile, turned, way
+from crucible.maps.sides import halfway, heart, line, sides
 
 CLEARING, WALLED_CLEARING = 23, 27  # tiles of radius of a start in a closed map
+OPENING = (14, 17)  # tiles to each side of the line between two allies
 ALLY_WIDTH, WAY_WIDTH = 12, 6
 DUEL = 2  # players: their ways are the only ones, and bend far
+ENDS = 2  # tunnels between two sides, one at each of their ends and none through the middle
+POCKET = 25  # tiles from a start toward the middle, where no tunnel leads past each player
 TOWN = 10  # tiles around a Town Center that stay free of forest and water
 MIDDLE_OPEN = 0.14  # part of the size around the middle without wild things: turned copies there form a rosette
 # Gold and stone for each player, halfway along a way of a closed map, and in each stray pile of an open one.
@@ -45,33 +49,69 @@ def pit_radius(canvas: Canvas, archetype: Archetype) -> float:
     return archetype.pit * canvas.size
 
 
-def _ring_ways(canvas: Canvas, ways: int) -> list[Blob]:
-    """Return the ways between each two neighbours on the ring."""
-    seats, middle = canvas.seats, canvas.size / 2
-    pairs: Sequence[tuple[Seat, Seat]] = list(zip(seats, (*seats[1:], seats[0]), strict=True))
-    if len(seats) == DUEL:
-        pairs = pairs[:1]
+def _outwards(canvas: Canvas, one: Seat, other: Seat) -> tuple[Point, float]:
+    """Return the direction in which the ways between two neighbours bend, and how far."""
+    middle = canvas.size / 2
+    if len(canvas.seats) == DUEL:
+        return turned((1, 0), one.angle + math.pi / 2), middle * 0.62
+    centre = halfway(one, other)
+    length = math.dist(centre, (middle, middle)) or 1.0
+    return ((centre[0] - middle) / length, (centre[1] - middle) / length), 22.0
+
+
+def _tunnels(canvas: Canvas, one: Seat, other: Seat, ways: int) -> list[Blob]:
+    """Return the tunnels between two neighbours on the ring."""
+    middle = canvas.size / 2
+    out, far = _outwards(canvas, one, other)
     found: list[Blob] = []
-    bends = (0.0, 1.0, -1.0)[:ways]
-    for one, other in pairs:
-        ally = one.team == other.team
-        centre = ((one.x + other.x) / 2, (one.y + other.y) / 2)
-        if len(seats) == DUEL:
-            out, far = turned((1, 0), one.angle + math.pi / 2), middle * 0.62
-        else:
-            length = math.dist(centre, (middle, middle)) or 1.0
-            out, far = ((centre[0] - middle) / length, (centre[1] - middle) / length), 22.0
-        for bend in bends:
-            shift = far * bend
-            if len(seats) > DUEL and bend > 0:  # outwards there is only so much map
-                shift = min(far, middle - 6 - math.dist(centre, (middle, middle)))
-            width = ALLY_WIDTH if ally and not bend else WAY_WIDTH  # between allies the straight way is wide
-            found += way(canvas.random, (one.x, one.y), (other.x, other.y), (out[0] * shift, out[1] * shift), width)
+    for bend in (0.0, 1.0, -1.0)[:ways]:
+        shift = far * bend
+        if len(canvas.seats) > DUEL and bend > 0:  # outwards there is only so much map
+            shift = min(far, middle - 6 - math.dist(halfway(one, other), (middle, middle)))
+        width = ALLY_WIDTH if one.team == other.team and not bend else WAY_WIDTH  # the straight way of allies is wide
+        found += way(canvas.random, (one.x, one.y), (other.x, other.y), (out[0] * shift, out[1] * shift), width)
     return found
 
 
-def close(canvas: Canvas, *, walled: bool, ways: int) -> None:
-    """Fill the map with forest, and cut out a clearing for each start and the ways between them."""
+def _ring(canvas: Canvas) -> Sequence[tuple[Seat, Seat]]:
+    """Return the neighbours on the ring."""
+    seats = canvas.seats
+    return list(zip(seats, (*seats[1:], seats[0]), strict=True))[: 1 if len(seats) == DUEL else None]
+
+
+def _ring_ways(canvas: Canvas, ways: int) -> list[Blob]:
+    """Return the ways between each two neighbours."""
+    return [blob for one, other in _ring(canvas) for blob in _tunnels(canvas, one, other, ways)]
+
+
+def _joined_ways(canvas: Canvas, ways: int) -> list[Blob]:
+    """Return what joins the clearings: a large opening between allies, and tunnels from side to side.
+
+    Between two sides with allies, `ways` counts all tunnels: one through the middle of the map, two at the ends of
+    the sides, or both. Elsewhere it counts those between each two neighbours.
+    """
+    seats, teams = canvas.seats, sides(canvas.seats)
+    two = len(teams) == DUEL < len(seats)
+    found: list[Blob] = []
+    for one, other in _ring(canvas):
+        if one.team == other.team:
+            found += [
+                Blob.of(canvas.random, at, canvas.random.uniform(*OPENING), rough=0.1) for at in line([one, other])
+            ]
+        elif not two:
+            found += _tunnels(canvas, one, other, ways)
+        elif ways > 1:
+            found += _tunnels(canvas, one, other, 1)
+    if two and ways != ENDS:
+        found += way(canvas.random, heart(teams[0]), heart(teams[1]), (0, 0), WAY_WIDTH)
+    return found
+
+
+def close(canvas: Canvas, *, walled: bool, ways: int, joined: bool = False) -> None:
+    """Fill the map with forest, and cut out a clearing for each start and the ways between them.
+
+    `joined` gives allies one large opening. The kinds with levels do not have it yet: their sites need a place there.
+    """
     size = canvas.size
     canvas.forest = {(x, y) for x in range(size) for y in range(size)}
     first = canvas.seats[0]
@@ -86,7 +126,7 @@ def close(canvas: Canvas, *, walled: bool, ways: int) -> None:
             dx, dy = turned((part.x - first.x, part.y - first.y), turn)
             copy = Blob(seat.x + dx, seat.y + dy, part.radius, part.waves, part.seed, turn)
             canvas.forest -= set(copy.tiles(size))
-    for blob in _ring_ways(canvas, ways):
+    for blob in _joined_ways(canvas, ways) if joined else _ring_ways(canvas, ways):
         opened = set(blob.tiles(size))
         canvas.forest -= opened
         canvas.keep(opened, 0)
@@ -198,17 +238,22 @@ def middle(canvas: Canvas, archetype: Archetype, dials: Dials) -> None:
             _stray(canvas, archetype, kind, count)
 
 
-def pockets(canvas: Canvas, mines: str = "usual") -> tuple[int, int]:
+def pockets(canvas: Canvas, mines: str = "usual", ways: int = ENDS) -> tuple[int, int]:
     """In a closed map, open a small place halfway along the ways and put something to fight for into it.
+
+    Where the one tunnel between two sides is through the middle, the place is at the edge of each clearing instead.
 
     Return the gold and the stone that each player got there.
     """
     one, other = canvas.seats[0], canvas.seats[1]
-    halfway = ((one.x + other.x) / 2, (one.y + other.y) / 2)
-    hole = Blob.of(canvas.random, halfway, 7, rough=0.35)
+    place = halfway(one, other)
+    if ways == 1 and len(sides(canvas.seats)) == DUEL < len(canvas.seats):
+        ahead = turned((POCKET, 0), one.facing)
+        place = (one.x + ahead[0], one.y + ahead[1])
+    hole = Blob.of(canvas.random, place, 7, rough=0.35)
     for copy in copies(canvas, hole):
         canvas.forest -= set(copy.tiles(canvas.size))
-    x, y = halfway
+    x, y = place
     most_gold, most_stone = POCKETS[mines]
     gold = piles(canvas, Kind.GOLD, most_gold, (x - 3, y - 2), 1.2)
     stone = piles(canvas, Kind.STONE, most_stone, (x + 3, y + 2), 1.0)
