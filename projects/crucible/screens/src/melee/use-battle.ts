@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import type { Door } from "../door.ts";
 import type { Match } from "../values.ts";
 
-const AGAIN = 1000;
+/* The game writes its file every few seconds, and looking more often gets in its way. */
+const AGAIN = 5000;
 /* So many questions without an answer are one too many to keep to oneself. */
 const PATIENCE = 3;
 
