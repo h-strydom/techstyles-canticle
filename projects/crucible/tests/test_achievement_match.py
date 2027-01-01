@@ -19,10 +19,12 @@ def test_each_match_is_written(tmp_path: Path) -> None:
 def test_the_count_match_tells_free_carried_and_held_apart(tmp_path: Path) -> None:
     assert main(["--out", str(tmp_path)]) == 0
     units = opened(tmp_path / "canticle-crucible-relic-count.aoe2scenario").unit_manager
+    map_has = opened(tmp_path / "canticle-crucible-gifts.aoe2scenario").unit_manager.get_player_units(0)
+    of_map = sum(each.unit_const == RELIC for each in map_has)
     free = [each for each in units.get_player_units(0) if each.unit_const == RELIC]
     carried = [each for each in units.get_player_units(1) if each.unit_const == CARRIER]
-    assert (len(free), len(carried)) == (2, 2)
-    assert len({(each.x, each.y) for each in (*free, *carried)}) == 4
+    assert (len(free), len(carried)) == (2 + of_map, 2)
+    assert len({(each.x, each.y) for each in (*free, *carried)}) == 4 + of_map
 
 
 def test_the_scripts_of_the_monk_pass_the_check_of_the_game(tmp_path: Path) -> None:

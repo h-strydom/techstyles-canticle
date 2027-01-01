@@ -180,24 +180,6 @@
   outline: var(--line-strong) dashed var(--yc-mine);
   outline-offset: var(--line);
 }
-.yc-badge {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  width: var(--yc-badge);
-  height: var(--yc-badge);
-  font-size: var(--yc-tiny);
-  font-weight: bold;
-  line-height: 1;
-  color: var(--ink);
-  text-shadow: none;
-  background: var(--gold-bright);
-  border: var(--line) solid var(--yc-badge-edge);
-  border-radius: 50%;
-  translate: 50% -50%;
-}
 .yc-shut {
   font-size: var(--yc-tiny);
   font-style: italic;
@@ -306,10 +288,6 @@
 }
 .yc-row .yc-pips {
   width: var(--yc-pips-width);
-}
-.yc-row .yc-badge {
-  position: static;
-  translate: none;
 }
 /* One width for the mark at the end of a row, so that the diamonds stand under each other. */
 .yc-mark {

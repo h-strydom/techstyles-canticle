@@ -48,7 +48,7 @@ def groups(dials: Dials, *, pond: int, woods: bool, closed: bool, given: tuple[i
     level = levels(dials)
     walled = dials["start"] != "open"
     inside = [Group(Kind.TREE, count, 11, 15) for count in (28, 24)] if woods and walled else []
-    water = [Group(None, pond, 14, 24, outside=True)] if dials["ponds"] == "ponds" else []
+    water = [Group(None, pond, 14, 24, outside=True)] if dials["ponds"] != "none" else []
     trees = [Group(Kind.TREE, 1, 6, 11)] * (5 if woods else 0)
     return [
         *inside,

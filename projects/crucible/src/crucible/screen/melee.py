@@ -10,9 +10,10 @@ from typing import final
 import logbook
 from crucible import melee_log
 from crucible.civs.origins import origins
+from crucible.feats.pay import waiting
 from crucible.melee import crown, field_map, glory, items, progress, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
-from crucible.melee.entries import ALL, entries
+from crucible.melee.entries import ALL, FEATS, entries
 from crucible.melee.fought import Taken, Worn
 from crucible.melee.items import Item
 from crucible.melee.model import Rolled, Setup
@@ -327,7 +328,7 @@ class Melee:
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
             menu=tuple(
-                Entry(name, name not in self._save.opened)
+                Entry(name, name not in self._save.opened, waiting(self._save) if name == FEATS else 0)
                 for name in entries(self._save, self._usable(), sample=self._sample)
             ),
             fought=len(self._save.battles),

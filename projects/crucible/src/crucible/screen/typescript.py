@@ -29,6 +29,7 @@ NAMED: dict[str, object] = {
     "Kind": values.Kind,
     "Level": values.Level,
     "MapRow": values.MapRow,
+    "Arrow": values.Arrow,
 }
 # What the screens import. All else in the file is only used in it, and nothing unused may stay.
 CHECKS = (

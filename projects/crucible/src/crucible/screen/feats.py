@@ -21,18 +21,24 @@ def _open(counts: str, save: Save) -> bool:
     return counts != "items" or bool(save.owned)
 
 
-def _card(found: Standing) -> FeatCard:
+def _card(found: Standing, book: Book) -> FeatCard:
     feat = found.feat
+    need, pays = found.need, found.pays.amount if found.pays else 0
+    if found.due:
+        need = found.due[-1]
+        pays = sum(book.reward(feat, feat.steps.index(each)).amount for each in found.due)
     return FeatCard(
+        id=feat.id,
         name=feat.name,
         art=art(feat.civ) if feat.civ else feat.art,
-        text=feat.says(found.need),
+        text=feat.says(need),
         have=found.have,
-        need=found.need,
+        need=need,
         reached=found.reached,
         levels=len(feat.steps),
         sign="shard" if feat.civ else "glory",
-        pays=found.pays.amount if found.pays else 0,
+        pays=pays,
+        due=bool(found.due),
     )
 
 
@@ -62,4 +68,8 @@ def page(save: Save, book: Book = BOOK) -> FeatsPage:
     every = standing(save, sorted({save.mixing.civ, *civ_wins(save)}), book)
     feats = (each for each in every if not each.feat.civ and _open(each.feat.counts, save))
     by_civ = sorted((each for each in every if each.feat.civ), key=lambda each: (-each.have, each.feat.civ))
-    return FeatsPage(tuple(map(_card, feats)), tuple(map(_card, by_civ)), _goals(save, book.seen))
+    return FeatsPage(
+        tuple(_card(each, book) for each in feats),
+        tuple(_card(each, book) for each in by_civ),
+        _goals(save, book.seen),
+    )

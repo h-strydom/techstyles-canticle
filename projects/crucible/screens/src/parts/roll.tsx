@@ -1,27 +1,22 @@
-/* One thing that a map rolled: its picture, with a medal in place of the words. The words show on hover. */
+/* One thing that a map rolled: its picture, and on its corner an arrow for more or less than usual, or the medal of
+   the ponds: bronze for a few fish, silver for many, gold for a pond full of them. The words show on hover. */
 import type { ReactNode } from "react";
-import { Hint } from "interface";
+import { Badge, Hint } from "interface";
+import type { Board } from "../values.ts";
 import "./roll.css";
 
-const MEDALS = ["", "Bronze", "Silver", "Gold"] as const;
+const MEDALS = ["bronze", "silver", "gold"] as const;
 
-function Medal({ level }: { level: number }): ReactNode {
-  return (
-    <i className={`medal medal-${level}`} aria-hidden="true">
-      {Array.from({ length: level }, (_, bar) => (
-        <b key={bar} />
-      ))}
-    </i>
-  );
-}
+type Shown = Pick<Board["signs"][number], "words" | "arrow"> & { medal?: number; art?: string | undefined };
 
-/** An icon of the map card. `medal`: 1 bronze, 2 silver, 3 gold, or 0 for none. */
-export function RollSign({ words, medal, art }: { words: string; medal: number; art?: string | undefined }): ReactNode {
-  const metal = MEDALS[medal] ?? "";
+/** An icon of the map card. */
+export function RollSign({ words, arrow, medal = 0, art }: Shown): ReactNode {
+  const metal = MEDALS[medal - 1];
   return (
-    <Hint tip={{ title: words }} label={metal === "" ? words : `${words} (${metal})`} className="roll-sign">
+    <Hint tip={{ title: words }} label={words} className="roll-sign">
       {art === undefined ? null : <img src={art} alt="" />}
-      {metal === "" ? null : <Medal level={medal} />}
+      {arrow === "" ? null : <Badge sign={arrow} tone={arrow === "up" ? "good" : "bad"} corner="bottom" />}
+      {metal === undefined ? null : <Badge sign="star" tone={metal} corner="bottom" />}
     </Hint>
   );
 }

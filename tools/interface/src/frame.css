@@ -71,20 +71,6 @@
   text-overflow: ellipsis;
   text-box: trim-both cap alphabetic;
 }
-.menu-count {
-  position: absolute;
-  top: 0;
-  right: 0;
-  min-width: var(--count);
-  padding: 0 var(--space-2);
-  font-size: var(--text-small);
-  font-variant: normal;
-  text-align: center;
-  color: var(--ink);
-  background: var(--gold-bright);
-  border-radius: var(--round);
-  transform: translate(35%, -40%);
-}
 .menu-foot {
   margin-top: auto;
   font-size: var(--text-small);

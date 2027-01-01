@@ -24,10 +24,14 @@ import "./melee/melee.css";
 /* A page of the open save. */
 type Place = "melee" | "play" | "crucible" | "civs" | "store" | "history" | "items" | "feats";
 
-/* The entry of the menu as the save has it: not there, or there with or without its mark. */
+/* The entry of the menu as the save has it: not there, or there with or without its mark, or the count of what waits. */
 function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
   const found = entries.find((each) => each.id === id);
-  return found === undefined ? [] : [{ ...entry, fresh: found.new }];
+  if (found === undefined) {
+    return [];
+  }
+  const count = found.waiting > 0 ? { count: { number: found.waiting, of: "to claim" } } : {};
+  return [{ ...entry, fresh: found.new, ...count }];
 }
 
 /* The Crucible is in the menu from the time that the first run opened. */
@@ -113,10 +117,10 @@ interface ShownProps {
 }
 
 function Shown({ place, door, melee, open }: ShownProps): ReactNode {
-  if (place === "history" || place === "feats" || place === "items") {
+  if (place === "history" || place === "items" || place === "feats") {
     // A result that arrives adds a battle, and the page is read anew.
     const Kept = KEPT[place];
-    return <Kept key={melee.screen?.fought} door={door} />;
+    return <Kept key={melee.screen?.fought} door={door} onClaim={melee.refresh} />;
   }
   if (place === "play") {
     return <PlayPick door={door} back={() => open("melee")} />;
@@ -124,7 +128,7 @@ function Shown({ place, door, melee, open }: ShownProps): ReactNode {
   if (place === "crucible") {
     // What is made ready before a run: the items, or the civilisations while no item is owned.
     const ready = melee.screen?.menu.some((each) => each.id === "items") === true ? "items" : "civs";
-    return <RunScreen door={door.run} prepare={() => open(ready)} />;
+    return <RunScreen door={door.run} prepare={() => open(ready)} onPaid={melee.refresh} />;
   }
   return place === "civs" ? <YourCivsScreen door={door} /> : <Grand melee={melee} onChange={() => open("play")} />;
 }

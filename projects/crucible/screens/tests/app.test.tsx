@@ -16,7 +16,7 @@ const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
-  signs: [{ art: "gold", words: "Normal gold", medal: 2, row: "resources" }],
+  signs: [{ art: "gold", words: "High gold", arrow: "up", row: "resources", medal: 0 }],
   goal: { name: "Conquest", text: "Defeat every enemy", line: "Conquest: 2v2, 160%" },
   globals: [curse("Dear"), curse("Cheap")],
   boons: [curse("Head start")],
@@ -295,15 +295,15 @@ test("the menu of a new save has the table and the saves alone", async () => {
 
 test("an entry that the save has is marked until it is opened", async () => {
   const menu = [
-    { id: "your_civs", new: false },
-    { id: "store", new: true },
-    { id: "glory", new: true },
+    { id: "your_civs", new: false, waiting: 0 },
+    { id: "store", new: true, waiting: 0 },
+    { id: "glory", new: true, waiting: 0 },
   ];
   const screen = async (): Promise<Screen> => ({ ...SCREEN, menu });
   const opened = vi.fn<Door["opened"]>(screen);
   await open(fake({ screen, opened }));
   expect(entries()).toEqual(["Grand Melee", "Your Civs", "Store", "Saves"]);
-  expect(document.querySelectorAll("nav .menu-count")).toHaveLength(1);
+  expect(document.querySelectorAll("nav .badge")).toHaveLength(1);
   await press(button("Store"));
   expect(entries()).toEqual(["Glory Store", "Back"]);
   expect(opened).toHaveBeenCalledWith("store", "glory");
@@ -320,7 +320,7 @@ test("an open History page is read again when a result arrived, also on the same
   let fought = 1;
   const history = vi.fn<Door["history"]>(async () => ({ won: "", kept: "", battles: [], statistics: [] }));
   const later = async (): Promise<Match> => (fought > 1 ? match("won") : out("playing"));
-  const menu = [{ id: "history", new: false }];
+  const menu = [{ id: "history", new: false, waiting: 0 }];
   const screen = async (): Promise<Screen> => ({ ...SCREEN, fought, menu });
   await open(fake({ screen, history, play: async () => out("waiting"), match: later, seen }));
   await press(button("Play this map"));
@@ -373,7 +373,11 @@ test("another of your civilisations is picked on the grid, and the table comes b
 });
 
 test("back at the table, what was changed on another page is read", async () => {
-  const screen = vi.fn<Door["screen"]>(async () => ({ ...SCREEN, menu: [{ id: "items", new: false }], fought: 1 }));
+  const screen = vi.fn<Door["screen"]>(async () => ({
+    ...SCREEN,
+    menu: [{ id: "items", new: false, waiting: 0 }],
+    fought: 1,
+  }));
   await open(fake({ screen }));
   await press(button("Items"));
   const before = screen.mock.calls.length;

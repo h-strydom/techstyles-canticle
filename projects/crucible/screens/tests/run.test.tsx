@@ -93,6 +93,19 @@ test("before the run starts it leads to what can be made ready, and after that n
   expect(await open(runDoor({ ...PAGE, fixed: true }))).not.toContain("Prepare");
 });
 
+test("a battle that was paid tells the menu, which counts the feats that wait", async () => {
+  const paid = vi.fn<() => void>();
+  const lost = async (): Promise<ReturnType<typeof match>> => match("lost", { title: "The run is lost" });
+  const door = runDoor(PAGE, { play: lost });
+  await act(async () => void show(<RunScreen door={door} prepare={() => undefined} onPaid={paid} />));
+  await until(() => !document.body.textContent.includes("Rolling the run"));
+  await press(button("Start the run"));
+  await until(() => dialog() !== null);
+  expect(paid).not.toHaveBeenCalled();
+  await press(button("Continue"));
+  await until(() => paid.mock.calls.length === 1);
+});
+
 const wait = (time: number): Promise<unknown> => act(() => vi.advanceTimersByTimeAsync(time));
 const under = (state: "waiting" | "void"): ReturnType<typeof match> => match(state, { title: state, watch: true });
 

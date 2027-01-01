@@ -61,19 +61,23 @@ class Reward:
 
 
 MapRow = Literal["resources", "map", "start"]
+Arrow = Literal["", "up", "down"]
 
 
 @dataclass(frozen=True)
 class MapSign:
-    """An icon of the map card. `medal`: 1 bronze, 2 silver, 3 gold, or 0 for none. `words` are said on hover.
+    """An icon of the map card. `arrow`: more or less than usual, or nothing. `words` are said on hover.
+
+    `medal`: how many fish a pond has, 1 bronze, 2 silver and 3 gold, or 0 for none.
 
     The signs come in their order. Those of one `row` follow each other, and each row starts a new line.
     """
 
     art: str
     words: str
-    medal: int
+    arrow: Arrow
     row: MapRow
+    medal: int = 0
 
 
 @dataclass(frozen=True)
@@ -118,10 +122,11 @@ class Own:
 
 @dataclass(frozen=True)
 class Entry:
-    """An entry that the save has in its menus. `new`: it was not opened yet."""
+    """An entry that the save has in its menus. `new`: it was not opened yet. `waiting`: how much is to claim there."""
 
     id: str
     new: bool
+    waiting: int = 0
 
 
 @dataclass(frozen=True)
@@ -542,8 +547,12 @@ class ItemsPage:
 
 @dataclass(frozen=True)
 class FeatCard:
-    """One feat. `have` of `need` toward the next step, `reached` of `levels` steps done. `pays` is 0 after the last."""
+    """One feat. `have` of `need` toward the next step, `reached` of `levels` steps done. `pays` is 0 after the last.
 
+    `due`: a step is reached, and its reward of `pays` waits to be claimed. `text` and `need` are then of that step.
+    """
+
+    id: str
     name: str
     art: str
     text: str
@@ -553,6 +562,7 @@ class FeatCard:
     levels: int
     sign: RewardKind
     pays: int
+    due: bool
 
 
 @dataclass(frozen=True)

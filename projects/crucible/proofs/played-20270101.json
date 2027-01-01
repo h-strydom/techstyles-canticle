@@ -1,0 +1,77 @@
+{
+  "what": "A whole Grand Melee of version 1389 that the owner played and won on Moderate on 2027-01-01, against two enemies, in 55 minutes. The numbers are those of the report file: yours, and then those of each enemy.",
+  "game": "101.103.57257",
+  "matches": {
+    "canticle-crucible-played": {
+      "report_sha256": "c5336a517e97e13f6fcbccdafc6814b655b4ab3aba82285b43bdabd4d5de8be8",
+      "seen": "Each number is of the size that the match had. Your 154 kills are 84 and 70 of the two enemies, and your 72 razed buildings 45 and 27. What the goal cleared away stands apart: 2 units and 1 building.",
+      "numbers": {
+        "kills": [
+          154,
+          33,
+          54
+        ],
+        "kills_cleared": [
+          2,
+          0,
+          0
+        ],
+        "razings": [
+          72,
+          3,
+          0
+        ],
+        "razings_cleared": [
+          1,
+          0,
+          0
+        ],
+        "units_lost": [
+          32,
+          126,
+          84
+        ],
+        "food_gathered": [
+          26520,
+          11698,
+          10032
+        ],
+        "wood_gathered": [
+          34904,
+          14971,
+          8736
+        ],
+        "gold_gathered": [
+          13216,
+          6391,
+          3841
+        ],
+        "stone_gathered": [
+          5301,
+          2164,
+          1398
+        ],
+        "villagers_created": [
+          87,
+          46,
+          50
+        ],
+        "technologies": [
+          39,
+          29,
+          29
+        ],
+        "explored": [
+          57,
+          56,
+          47
+        ],
+        "most_military": [
+          63,
+          24,
+          17
+        ]
+      }
+    }
+  }
+}

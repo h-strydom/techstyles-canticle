@@ -14,6 +14,7 @@ from test_wild_seen import FOUND
 from crucible.civs.load import load
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES
+from crucible.feats.pay import standing
 from crucible.give.later import elites
 from crucible.give.model import Change, Command
 from crucible.melee import items, save_file
@@ -35,6 +36,7 @@ from crucible.run import progress
 from crucible.run.rules import Rules
 from crucible.scenario_gifts import gifts_of
 from crucible.screen.melee import Melee
+from crucible.screen.result import feats_said
 from crucible.screen.run import RunTable
 from crucible.session import Session
 
@@ -147,15 +149,17 @@ def test_only_a_save_with_an_open_run_is_closed_to_older_builds(tmp_path: Path, 
     assert save_file.parse(path.read_bytes()) == save
 
 
-def test_a_feat_that_a_run_pays_is_told(tmp_path: Path) -> None:
+def test_a_feat_of_runs_waits_from_the_start_of_the_run_and_its_end_is_told(tmp_path: Path) -> None:
     table, run = _table(tmp_path, due())
     _ = run.page()
     _ = run.play()
+    assert "runner" in {each.feat.id for each in standing(table.kept()) if each.due}
 
     end = run.pretend("won")
 
-    assert table.kept().feats_paid.get("runner")
-    assert any("Runner" in line for line in end.lines)
+    assert not any("Runner" in line for line in end.lines)  # it was reached before this battle
+    save = table.kept()
+    assert any("Crowned" in line for line in feats_said(save, replace(save, runs_finished=1)))
 
 
 def test_an_item_is_promised_only_while_one_can_still_come(tmp_path: Path) -> None:

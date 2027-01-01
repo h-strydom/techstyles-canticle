@@ -10,6 +10,8 @@ import { button, press, until } from "./drive.ts";
 import { saveCalls } from "./home.ts";
 
 const card = (name: string, more: Partial<FeatCard> = {}): FeatCard => ({
+  id: name,
+  due: false,
   name,
   art: "",
   text: `${name} text`,
@@ -56,7 +58,7 @@ const screen = (feats: boolean): Screen => ({
   board: null,
   empty: "Nothing to roll",
   can_bring_back: false,
-  menu: feats ? [{ id: "feats", new: false }] : [],
+  menu: feats ? [{ id: "feats", new: false, waiting: 0 }] : [],
   fought: feats ? 1 : 0,
 });
 
@@ -79,6 +81,7 @@ function doorWith(feats: boolean): Door {
   return {
     ...saveCalls(),
     feats: async () => PAGE,
+    claim: async () => PAGE,
     screen: shown,
     roll: shown,
     back: shown,
@@ -223,4 +226,39 @@ test("items that came since the last time are named, once, and answered", async 
   await press([...document.querySelectorAll<HTMLElement>("dialog button")].at(-1) ?? document.body);
   expect(seen).toBe(1);
   expect(document.querySelector("dialog")).toBeNull();
+});
+
+test("a feat whose reward waits is lit, and one click takes it and tells the table", async () => {
+  const due = { ...PAGE, feats: [card("Victor", { due: true }), card("Streak")] };
+  const claimed: string[] = [];
+  let asked = 0;
+  const door = {
+    ...doorWith(true),
+    screen: async (): Promise<Screen> => {
+      asked += 1;
+      return { ...screen(true), menu: [{ id: "feats", new: false, waiting: 1 - claimed.length }] };
+    },
+    opened: async (): Promise<Screen> => ({ ...screen(true), menu: [{ id: "feats", new: false, waiting: 1 }] }),
+    feats: async (): Promise<FeatsPage> => due,
+    claim: async (feat: string): Promise<FeatsPage> => {
+      claimed.push(feat);
+      return PAGE;
+    },
+  };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(() => document.querySelector(".menu-entry .badge") !== null);
+  await press(
+    [...document.querySelectorAll<HTMLButtonElement>(".menu-entry")].find((each) =>
+      each.textContent.startsWith("Feats"),
+    ) ?? button("none"),
+  );
+  await until(() => cards().length > 0);
+  expect(document.querySelectorAll(".feat-due")).toHaveLength(1);
+  const before = asked;
+  await press(document.querySelector<HTMLButtonElement>(".feat-claim") ?? button("none"));
+  await until(() => asked > before);
+  expect(claimed).toEqual(["Victor"]);
+  expect(document.querySelector(".feat-due")).toBeNull();
+  expect(document.querySelector(".menu-entry .badge")).toBeNull();
 });

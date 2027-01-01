@@ -79,3 +79,20 @@
 .feat-bar::-webkit-progress-value {
   background: var(--glory);
 }
+/* A reward that waits: the card is lit, and keeps its size. The choice lies over all of it. */
+.feat-due {
+  position: relative;
+  background: var(--boon-bg);
+  border-color: var(--boon);
+  box-shadow: inset 0 0 0 var(--line-strong) var(--glory);
+}
+.feat-due:hover {
+  filter: brightness(1.05);
+}
+.choice.feat-claim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}

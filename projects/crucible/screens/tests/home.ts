@@ -151,6 +151,7 @@ export function saveCalls(): SaveCalls {
     buyCrown: async () => CROWNS,
     refund: async () => CROWNS,
     feats: async () => ({ feats: [], civs: [], achievements: [] }),
+    claim: async () => ({ feats: [], civs: [], achievements: [] }),
     newGame: open,
     open,
     rename: home,

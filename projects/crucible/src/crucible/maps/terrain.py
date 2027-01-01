@@ -15,7 +15,9 @@ ALLY_WIDTH, WAY_WIDTH = 12, 6
 DUEL = 2  # players: their ways are the only ones, and bend far
 TOWN = 10  # tiles around a Town Center that stay free of forest and water
 MIDDLE_OPEN = 0.14  # part of the size around the middle without wild things: turned copies there form a rosette
-POCKET_GOLD, POCKET_STONE = 4, 3  # for each player, halfway along a way of a closed map
+# Gold and stone for each player, halfway along a way of a closed map, and in each stray pile of an open one.
+POCKETS = {"few": (2, 1), "usual": (4, 3), "rich": (7, 5)}
+STRAY = {"few": 0, "usual": 3, "rich": 5}
 MANY = 4  # with more players than this, ponds only near the starts
 
 
@@ -151,10 +153,10 @@ def _in_the_pit(canvas: Canvas, kind: Kind, count: int, centre: Point, spread: f
         raise NoPlaceError
 
 
-def _stray(canvas: Canvas, archetype: Archetype, kind: Kind) -> None:
+def _stray(canvas: Canvas, archetype: Archetype, kind: Kind, count: int) -> None:
     """Put a small pile per player somewhere in the open."""
     for _ in range(20):
-        if piles(canvas, kind, 3, somewhere(canvas, 34, inner=wild_from(canvas, archetype)), 1.0):
+        if piles(canvas, kind, count, somewhere(canvas, 34, inner=wild_from(canvas, archetype)), 1.0):
             return
     raise NoPlaceError
 
@@ -178,10 +180,10 @@ def middle(canvas: Canvas, archetype: Archetype, dials: Dials) -> None:
 
         match dials["middle"]:
             case "gold":
-                less = 2 if dials["mines"] == "few" else 0
-                _in_the_pit(canvas, Kind.GOLD, 7 - less, at(0.3, 0), 1.6)
-                _in_the_pit(canvas, Kind.GOLD, 6 - less, at(0.72, math.pi), 1.5)
-                _in_the_pit(canvas, Kind.STONE, 4, at(0.7, 0), 1.2)
+                more = {"few": -4, "usual": 0, "rich": 4}[dials["mines"]]
+                _in_the_pit(canvas, Kind.GOLD, 7 + more, at(0.3, 0), 1.6)
+                _in_the_pit(canvas, Kind.GOLD, 6 + more, at(0.72, math.pi), 1.5)
+                _in_the_pit(canvas, Kind.STONE, 4 + more // 2, at(0.7, 0), 1.2)
             case "wood":
                 for copy in copies(canvas, Blob.of(canvas.random, at(0.55, 0), radius * 0.34, rough=0.3)):
                     grow(canvas, set(copy.tiles(canvas.size)))
@@ -190,12 +192,13 @@ def middle(canvas: Canvas, archetype: Archetype, dials: Dials) -> None:
                 _in_the_pit(canvas, Kind.DEER, 6, at(0.35, 0), 3)
                 _in_the_pit(canvas, Kind.BOAR, 1, at(0.65, math.pi), 0.6)
                 _in_the_pit(canvas, Kind.BOAR, 1, at(0.8, 0), 0.6)
-    for _ in range(archetype.extra_piles):
+    count = STRAY[dials["mines"]]
+    for _ in range(archetype.extra_piles if count else 0):
         for kind in (Kind.GOLD, Kind.STONE):
-            _stray(canvas, archetype, kind)
+            _stray(canvas, archetype, kind, count)
 
 
-def pockets(canvas: Canvas) -> tuple[int, int]:
+def pockets(canvas: Canvas, mines: str = "usual") -> tuple[int, int]:
     """In a closed map, open a small place halfway along the ways and put something to fight for into it.
 
     Return the gold and the stone that each player got there.
@@ -206,6 +209,7 @@ def pockets(canvas: Canvas) -> tuple[int, int]:
     for copy in copies(canvas, hole):
         canvas.forest -= set(copy.tiles(canvas.size))
     x, y = halfway
-    gold = piles(canvas, Kind.GOLD, POCKET_GOLD, (x - 3, y - 2), 1.2)
-    stone = piles(canvas, Kind.STONE, POCKET_STONE, (x + 3, y + 2), 1.0)
-    return POCKET_GOLD if gold else 0, POCKET_STONE if stone else 0
+    most_gold, most_stone = POCKETS[mines]
+    gold = piles(canvas, Kind.GOLD, most_gold, (x - 3, y - 2), 1.2)
+    stone = piles(canvas, Kind.STONE, most_stone, (x + 3, y + 2), 1.0)
+    return most_gold if gold else 0, most_stone if stone else 0

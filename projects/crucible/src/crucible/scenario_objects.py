@@ -36,6 +36,8 @@ OBJECTS: dict[Kind, int] = {
     Kind.GATE_Y: BuildingInfo.GATE_NORTHWEST_TO_SOUTHEAST.ID,
     # What lies about was seen in the game. Flowers 1 was too, and looks like forage bushes.
     Kind.RELIC: OtherInfo.RELIC.ID,
+    Kind.SHORE_FISH: OtherInfo.SHORE_FISH.ID,
+    Kind.DEEP_FISH: OtherInfo.FISH_PERCH.ID,
     # Of a cliff, the frame says which piece it is (`CLIFFS`).
     Kind.CLIFF: OtherInfo.CLIFF_DEFAULT_1.ID,
     Kind.WOLF: UnitInfo.GREY_WOLF.ID,
@@ -57,6 +59,13 @@ OBJECTS: dict[Kind, int] = {
 }
 # What stands for some of an object, so that not all are alike: each name once for each time in so many.
 MIXED: dict[int, tuple[int, ...]] = {
+    OtherInfo.FISH_PERCH.ID: (
+        OtherInfo.FISH_PERCH.ID,
+        OtherInfo.FISH_DORADO.ID,
+        OtherInfo.FISH_SALMON.ID,
+        OtherInfo.FISH_SNAPPER.ID,
+        OtherInfo.FISH_TUNA.ID,
+    ),
     OtherInfo.TREE_OAK.ID: (*[OtherInfo.TREE_OAK.ID] * 4, OtherInfo.TREE_OAK_GREEN.ID),
     OtherInfo.PLANT_SHRUB_GREEN.ID: (
         OtherInfo.PLANT_SHRUB_GREEN.ID,

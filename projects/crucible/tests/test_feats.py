@@ -10,8 +10,8 @@ from test_melee_save import played
 
 from crucible.achievements.book import achievements
 from crucible.feats.book import BOOK, Book, Feat, load
-from crucible.feats.counts import COUNTS, NEEDS, counted
-from crucible.feats.pay import earned, paid, standing
+from crucible.feats.counts import COUNTS, NEEDS, civ_wins, counted
+from crucible.feats.pay import claim, earned, standing, waiting
 from crucible.melee import progress, save_file
 from crucible.melee.model import Enemy
 from crucible.melee.save import Save
@@ -28,10 +28,26 @@ def wins(count: int) -> Save:
     return save_of(*(fought() for _ in range(count)))
 
 
-def test_the_first_win_pays_with_its_result_and_only_once() -> None:
+def paid(save: Save, book: Book = BOOK) -> Save:
+    """Claim everything that waits."""
+    for each in standing(save, civ_wins(save), book):
+        save = claim(save, each.feat.id, book)
+    return save
+
+
+def test_a_reached_step_waits_until_it_is_claimed_and_pays_once() -> None:
     save, result = played(Save())
-    once, rewards = progress.settle(save, result, PRICES)
-    steps = earned(save, once)
+    settled, rewards = progress.settle(save, result, PRICES)
+    assert settled.feats_paid == {}
+    assert waiting(settled) == len({each.feat.id for each in earned(save, settled)}) > 0
+    assert claim(settled, "slayer") == settled  # nothing is due there
+    assert claim(settled, "no such feat") == settled
+    one = claim(settled, "victor")
+    assert list(one.feats_paid) == ["victor"]
+    assert waiting(one) == waiting(settled) - 1
+    once = paid(settled)
+    assert waiting(once) == 0
+    steps = earned(save, settled)
     assert "victor" in {each.feat.id for each in steps}
     battle_glory = sum(each.amount for each in rewards if each.kind == "glory")
     feat_glory = sum(each.pay.amount for each in steps if each.pay.kind == "glory")
@@ -44,7 +60,7 @@ def test_the_first_win_pays_with_its_result_and_only_once() -> None:
 def test_steps_that_were_reached_before_the_feat_was_there_are_paid_together() -> None:
     before = wins(12)
     after = paid(before, one_feat(1, 10, 25))
-    steps = earned(before, after, one_feat(1, 10, 25))
+    steps = earned(Save(), before, one_feat(1, 10, 25))
     assert [each.need for each in steps] == [1, 10]
     assert after.purse["glory"] == sum(each.pay.amount for each in steps)
 
@@ -53,11 +69,11 @@ def test_a_changed_list_pays_each_new_step_once_and_none_again() -> None:
     first = paid(wins(12), one_feat(1, 10))
     assert paid(first, one_feat(10)) == first
     between = paid(first, one_feat(1, 5, 10))
-    assert [each.need for each in earned(first, between, one_feat(1, 5, 10))] == [5]  # put in below what was paid
+    assert between.feats_paid["victor"] == (1, 5, 10)  # put in below what was paid
     assert paid(between, one_feat(1, 5, 10)) == between
     assert paid(between, one_feat(1, 10)) == between
     more = paid(first, one_feat(1, 10, 12))
-    assert [each.need for each in earned(first, more, one_feat(1, 10, 12))] == [12]
+    assert more.feats_paid["victor"] == (1, 10, 12)
     assert paid(more, one_feat(1, 10)) == more
     assert paid(more, one_feat(1, 10, 12)) == more
 
@@ -110,8 +126,14 @@ def test_only_the_kings_that_you_killed_count() -> None:
     king = replace(battle(enemies=3), goal="king")
     who = (Tally(), Tally({"king_killed_by": 1}), Tally({"king_killed_by": 3}), Tally({"king_killed_by": 0}))
     told = replace(fought(rolled=king, defeated=(True,) * 3), players=who)
-    before = fought({}, rolled=king, defeated=(True,))  # from before the killer was recorded
-    assert counted(save_of(told, before))["kings"] == 1
+    assert counted(save_of(told))["kings"] == 1
+
+
+def test_kings_that_fell_before_their_killer_was_recorded_are_yours() -> None:
+    king = replace(battle(enemies=3), goal="king")
+    fell = Tally({"second_of_losing_every_king": 900})
+    before = replace(fought(rolled=king, defeated=(True,) * 3), players=(fell, fell, Tally(), fell))
+    assert counted(save_of(before))["kings"] == 2  # not your own King, and not the one that stood
 
 
 def test_a_run_counts_when_it_starts_and_when_it_is_won() -> None:
@@ -121,7 +143,7 @@ def test_a_run_counts_when_it_starts_and_when_it_is_won() -> None:
     assert save.run is None
     have = counted(save)
     assert (have["runs_started"], have["runs_finished"]) == (1, 1)
-    assert paid(save) == save  # paid with the last result of the run
+    assert {"runner", "crowned"} <= set(paid(save).feats_paid)
 
 
 def test_every_feat_of_the_book_can_be_counted_and_paid() -> None:
@@ -143,7 +165,7 @@ def test_a_feat_of_a_number_that_no_match_has_shown_waits_for_it() -> None:
     assert paid(save, unseen) == save
     seen = replace(unseen, seen=frozenset({"kills"}))
     after = paid(save, seen)  # with the next result after the match showed it
-    assert [each.need for each in earned(save, after, seen)] == [10]
+    assert after.feats_paid == {"slayer": (10,)}
     assert [each.have for each in standing(after, book=seen)] == [30]
 
 
@@ -158,7 +180,7 @@ def test_what_a_goal_cleared_away_is_not_slain_or_razed() -> None:
     have = counted(
         save_of(
             fought({"kills": 40, "kills_cleared": 15, "razings": 9, "razings_cleared": 9}),
-            fought({"kills": 99, "razings": 99}),  # nothing says what of these was cleared away
+            fought({"kills": 99, "razings": 90}),  # from before that was recorded: all of it counts
         )
     )
-    assert (have["kills"], have["razings"]) == (25, 0)
+    assert (have["kills"], have["razings"]) == (124, 90)

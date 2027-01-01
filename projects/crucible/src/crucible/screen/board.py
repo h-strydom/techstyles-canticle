@@ -12,6 +12,7 @@ from crucible.melee.pay import draw_weights
 from crucible.melee.pool import Pool
 from crucible.melee.prices import Prices
 from crucible.melee.worth import percent
+from crucible.run.titles import titles
 from crucible.screen import modifier_words
 from crucible.screen.map_signs import signs
 from crucible.screen.values import Board, Goal, Modifier, Reward, RewardKind, Seat, Share
@@ -70,7 +71,11 @@ class Cards:
             return UNSAID
 
     def _modifiers(self, chosen: tuple[Chosen, ...]) -> tuple[Modifier, ...]:
-        return tuple(Modifier(each.name, self.text(each)) for each in chosen)
+        """A Boon has the title of its card in a run. A Global or a Curse has its own name."""
+        known = titles()
+        return tuple(
+            Modifier(known[each.id].title if each.id in known else each.name, self.text(each)) for each in chosen
+        )
 
     def _certain(self, dry: int) -> str:
         """Say how near the item is that comes for sure."""

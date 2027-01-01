@@ -38,6 +38,8 @@ class Kind(Enum):
     GATE_X = "stone gate along x"
     GATE_Y = "stone gate along y"
     RELIC = "relic"
+    SHORE_FISH = "shore fish"
+    DEEP_FISH = "deep fish"
     CLIFF = "cliff"
     ROCK = "rock"
     WOLF = "wolf"
@@ -59,6 +61,7 @@ class Kind(Enum):
 
 GATES = frozenset({Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y, Kind.GATE_X, Kind.GATE_Y})
 WALLS = frozenset({Kind.PALISADE, Kind.FORTIFIED_PALISADE, Kind.WALL}) | GATES
+FISH = frozenset({Kind.SHORE_FISH, Kind.DEEP_FISH})
 DECORATION = frozenset(  # nobody gathers it and it is in nobody's way
     {Kind.TUFT, Kind.PLANT, Kind.SHRUB, Kind.FERN, Kind.DEAD_PLANT, Kind.STUMP, Kind.ROCK}
 )

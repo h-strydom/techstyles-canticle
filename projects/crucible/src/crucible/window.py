@@ -209,6 +209,9 @@ class Table:
     def feats(self) -> dict[str, object]:
         return asdict(self._desk.feats())
 
+    def claim(self, feat: str) -> dict[str, object]:
+        return asdict(self._desk.claim(feat))
+
     def roll(self) -> dict[str, object]:
         return asdict(self._desk.table().roll())
 

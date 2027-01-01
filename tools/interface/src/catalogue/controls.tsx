@@ -26,6 +26,7 @@ import {
   Tip,
   Ware,
 } from "../index.ts";
+import { BADGES } from "./badges.tsx";
 import type { Entry } from "./entry.ts";
 
 const SCALE = ["Lowest", "Low", "Middle", "High", "Higher", "Highest"] as const;
@@ -225,6 +226,7 @@ const CONTROLS: Entry[] = [
       ),
     },
   },
+  BADGES,
   {
     part: Blocks,
     use: "Levels of one thing, a block for each. A screen gives the filled ones its colour.",

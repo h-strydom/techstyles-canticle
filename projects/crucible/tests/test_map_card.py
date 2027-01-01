@@ -104,6 +104,10 @@ def _ponds(field: Field, value: str, _kind: str, _players: int) -> None:
     for player in field.players():
         start = field.start(player)
         assert any(math.dist(tile, (start.x, start.y)) <= 36 for tile in water), player
+    shore = [thing for thing in field.things if thing.kind is Kind.SHORE_FISH]
+    deep = [thing for thing in field.things if thing.kind is Kind.DEEP_FISH]
+    assert len(shore) >= {"ponds": 3, "many": 5, "booming": 8}[value] * len(field.players())
+    assert bool(deep) is (value != "ponds")
 
 
 def _ways_in(field: Field, value: str, _kind: str, _players: int) -> None:

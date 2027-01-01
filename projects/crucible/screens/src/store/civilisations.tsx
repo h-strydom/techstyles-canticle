@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
-import { Button, Card, Facts, Heading, Tile, Tiles } from "interface";
+import { Badge, Button, Card, Facts, Heading, Tile, Tiles } from "interface";
 import type { Door } from "../door.ts";
 import { civArt } from "../melee/art.ts";
 import { Emblem, ShardBar } from "../parts/index.ts";
@@ -89,11 +89,7 @@ function Grid({
             onPick={() => pick(offer.card.name)}
           >
             <ShardBar toward={offer.toward} cost={shop.cost} ready={offer.ready} owned={offer.owned} />
-            {offer.ready ? (
-              <b className="ready-mark" title="Can be unlocked">
-                !
-              </b>
-            ) : null}
+            {offer.ready ? <Badge sign="new" corner="top" says="Can be unlocked" /> : null}
           </Tile>
         ))}
       </Tiles>

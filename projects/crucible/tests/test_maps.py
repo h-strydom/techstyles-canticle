@@ -14,6 +14,7 @@ from crucible.maps.canvas import Canvas
 from crucible.maps.check import problems
 from crucible.maps.check_ways import around
 from crucible.maps.dials import WAYS, words
+from crucible.maps.start import FOOD_OF
 from crucible.maps.walk import around_tile, reachable
 
 ALL_KINDS = tuple(ARCHETYPES)
@@ -91,6 +92,29 @@ def _count(field: Field, kind: Kind) -> int:
     return sum(t.kind is kind for t in field.things)
 
 
+@pytest.mark.parametrize("archetype", ["arabia", "golden-pit", "black-forest"])
+def test_low_is_about_half_and_high_about_double(archetype: str) -> None:
+    def counted(**dials: str) -> Field:
+        return make.make(make.Spec(3, archetype, (0, 1), dials))
+
+    few, usual, rich = (counted(mines=each) for each in ("few", "usual", "rich"))
+    for kind in (Kind.GOLD, Kind.STONE):
+        assert _count(few, kind) <= 0.6 * _count(usual, kind)
+        assert _count(rich, kind) >= 1.5 * _count(usual, kind)
+    food = [sum(_count(counted(food=each), kind) * of for kind, of in FOOD_OF.items()) for each in ("little", "plenty")]
+    assert food[1] >= 3 * food[0]
+
+
+@pytest.mark.parametrize("archetype", ["arabia", "golden-pit", "black-forest"])
+def test_every_map_has_relics_away_from_the_starts(archetype: str) -> None:
+    field = make.make(_spec(3, archetype))
+    relics = [t for t in field.things if t.kind is Kind.RELIC]
+    assert len(relics) >= 5
+    assert all(
+        math.dist((t.x, t.y), (field.start(p).x, field.start(p).y)) >= 14 for t in relics for p in field.players()
+    )
+
+
 @pytest.mark.parametrize(
     ("dial", "less", "more", "kind"),
     [
@@ -100,6 +124,8 @@ def _count(field: Field, kind: Kind) -> int:
         ("prey", "bushes", "boar", Kind.BOAR),
         ("prey", "boar", "bushes", Kind.BERRIES),
         ("ponds", "none", "ponds", None),
+        ("ponds", "ponds", "many", Kind.SHORE_FISH),
+        ("ponds", "many", "booming", Kind.DEEP_FISH),
     ],
 )
 def test_a_dial_changes_what_is_on_the_map(dial: str, less: str, more: str, kind: Kind | None) -> None:
@@ -193,8 +219,9 @@ def test_what_does_not_exist_is_refused() -> None:
 
 
 def test_a_seed_without_a_good_map_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refused(_field: Field, *, woods: bool, closed: bool = False) -> list[str]:
+    def refused(_field: Field, *, woods: bool, closed: bool = False, needs: object = None) -> list[str]:
         assert woods
+        assert needs
         assert not closed
         return ["never good"]
 
