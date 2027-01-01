@@ -21,6 +21,7 @@ from crucible.melee.model import Rolled, Setup
 from crucible.melee.owed import came, draw_owed
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
+from crucible.melee.recalculate import recalculated
 from crucible.melee.roll import NothingToOfferError
 from crucible.melee.save import Save
 from crucible.melee.unlock import RefusedError, unlock
@@ -53,9 +54,11 @@ class Melee:
         stock: Stock | None = None,  # what of mixing was seen
         items: tuple[Item, ...] = (),  # those that can be drawn and worn,
         runs: bool = False,  # whether a run can be filled from what was seen
+        version: str = "",  # of the program; without one it never offers to recalculate
     ) -> None:
         self._session, self._pool, self._prices, self._path = session, pool, prices, path
         self._sample, self._stock, self._items = sample, stock, items
+        self._version = version
         self._runs = runs  # without it nothing speaks of runs
         loaded = save_file.read(path)
         self._save, self._notice = loaded.save or Save(), loaded.said
@@ -270,19 +273,44 @@ class Melee:
             return self._crown_shop(self._unwritten or said)
 
     def _roll(self) -> None:
-        potential = self._save.potential_max
+        potential, chaos = progress.levels(self._save, self._prices)
         try:
-            setup = Setup(self._ahead.take(potential), self._difficulty, potential)
+            setup = Setup(self._ahead.take(potential), self._difficulty, potential, chaos=chaos)
             rolled = progress.roll_next(self._save, self._pool, self._prices, setup)
-            if rolled.current:
-                rolled = replace(rolled, current=crown.with_kindred(rolled.current, rolled, self._pool.opponents))
-            self._keep(rolled)
+            self._keep(self._with_kindred(rolled))
             self._empty = ""
             if self._save.current:
                 melee_log.rolled(self._save.current)
         except NothingToOfferError as error:
             logbook.failure("no roll", error)
             self._empty = f"{error} So no battle can be rolled."
+
+    def _with_kindred(self, save: Save) -> Save:
+        if save.current is None:
+            return save
+        return replace(save, current=crown.with_kindred(save.current, save, self._pool.opponents))
+
+    def levels(self, potential: int, chaos: int) -> Screen:
+        """Choose Potential and Chaos. The battle on the table keeps its map and its players.
+
+        Raises:
+            ValueError: one of them is not open yet.
+        """
+        with self._lock:
+            self._keep(self._with_kindred(progress.set_levels(self._save, self._pool, self._prices, potential, chaos)))
+            return self._shown()
+
+    def recalculate(self, wanted: str) -> Screen:
+        """Give back what was spent and pay what was earned, or with "no" leave it. This version asks only once."""
+        with self._lock:
+            save = replace(self._save, asked=self._version)
+            self._keep(recalculated(save) if wanted == "yes" and self._asks() else save)
+            return self._shown()
+
+    def _asks(self) -> bool:
+        save = self._save
+        free = save.playing is None and save.run is None and self._end is None
+        return bool(self._version and save.battles) and save.asked != self._version and free
 
     def _worn(self) -> tuple[tuple[str, str], ...]:
         """Give the items that go into the next battle, each with its rarity."""
@@ -325,6 +353,8 @@ class Melee:
             difficulty=DIFFICULTIES.index(self._difficulty),
             wins=result.wins(self._save, self._prices) if self._shows_runs(self._save) else None,
             own=self._own(),
+            levels=result.levels(self._save, self._prices),
+            recalculate=self._asks(),
             board=self._cards.board(found, self._save.dry, items=self._more()) if found else None,
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
@@ -478,6 +508,8 @@ class Melee:
         before = self._save
         found = result.counted(before.mark, won, said)
         after, rewards = progress.settle(before, found, self._prices, self._items)
+        if not before.battles:  # a save that begins with this version has nothing to recalculate
+            after = replace(after, asked=self._version)
         self._keep(after)
         melee_log.settled(before.mark, won, rewards, self._path)
         marks = result.wins(after, self._prices) if self._shows_runs(after) else None

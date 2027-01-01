@@ -20,6 +20,8 @@ export interface Melee {
   roll: () => void;
   back: () => void;
   difficulty: (at: number) => void;
+  levels: (potential: number, chaos: number) => void;
+  recalculate: (wanted: "yes" | "no") => void;
   play: () => void;
   pretend: (outcome: Pretended) => void;
   drop: () => void;
@@ -126,6 +128,8 @@ export function useMelee(door: Door): Melee {
     roll,
     back: () => run(door.back(), show),
     difficulty: (at) => run(door.difficulty(at), show),
+    levels: (potential, chaos) => run(door.levels(potential, chaos), show),
+    recalculate: (wanted) => run(door.recalculate(wanted), show),
     play: () => write(door.play),
     pretend: (outcome) => run(door.pretend(outcome), answer),
     drop: () => run(door.drop(), answer),

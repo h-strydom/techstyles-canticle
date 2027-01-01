@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Choice } from "interface";
 import type { GoalCard } from "../values.ts";
 import { goalArt } from "./art.ts";
+import { Star } from "./card.tsx";
 import "./goals.css";
 
 const TIERS = ["Easy", "Medium", "Hard", "Extreme"];
@@ -24,7 +25,7 @@ function Goal({ one, claim }: { one: GoalCard; claim: GoalsProps["claim"] }): Re
       <b>{one.name}</b>
       <span className="goal-text">{one.text}</span>
       <span className="goal-buff">{one.buff}</span>
-      <span className="goal-done">{one.due ? "Claim" : one.done ? "Done" : ""}</span>
+      <Star due={one.due} done={one.done} />
       {one.due ? (
         <Choice look="goal-claim" label={`Claim ${one.name}`} onPick={() => claim(one.id)}>
           {null}

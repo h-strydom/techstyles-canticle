@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Blocks, Choice, Meter } from "interface";
+import { Badge, Blocks, Choice, Meter } from "interface";
 import { civArt } from "../melee/art.ts";
 import { Emblem } from "../parts/index.ts";
 import type { FeatCard } from "../values.ts";
@@ -21,7 +21,6 @@ function Pay({ one }: { one: FeatCard }): ReactNode {
         "Done"
       ) : (
         <>
-          {one.due ? "Claim" : null}
           <i className={`reward-${one.sign}`} />
           {one.pays.toLocaleString("en")}
         </>
@@ -30,10 +29,19 @@ function Pay({ one }: { one: FeatCard }): ReactNode {
   );
 }
 
+/** The star on a corner: gold while something waits for a click, and green from then on. */
+export function Star({ due, done }: { due: boolean; done: boolean }): ReactNode {
+  if (due) {
+    return <Badge sign="star" corner="top" says="To claim" />;
+  }
+  return done ? <Badge sign="star" tone="good" corner="top" says="Done" /> : null;
+}
+
 /** One feat. While its reward waits, the whole card is lit, and a click anywhere on it takes the reward. */
 export function Card({ one, claim }: { one: FeatCard; claim: (feat: string) => void }): ReactNode {
   return (
     <li className={one.due ? "feat feat-due" : "feat"}>
+      <Star due={one.due} done={one.reached > 0} />
       <span className="feat-side">
         <span className="feat-picture">
           <Picture one={one} />

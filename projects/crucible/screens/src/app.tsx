@@ -78,6 +78,32 @@ function Told({ melee }: { melee: Melee }): ReactNode {
   );
 }
 
+/* Asked once for each new version, while the rules still change often. */
+function Recalculate({ melee }: { melee: Melee }): ReactNode {
+  if (melee.screen?.recalculate !== true || melee.match !== null) {
+    return null;
+  }
+  const keep = (): void => melee.recalculate("no");
+  return (
+    <Dialog
+      title="Recalculate this save?"
+      onClose={keep}
+      actions={
+        <>
+          <Button label="Keep it as it is" look="quiet" onPress={keep} />
+          <Button label="Recalculate" onPress={() => melee.recalculate("yes")} />
+        </>
+      }
+    >
+      <p>This version is new. You can take back all that you bought, and buy again by the rules of today.</p>
+      <p>What your battles, feats and achievements pay is paid to you anew.</p>
+      <p>
+        Upgrades, unlocked civilisations and changed pieces go back to the start. Battles, items and Potential stay.
+      </p>
+    </Dialog>
+  );
+}
+
 function busyWords({ slow, writing }: Melee): string {
   if (!slow) {
     return "";
@@ -97,9 +123,9 @@ function Grand({ melee, onChange }: { melee: Melee; onChange: () => void }): Rea
         <output className="melee-busy">{busyWords(melee)}</output>
       </Heading>
       <div className="melee">
-        <Places screen={screen} />
+        <Places screen={screen} onChange={onChange} />
         <MapCard screen={screen} />
-        <Side screen={screen} melee={melee} onChange={onChange} />
+        <Side screen={screen} melee={melee} />
       </div>
     </>
   );
@@ -161,6 +187,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     >
       <Shown place={place} door={door} melee={melee} open={open} />
       <MatchDialog melee={melee} />
+      <Recalculate melee={melee} />
       <Told melee={melee} />
     </Frame>
   );

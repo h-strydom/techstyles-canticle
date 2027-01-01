@@ -56,6 +56,15 @@ const screen = (feats: boolean): Screen => ({
     change: false,
     lock: "",
   },
+  levels: {
+    potential: 3,
+    potential_max: 5,
+    potential_tip: "Stronger enemies.",
+    chaos: 0,
+    chaos_max: 1,
+    chaos_tip: "Less certain.",
+  },
+  recalculate: false,
   board: null,
   empty: "Nothing to roll",
   can_bring_back: false,
@@ -87,6 +96,8 @@ function doorWith(feats: boolean): Door {
     roll: shown,
     back: shown,
     difficulty: shown,
+    levels: shown,
+    recalculate: shown,
     opened: shown,
     play: match,
     match,
@@ -200,10 +211,11 @@ test("an achievement that was met is lit until a click accepts it", async () => 
     ) ?? button("none"),
   );
   expect(document.querySelectorAll(".goal-due")).toHaveLength(1);
+  expect(document.querySelector(".goal-due .badge-call")?.textContent).toContain("To claim");
   await press(document.querySelector<HTMLButtonElement>(".goal-claim") ?? button("none"));
   await until(() => document.querySelector(".goal-due") === null);
   expect(claimed).toEqual(["Met"]);
-  expect(document.querySelector(".goals .done")?.textContent).toContain("Done");
+  expect(document.querySelector(".goals .done .badge-good")?.textContent).toContain("Done");
 });
 
 test("your civilisation on the table names what you wear", async () => {
@@ -213,8 +225,8 @@ test("your civilisation on the table names what you wear", async () => {
   };
   await act(async () => root.render(<App door={{ ...doorWith(false), screen: worn, opened: worn }} />));
   await press(button("Continue"));
-  await until(() => document.querySelector(".side-own") !== null);
-  expect(document.querySelector(".side-own")?.textContent).toContain("Boots of the Scout");
+  await until(() => document.querySelector(".place.mine") !== null);
+  expect(document.querySelector(".place.mine")?.textContent).toContain("Boots of the Scout");
 });
 
 test("items that came since the last time are named, once, and answered", async () => {

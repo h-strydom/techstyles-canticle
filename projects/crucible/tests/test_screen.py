@@ -35,9 +35,9 @@ def seeds() -> Iterator[int]:
     return count(1)
 
 
-def table(folder: Path, profile: Path | None = None, pool: Pool = FRANKS) -> Melee:
+def table(folder: Path, profile: Path | None = None, pool: Pool = FRANKS, version: str = "") -> Melee:
     given = seeds()
-    return Melee(Session(profile), pool, DUELS, folder / "save.json", draw=lambda: next(given))
+    return Melee(Session(profile), pool, DUELS, folder / "save.json", draw=lambda: next(given), version=version)
 
 
 def sample_table(folder: Path) -> Melee:

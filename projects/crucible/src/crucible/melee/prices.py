@@ -27,7 +27,11 @@ class Prices:
     shards: float
     region_chance: float  # of each Shard that a win pays, to count for any civilization of the region instead
     unlock_cost: int  # Shards for one more civilization
-    potential_from: str  # the easiest difficulty on which a win opens the next step of Potential
+    potential_opens: Mapping[str, int]  # steps of Potential that a win at the highest one opens, by difficulty
+    chaos_every: int  # steps of open Potential for each step of Chaos
+    chaos_swing: float  # how far each step of Chaos moves the points of a computer player, up or down, as a share
+    chaos_most_swing: float
+    ally_share: float  # points of the ally, next to those of one enemy
     wins_for_a_run: int
     players: Mapping[str, int]  # weights of rolls, as are sides, globals and boons
     sides: Mapping[str, int]

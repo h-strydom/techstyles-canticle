@@ -53,6 +53,15 @@ const SCREEN: Screen = {
     change: false,
     lock: "",
   },
+  levels: {
+    potential: 3,
+    potential_max: 5,
+    potential_tip: "Stronger enemies.",
+    chaos: 0,
+    chaos_max: 1,
+    chaos_tip: "Less certain.",
+  },
+  recalculate: false,
   board: BOARD,
   empty: "",
   can_bring_back: false,
@@ -392,4 +401,34 @@ test("The Crucible is in the menu once a run has opened", async () => {
   await press(button("The Crucible"));
   await wait(10);
   expect(document.body.textContent).toContain("Start the run");
+});
+
+test("Potential and Chaos are set beside the table, each up to what is open", async () => {
+  const levels = vi.fn<Door["levels"]>(async (potential, chaos) => ({
+    ...SCREEN,
+    levels: { ...SCREEN.levels, potential, chaos },
+  }));
+  await open(fake({ levels }));
+  const step = async (label: string, last: boolean): Promise<void> => {
+    const all = document.querySelectorAll<HTMLButtonElement>(`[aria-label="${label}"] button`);
+    await press(all[last ? all.length - 1 : 0] ?? button("none"));
+  };
+  await step("Potential", true);
+  expect(levels).toHaveBeenLastCalledWith(4, 0);
+  await step("Chaos", true);
+  expect(levels).toHaveBeenLastCalledWith(4, 1);
+  await step("Chaos", true);
+  expect(levels).toHaveBeenCalledTimes(2);
+});
+
+test.each([
+  ["Recalculate", "yes"],
+  ["Keep it as it is", "no"],
+])("a new version asks to recalculate, and %s answers it", async (label, answer) => {
+  const recalculate = vi.fn<Door["recalculate"]>(async () => SCREEN);
+  await open(fake({ screen: async () => ({ ...SCREEN, recalculate: true }), recalculate }));
+  expect(dialog()?.textContent).toContain("Recalculate this save?");
+  await press(button(label));
+  expect(recalculate).toHaveBeenCalledWith(answer);
+  expect(dialog()).toBeNull();
 });

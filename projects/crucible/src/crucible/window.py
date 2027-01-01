@@ -221,6 +221,12 @@ class Table:
     def difficulty(self, at: int) -> dict[str, object]:
         return asdict(self._desk.table().difficulty(at))
 
+    def levels(self, potential: int, chaos: int) -> dict[str, object]:
+        return asdict(self._desk.table().levels(potential, chaos))
+
+    def recalculate(self, wanted: str) -> dict[str, object]:
+        return asdict(self._desk.table().recalculate(wanted))
+
     def play(self) -> dict[str, object]:
         return asdict(self._desk.play())
 

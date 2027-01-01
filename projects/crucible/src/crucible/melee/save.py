@@ -21,6 +21,9 @@ class Save(Record):
     playing_as: Taken | None = None  # and what it had besides its roll
     mark: int = 0  # of the load of `playing`; its report carries the same
     potential_max: int = 0  # the highest Potential that is open
+    potential: int | None = None  # the one that the player chose, or None for the highest
+    chaos: int = 0  # and his Chaos
+    asked: str = ""  # the version of the program that last offered to recalculate
     won: int = 0
     lost: int = 0
     dry: int = 0  # wins in a row that brought no item

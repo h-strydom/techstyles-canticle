@@ -66,7 +66,9 @@ def test_a_folder_that_cannot_be_used_is_said(tmp_path: Path) -> None:
         pass
 
 
-@pytest.mark.parametrize(("difficulty", "opened"), [("easiest", 0), ("standard", 0), ("moderate", 1), ("hard", 1)])
+@pytest.mark.parametrize(
+    ("difficulty", "opened"), [("easiest", 0), ("standard", 0), ("moderate", 1), ("hard", 2), ("extreme", 4)]
+)
 def test_only_a_real_win_opens_potential(difficulty: str, opened: int) -> None:
     save = started(difficulty)
     save, _ = progress.settle(save, progress.Result(save.mark, won=True), PRICES)

@@ -95,6 +95,9 @@ class _Save(TypedDict):
     runs_finished: NotRequired[int]
     run_battles: NotRequired[list[StoredFought]]
     accepted: NotRequired[list[str]]
+    potential: NotRequired[int | None]  # nor one from before they could be chosen these
+    chaos: NotRequired[int]
+    asked: NotRequired[str]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
@@ -115,6 +118,9 @@ def _save(raw: _Save) -> Save:
         playing=_rolled(raw["playing"]),
         mark=int(raw["mark"]),
         potential_max=int(raw["potential_max"]),
+        potential=None if (potential := raw.get("potential")) is None else int(potential),
+        chaos=int(raw.get("chaos", 0)),
+        asked=str(raw.get("asked", "")),
         won=int(raw["won"]),
         lost=int(raw["lost"]),
         dry=int(raw.get("dry", 0)),

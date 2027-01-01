@@ -72,6 +72,8 @@ export interface Door {
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
   difficulty: (at: number) => Promise<Screen>;
+  levels: (potential: number, chaos: number) => Promise<Screen>;
+  recalculate: (wanted: "yes" | "no") => Promise<Screen>;
   play: () => Promise<Match>;
   match: () => Promise<Match>;
   pretend: (outcome: Pretended) => Promise<Match>;
@@ -208,6 +210,8 @@ export function openDoor(): Door {
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),
     difficulty: (at) => ask("difficulty", isScreen, at),
+    levels: (potential, chaos) => ask("levels", isScreen, potential, chaos),
+    recalculate: (wanted) => ask("recalculate", isScreen, wanted),
     play: () => ask("play", isMatch),
     match: () => ask("match", isMatch),
     pretend: (outcome) => ask("pretend", isMatch, outcome),

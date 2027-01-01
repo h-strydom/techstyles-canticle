@@ -1,4 +1,4 @@
-/* At the right of the table, on its four rows: the goal, the pay, your civilisation, and the buttons. */
+/* At the right of the table, on its four rows: the goal, the pay, Potential and Chaos, and the buttons. */
 import type { ReactNode } from "react";
 import { Button, Card, Hint, Stepper } from "interface";
 import { Marks, OddsBar, PayKinds } from "../parts/index.ts";
@@ -32,23 +32,26 @@ function Pay({ board }: { board: Board }): ReactNode {
   );
 }
 
-function Own({ screen, onChange }: { screen: Screen; onChange: () => void }): ReactNode {
-  const { name, unit, items, pieces, change, lock } = screen.own;
+/* From 0 to the highest that is open. */
+const upTo = (most: number): [string, ...string[]] => ["0", ...Array.from({ length: most }, (_, at) => String(at + 1))];
+
+function Levels({ screen, melee }: { screen: Screen; melee: Melee }): ReactNode {
+  const { potential, potential_max, potential_tip, chaos, chaos_max, chaos_tip } = screen.levels;
   return (
-    <Card label="Your civilisation">
-      <h3 className="one-line">Your {name}</h3>
-      {unit === "" ? null : <p className="one-line">Unique unit: {unit}</p>}
-      <p>{pieces}</p>
-      {items === "" ? null : <p className="one-line">{items}</p>}
-      {change ? (
-        <div className="card-end">
-          <Button
-            label="Change your civilisation"
-            look="quiet"
-            {...(lock === "" ? { onPress: onChange } : { unavailable: lock })}
-          />
-        </div>
-      ) : null}
+    <Card label="Potential and Chaos">
+      <Hint tip={{ title: "Potential", lines: [potential_tip] }} label="What is Potential?" className="level-name">
+        Potential
+      </Hint>
+      <Stepper
+        label="Potential"
+        steps={upTo(potential_max)}
+        at={potential}
+        onChange={(at) => melee.levels(at, chaos)}
+      />
+      <Hint tip={{ title: "Chaos", lines: [chaos_tip] }} label="What is Chaos?" className="level-name">
+        Chaos
+      </Hint>
+      <Stepper label="Chaos" steps={upTo(chaos_max)} at={chaos} onChange={(at) => melee.levels(potential, at)} />
     </Card>
   );
 }
@@ -93,7 +96,7 @@ function Actions({ screen, melee }: { screen: Screen; melee: Melee }): ReactNode
   );
 }
 
-export function Side({ screen, melee, onChange }: { screen: Screen; melee: Melee; onChange: () => void }): ReactNode {
+export function Side({ screen, melee }: { screen: Screen; melee: Melee }): ReactNode {
   const { board } = screen;
   return (
     <>
@@ -107,8 +110,8 @@ export function Side({ screen, melee, onChange }: { screen: Screen; melee: Melee
           </div>
         </>
       )}
-      <div className="side-own">
-        <Own screen={screen} onChange={onChange} />
+      <div className="side-levels">
+        <Levels screen={screen} melee={melee} />
       </div>
       <Actions screen={screen} melee={melee} />
     </>

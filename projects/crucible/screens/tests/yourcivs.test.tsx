@@ -94,6 +94,8 @@ async function open(more: Partial<Door>): Promise<void> {
     roll: never,
     back: never,
     difficulty: never,
+    levels: never,
+    recalculate: never,
     play: never,
     match: never,
     pretend: never,
