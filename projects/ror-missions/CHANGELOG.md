@@ -20,6 +20,8 @@ A handover gives Unreleased its number: `uv run ror-missions release`, as [AGENT
 
 ## Unreleased
 
+## 1386 - 2027-01-01
+
 ### Added
 
 - The menu lists The Rise of Rome, Ave Caesar, Imperium Romanum, Enemies of Rome and The First Punic War as for testing.
