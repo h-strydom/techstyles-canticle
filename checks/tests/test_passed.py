@@ -241,3 +241,11 @@ def test_a_pass_that_cannot_be_kept_is_a_pass(counted: Counted, monkeypatch: pyt
     assert counted.check() == []
     assert counted.check() == []
     assert counted.runs == 2
+
+
+def test_only_the_last_passes_are_kept(counted: Counted) -> None:
+    for number in range(1, passed.KEPT + 3):
+        counted.write(f"assert {number}")
+        assert counted.check() == []
+    folders = (counted.repo.root / ".git" / passed.FOLDER).iterdir()
+    assert max(len(list(folder.glob("*.json"))) for folder in folders) == passed.KEPT
