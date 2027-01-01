@@ -68,7 +68,6 @@ class Melee:
         self._end: Match | None = None  # a result that the player has not seen yet
         self._came: Match | None = None  # owed items that were drawn, until the player has seen which
         self._written: Yours | None = None  # what the battle that is out was written with, as far as we know
-        self._fought: Rolled | None = None  # the battle of that result, to be played again if wanted
         self._left: View | None = None  # what the game said at an end without a winner
         self._pretended_left: View | None = None  # the same, made up
         self._lock = threading.Lock()  # the window calls from a thread of its own for each call
@@ -441,14 +440,6 @@ class Melee:
                 self._came = None
             return self._answer()
 
-    def put_back(self) -> None:
-        """Let go of a result, and put its battle on the table to be played again."""
-        with self._lock:
-            if self._end and self._fought:
-                self._keep(progress.put_back(self._save, self._fought))
-                self._difficulty = self._fought.difficulty
-                self._end = self._fought = None
-
     def drop(self) -> Match:
         """Give up waiting for the battle that is out, when the game will never say how it ended."""
         with self._lock:
@@ -483,7 +474,6 @@ class Melee:
         after, rewards = progress.settle(before, found, self._prices, self._items)
         self._keep(after)
         melee_log.settled(before.mark, won, rewards, self._path)
-        self._fought = before.playing
         marks = result.wins(after, self._prices) if self._shows_runs(after) else None
         self._end = result.ended(before, after, rewards, marks, sample=self._sample, played=said.difficulty)
         return self._end

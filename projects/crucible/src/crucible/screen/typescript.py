@@ -24,7 +24,6 @@ ROOTS = (
     run_values.RunPage,
 )
 NAMED: dict[str, object] = {
-    "Much": values.Much,
     "RewardKind": values.RewardKind,
     "MatchState": values.MatchState,
     "Kind": values.Kind,

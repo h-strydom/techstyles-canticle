@@ -56,7 +56,7 @@ def test_a_row_says_only_what_was_recorded() -> None:
 
 @pytest.mark.parametrize(
     ("played", "said"),
-    [("2027-01-01T12:00:00", "yesterday"), ("2026-12-29T12:00:00", "29 Dec 2026"), ("no date", "Conquer")],
+    [("2027-01-01T12:00:00", "yesterday"), ("2026-12-29T12:00:00", "29 Dec 2026"), ("no date", "Conquest")],
 )
 def test_a_day_is_said_as_it_is_near(played: str, said: str) -> None:
     assert seen(fought(played=played)).battles[0].about.endswith(said)

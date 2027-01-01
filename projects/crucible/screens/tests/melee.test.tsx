@@ -26,7 +26,6 @@ const CALLS = [
   "match",
   "pretend",
   "seen",
-  "replay",
   "drop",
   "again",
   "take_loss",
@@ -143,21 +142,16 @@ test("a lost battle pays for the fallen enemy, and giving up pays nothing", asyn
   await next();
   expect(await play("You gave up at once", "Defeat")).not.toBe("");
   expect(document.querySelector(".payouts")).toBeNull(); // nobody fell, so a sentence stands in its place
-  expect(button("Try it again")).toBeDefined();
   await next();
 });
 
-test("a result starts on the next map, and can be played again as it was", async () => {
+test("a result starts on the next map, which is a new one", async () => {
   const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
   const fought = map();
   await play("You won", "Victory");
   expect(document.activeElement).toBe(button("Next map"));
-  await press(button("Play it again"));
-  await until(() => dialog()?.querySelector("h2")?.textContent === "Waiting for the game");
-  expect(map()).toBe(fought);
-  await press(button("You won"));
-  await until(() => dialog()?.querySelector("h2")?.textContent === "Victory");
   await next();
+  await until(() => map() !== fought);
 });
 
 test("a match without a result leaves the battle on the table", async () => {

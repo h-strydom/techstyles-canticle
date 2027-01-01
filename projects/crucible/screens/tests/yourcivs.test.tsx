@@ -98,7 +98,6 @@ async function open(more: Partial<Door>): Promise<void> {
     match: never,
     pretend: never,
     seen: never,
-    replay: never,
     history: never,
     playAs: never,
     items: never,

@@ -10,29 +10,23 @@ import { saveCalls } from "./home.ts";
 import { button, dialog, press } from "./drive.ts";
 
 const noItems = async () => ({ tabs: [], cards: [], slots: [] });
-const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
-  name,
-  text: `${name} text`,
-  much,
-  lowers: false,
-});
+const curse = (name: string): Modifier => ({ name, text: `${name} text` });
 
 const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
   signs: [{ art: "gold", words: "Normal gold", medal: 2, row: "resources" }],
-  goal: { name: "Conquer", text: "Defeat every enemy" },
-  side: "You have an ally",
-  globals: [curse("Dear", "a lot"), { ...curse("Cheap", ""), lowers: true }],
-  boons: [curse("Head start", "")],
+  goal: { name: "Conquest", text: "Defeat every enemy", line: "Conquest: 2v2, 160%" },
+  globals: [curse("Dear"), curse("Cheap")],
+  boons: [curse("Head start")],
   seats: [
     { civ: "Britons", art: "britons", ally: true, curses: [] },
     {
       civ: "Franks",
       art: "franks",
       ally: false,
-      curses: [curse("One"), curse("Two", ""), curse("Three"), curse("Four")],
+      curses: [curse("One"), curse("Two"), curse("Three"), curse("Four")],
     },
     { civ: "Goths", art: "goths", ally: false, curses: [] },
   ],
@@ -99,7 +93,6 @@ function fake(more: Partial<Door> = {}): Door {
     match: none,
     pretend: none,
     seen: none,
-    replay: none,
     drop: none,
     again: none,
     opened: screen,

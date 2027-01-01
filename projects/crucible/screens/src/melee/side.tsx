@@ -9,8 +9,8 @@ function Goal({ board, screen, melee }: { board: Board; screen: Screen; melee: M
   const [first = "", ...rest] = screen.difficulties;
   return (
     <Card label="Goal">
-      <h3>{board.goal.name}</h3>
-      <p>{`${board.goal.text}. ${board.side}.`}</p>
+      <h3 className="one-line">{board.goal.line}</h3>
+      <p>{board.goal.text}</p>
       <div className="card-end">
         <Stepper label="Difficulty" steps={[first, ...rest]} at={screen.difficulty} onChange={melee.difficulty} />
       </div>

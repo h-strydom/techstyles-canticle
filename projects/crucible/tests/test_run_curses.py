@@ -54,7 +54,7 @@ def test_what_is_shown_is_what_the_script_gives_in_all_five_battles(tmp_path: Pa
                     assert told, (place, number, name)
                     used.add(name)
                     words = modifier_words.said(catalogue, modifier.effects, level)
-                    assert told.text.startswith(f"{words}: "), (place, number, name, told.text)
-                    if told.text.endswith(": Enemies"):
+                    assert told.text.startswith(words), (place, number, name, told.text)
+                    if told.text == words:
                         assert all(min(each.effects.count(e) for e in modifier.effects) == level for each in enemies)
             assert set(column) <= used, (place, set(column) - used)

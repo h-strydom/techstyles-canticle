@@ -67,12 +67,12 @@ test("a kind with more to know has a tooltip, and the others have none", () => {
   expect(find('[role="tooltip"]').textContent).toContain("Soon");
 });
 
-test("each kind of modifier is named in words, and its tooltip says on whom it falls", () => {
-  show(<Modifier kind="curse" name="Horde" text="Cheaper army" on="Goths" raises="a lot" />);
+test("each kind of modifier is named in words, and its tooltip says what it does and nothing else", () => {
+  show(<Modifier kind="curse" name="Horde" text="Cheaper army" />);
   expect(find('[role="note"]').getAttribute("aria-label")).toMatch(/Curse.*Horde/);
-  expect(find('[role="tooltip"]').textContent).toContain("Goths");
-  show(<Modifier kind="boon" name="Head start" text="More Villagers" lowers="a little" />);
+  expect(find('[role="tooltip"]').textContent).toBe("Curse: HordeCheaper army");
+  show(<Modifier kind="boon" name="Head start" text="More Villagers" />);
   expect(find('[role="note"]').getAttribute("aria-label")).toMatch(/Boon/);
-  show(<Modifier kind="global" name="No walls" text="Nobody builds walls" when="in this battle" />);
+  show(<Modifier kind="global" name="No walls" text="Nobody builds walls" />);
   expect(find('[role="note"]').getAttribute("aria-label")).toMatch(/Global/);
 });

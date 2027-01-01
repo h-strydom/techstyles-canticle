@@ -77,7 +77,7 @@ export const PIECES: Entry[] = [
       ),
       enemy: (
         <PlaceCard name="Goths" note="Enemy" art={ART.goths}>
-          <Modifier kind="curse" name="Horde" text="Its army costs 40% less" on="Goths" />
+          <Modifier kind="curse" name="Horde" text="Its army costs 40% less" />
         </PlaceCard>
       ),
       "a long name, no picture": <PlaceCard name="A civilisation with a very long name" note="Your ally" />,

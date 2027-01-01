@@ -12,7 +12,7 @@ from crucible.melee.model import Setup
 from crucible.melee.pool import Aim, Opponent, Pool
 from crucible.melee.roll import roll
 from crucible.melee.save import Save
-from crucible.melee.worth import worth
+from crucible.melee.worth import percent, worth
 from crucible.screen import result
 
 
@@ -45,6 +45,13 @@ def test_an_offered_enemy_keeps_only_the_goals_that_a_match_showed(tmp_path: Pat
 def test_a_goal_that_ends_sooner_pays_less(goal: str) -> None:
     easier = replace(battle(), goal=goal)
     assert worth(easier, PRICES) < worth(battle(), PRICES)
+
+
+def test_a_hundred_percent_is_a_duel_on_hard() -> None:
+    plain = battle()
+    duel = replace(plain, enemies=(replace(plain.enemies[0], curses=()),), globals=(), boons=(), ally=None)
+    assert percent(replace(duel, difficulty="hard", goal="conquer"), PRICES) == 100
+    assert percent(replace(duel, difficulty="moderate", goal="conquer"), PRICES) < 100
 
 
 def test_the_save_keeps_the_goal(tmp_path: Path) -> None:

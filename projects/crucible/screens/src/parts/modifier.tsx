@@ -6,40 +6,8 @@ export type ModifierKind = "global" | "boon" | "curse";
 
 const NAMES: Record<ModifierKind, string> = { global: "Global", boon: "Boon", curse: "Curse" };
 
-type Much = "a little" | "plainly" | "a lot";
-const AMOUNT: Record<Much, string> = { "a little": " a little", plainly: "", "a lot": " a lot" };
-
-/** A Global falls on everyone. It can raise the reward, lower it or leave it. */
-type GlobalModifier = { kind: "global"; name: string; text: string; when?: string } & (
-  | { raises?: Much; lowers?: never }
-  | { lowers: Much; raises?: never }
-);
-
-/** A Boon is yours and can only lower the reward. A Curse is on one enemy, makes it stronger and can only raise it. */
-export type ModifierProps =
-  | GlobalModifier
-  | { kind: "boon"; name: string; text: string; lowers?: Much }
-  | { kind: "curse"; name: string; text: string; on: string; raises?: Much };
-
-function forWhom(modifier: ModifierProps): string {
-  if (modifier.kind === "boon") {
-    return "For you";
-  }
-  if (modifier.kind === "curse") {
-    return `On the ${modifier.on}. It makes this enemy stronger`;
-  }
-  return modifier.when === undefined ? "For everyone" : `For everyone, ${modifier.when}`;
-}
-
-function effect(modifier: ModifierProps): string[] {
-  if ("raises" in modifier && modifier.raises !== undefined) {
-    return [`Raises the reward${AMOUNT[modifier.raises]}`];
-  }
-  if ("lowers" in modifier && modifier.lowers !== undefined) {
-    return [`Lowers the reward${AMOUNT[modifier.lowers]}`];
-  }
-  return [];
-}
+/** A Global falls on everyone, a Boon is yours, and a Curse is on one enemy. Where it stands says on whom. */
+export type ModifierProps = { kind: ModifierKind; name: string; text: string };
 
 /* The cross on the shield and the holes of the skull take the colour of the ground, from the style sheet. */
 const SIGNS: Record<ModifierKind, ReactNode> = {
@@ -82,15 +50,10 @@ export function Sign({ kind }: { kind: ModifierKind }): ReactNode {
 }
 
 /** One modifier. What it does stands in its tooltip. */
-export function Modifier(modifier: ModifierProps): ReactNode {
-  const { kind, name, text } = modifier;
+export function Modifier({ kind, name, text }: ModifierProps): ReactNode {
   const title = `${NAMES[kind]}: ${name}`;
   return (
-    <Hint
-      tip={{ title, lines: [text, forWhom(modifier), ...effect(modifier)] }}
-      label={title}
-      className={`modifier kind-${kind}`}
-    >
+    <Hint tip={{ title, lines: [text] }} label={title} className={`modifier kind-${kind}`}>
       <Sign kind={kind} />
       <span>{name}</span>
     </Hint>

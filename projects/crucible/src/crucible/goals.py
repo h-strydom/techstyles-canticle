@@ -13,7 +13,7 @@ class Goal:
     art: str
 
 
-CONQUER = Goal("conquer", "Conquer", "Defeat every enemy", "conquest")
+CONQUER = Goal("conquer", "Conquest", "Defeat every enemy", "conquest")
 KING = Goal("king", "Regicide", "Kill every enemy King, and keep yours alive", "regicide")
 RAZE = Goal("raze", "Raze", "Raze every enemy Town Center", "sudden_death")
 GOALS = {each.id: each for each in (CONQUER, KING, RAZE)}

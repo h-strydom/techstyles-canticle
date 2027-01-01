@@ -56,16 +56,6 @@ def bring_back(save: Save) -> Save:
     return replace(save, current=save.previous, previous=save.current)
 
 
-def put_back(save: Save, battle: Rolled) -> Save:
-    """Put a battle that was played on the table again, to be played once more: the same map and the same enemies.
-
-    It counts as a new battle, so it is paid with draws of its own. With the old ones, a battle that brought an item
-    would bring it again each time.
-    """
-    again = replace(battle, number=save.rolls + 1)
-    return replace(save, rolls=save.rolls + 1, current=again, previous=save.current)
-
-
 def set_difficulty(save: Save, difficulty: str) -> Save:
     """Change the difficulty of the battle that is shown. The rest of it stays.
 

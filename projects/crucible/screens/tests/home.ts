@@ -94,7 +94,6 @@ type SaveCalls = Omit<
       | "match"
       | "pretend"
       | "seen"
-      | "replay"
       | "drop"
       | "again"
       | "takeLoss"

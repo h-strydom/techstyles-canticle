@@ -3,8 +3,6 @@ import { type Checked, count, flag, list, oneOf, optional, record, text } from "
 
 export type Pretended = "won" | "lost" | "gave up" | "no result";
 
-const isMuch = oneOf("", "a little", "plainly", "a lot");
-
 const isRewardKind = oneOf("glory", "shard", "crown", "item");
 
 const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void", "owed");
@@ -45,13 +43,12 @@ const isMapSign = record({
 const isGoal = record({
   name: text,
   text: text,
+  line: text,
 });
 
 const isModifier = record({
   name: text,
   text: text,
-  much: isMuch,
-  lowers: flag,
 });
 export type Modifier = Checked<typeof isModifier>;
 
@@ -83,7 +80,6 @@ const isBoard = record({
   map_art: text,
   signs: list(isMapSign),
   goal: isGoal,
-  side: text,
   globals: list(isModifier),
   boons: list(isModifier),
   seats: list(isSeat),

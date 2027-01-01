@@ -7,7 +7,6 @@ yet won is among them.
 from dataclasses import dataclass
 from typing import Literal
 
-Much = Literal["", "a little", "plainly", "a lot"]
 RewardKind = Literal["glory", "shard", "crown", "item"]
 # "refused" cannot be played yet; "void" ended without a result; "none" means that no battle is out.
 MatchState = Literal["none", "refused", "waiting", "playing", "won", "lost", "void", "owed"]
@@ -16,12 +15,10 @@ Pretended = Literal["won", "lost", "gave up", "no result"]
 
 @dataclass(frozen=True)
 class Modifier:
-    """A Global, Boon or Curse on the screen. `much` says how far it moves the reward, in the direction of `lowers`."""
+    """A Global, Boon or Curse on the screen."""
 
     name: str
     text: str
-    much: Much
-    lowers: bool
 
 
 @dataclass(frozen=True)
@@ -40,6 +37,7 @@ class Goal:
 
     name: str
     text: str
+    line: str  # the goal, who stands against whom, and what the battle pays: "Conquest: 1v3, 160%"
 
 
 @dataclass(frozen=True)
@@ -87,7 +85,6 @@ class Board:
     map_art: str
     signs: tuple[MapSign, ...]
     goal: Goal
-    side: str
     globals: tuple[Modifier, ...]
     boons: tuple[Modifier, ...]
     seats: tuple[Seat, ...]

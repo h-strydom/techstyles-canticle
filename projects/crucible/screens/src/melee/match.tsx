@@ -87,12 +87,7 @@ function Undecided({ melee }: { melee: Melee }): ReactNode {
 /* What can be done about the battle in the state that it is in. */
 function Actions({ match, melee }: { match: Match; melee: Melee }): ReactNode {
   if (match.state === "won" || match.state === "lost") {
-    return (
-      <>
-        <Button label={match.state === "won" ? "Play it again" : "Try it again"} look="quiet" onPress={melee.replay} />
-        <Button label="Next map" first={true} onPress={melee.close} />
-      </>
-    );
+    return <Button label="Next map" first={true} onPress={melee.close} />;
   }
   if (match.state === "owed") {
     return <Button label="Continue" first={true} onPress={melee.close} />;

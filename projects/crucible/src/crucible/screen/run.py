@@ -151,7 +151,7 @@ class RunTable:
                     only_boss = numbers == [boss]
                     name = f"Boss: {name}" if only_boss else name
                     whom = theme.boss.name if only_boss else "the other enemies"
-                    text = f"{text.removesuffix(': Enemies')}: {whom}"
+                    text = f"{text}: {whom}"
                 found.append(RunModifier(name, text, everyone=False))
         return tuple(found)
 

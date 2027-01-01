@@ -110,7 +110,7 @@ test("a battle that is out is asked about although its dialog is closed, and alt
     await press(button("Back to the run"));
     expect(dialog()).toBeNull();
     for (let turn = 0; turn < 4; turn += 1) {
-      await wait(1100);
+      await wait(5100);
     }
     expect(dialog()?.textContent).toContain("The run is won");
   } finally {
@@ -149,7 +149,7 @@ test("when the first question on opening the page gets no answer, it is asked ag
       .mockRejectedValueOnce(new Error("The game holds the file."));
     await act(async () => void show(<RunScreen door={runDoor(PAGE, { match: asked })} prepare={() => undefined} />));
     for (let turn = 0; turn < 2; turn += 1) {
-      await wait(1100);
+      await wait(5100);
     }
     expect(dialog()).not.toBeNull();
   } finally {

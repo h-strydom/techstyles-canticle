@@ -37,9 +37,9 @@ def test_no_curse_and_no_rule_for_everyone_speaks_to_the_player() -> None:
                 assert not _TO_YOU.search(text), f"{each.id}: {text}"
 
 
-def test_what_the_enemies_start_with_says_the_number_first_and_whose_it_is() -> None:
+def test_what_the_enemies_start_with_says_the_number_first() -> None:
     words = Cards(POOL, prices())
-    assert words.text(Chosen("stone_stores", "Stone stores", 2, 0)) == "+600 starting stone: Enemies"
+    assert words.text(Chosen("stone_stores", "Stone stores", 2, 0)) == "+600 starting stone"
 
 
 def test_every_boon_has_a_name_of_its_own_and_a_picture_of_the_game() -> None:
@@ -123,13 +123,13 @@ def test_a_common_boon_is_named_in_the_pool_by_the_words_that_its_effects_give()
             assert each.name == said(catalogue, each.effects), each.id
 
 
-def test_every_curse_and_rule_for_everyone_leads_with_the_number_and_says_whose_it_is() -> None:
+def test_every_curse_and_rule_for_everyone_leads_with_the_number_and_not_whose_it_is() -> None:
     words = Cards(POOL, prices())
     for each in POOL.modifiers:
         if each.kind is not Kind.BOON and each.id != "no_trees":
             text = words.text(Chosen(each.id, each.name, 1, 0))
             assert re.match(r"([+-]\d|No )", text), text
-            assert text.endswith(": Enemies" if each.kind is Kind.CURSE else ": Everyone"), text
+            assert not text.endswith((": Enemies", ": Everyone")), text
 
 
 def test_a_boon_of_a_save_that_has_no_name_of_its_own_still_has_a_picture(tmp_path: Path) -> None:

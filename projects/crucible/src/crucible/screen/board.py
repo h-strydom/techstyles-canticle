@@ -7,15 +7,15 @@ from crucible.goals import GOALS
 from crucible.maps.archetypes import ALL
 from crucible.maps.make import Spec
 from crucible.melee import field_map
-from crucible.melee.model import Chosen, Kind, Rolled, Side
+from crucible.melee.model import Chosen, Rolled, Side
 from crucible.melee.pay import draw_weights
 from crucible.melee.pool import Pool
 from crucible.melee.prices import Prices
+from crucible.melee.worth import percent
 from crucible.screen import modifier_words
 from crucible.screen.map_signs import signs
-from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat, Share
+from crucible.screen.values import Board, Goal, Modifier, Reward, RewardKind, Seat, Share
 
-A_LOT, PLAINLY = 30, 20  # points from which a modifier moves the reward "a lot", and from which plainly
 UNSAID = "What it does is not written yet."
 PAYS = "Each fallen enemy pays one of"
 WIN = "A win pays two more."
@@ -50,46 +50,27 @@ def art(civ: str) -> str:
     return civ.lower()
 
 
-def _much(points: int) -> Much:
-    size = abs(points)
-    if size >= A_LOT:
-        return "a lot"
-    if size >= PLAINLY:
-        return "plainly"
-    return "a little" if size else ""
-
-
-# Who a modifier that is not yours falls on, as its text says it.
-WHOSE = {Kind.CURSE: "Enemies", Kind.GLOBAL: "Everyone"}
-
-
 @final
 class Cards:
     """Says what a rolled battle holds. The text of a modifier is made from its effects, as that of a piece is."""
 
     def __init__(self, pool: Pool, prices: Prices) -> None:
         self._effects = {each.id: each.effects for each in pool.modifiers}
-        self._whose = {each.id: WHOSE[each.kind] for each in pool.modifiers if each.kind in WHOSE}
         self._prices = prices
         self._catalogue = load()
 
     def text(self, chosen: Chosen) -> str:
-        """Say what a modifier does, at its level, and whom it falls on when that is not you alone."""
+        """Say what a modifier does, at its level. Its place on the screen shows whom it falls on."""
         effects = self._effects.get(chosen.id, ())
         if not effects:
             return UNSAID
         try:
-            text = modifier_words.said(self._catalogue, effects, chosen.level)
+            return modifier_words.said(self._catalogue, effects, chosen.level)
         except (BadDataError, KeyError):  # an effect that has no words yet
             return UNSAID
-        whose = self._whose.get(chosen.id)
-        return f"{text}: {whose}" if whose and any(each.do != "no_woods" for each in effects) else text
 
-    def _modifiers(self, chosen: tuple[Chosen, ...], *, lowers: bool) -> tuple[Modifier, ...]:
-        return tuple(Modifier(each.name, self.text(each), _much(each.points), lowers) for each in chosen)
-
-    def _global(self, chosen: Chosen) -> Modifier:
-        return self._modifiers((chosen,), lowers=chosen.points < 0)[0]
+    def _modifiers(self, chosen: tuple[Chosen, ...]) -> tuple[Modifier, ...]:
+        return tuple(Modifier(each.name, self.text(each)) for each in chosen)
 
     def _certain(self, dry: int) -> str:
         """Say how near the item is that comes for sure."""
@@ -119,26 +100,23 @@ class Cards:
         goal = GOALS[found.goal]
         ally = (Seat(found.ally, art(found.ally), ally=True, curses=()),) if found.ally else ()
         enemies = tuple(
-            Seat(each.civ, art(each.civ), ally=False, curses=self._modifiers(each.curses, lowers=False))
-            for each in found.enemies
+            Seat(each.civ, art(each.civ), ally=False, curses=self._modifiers(each.curses)) for each in found.enemies
         )
         return Board(
             number=found.number,
             map=archetype.name,
             map_art=_map_art(spec),
             signs=signs(archetype.dials, spec.dials),
-            goal=Goal(goal.name, goal.text),
-            side=_side(found),
-            globals=tuple(self._global(each) for each in found.globals),
-            boons=self._modifiers(found.boons, lowers=True),
+            goal=Goal(goal.name, goal.text, f"{goal.name}: {_versus(found)}, {percent(found, self._prices)}%"),
+            globals=self._modifiers(found.globals),
+            boons=self._modifiers(found.boons),
             seats=(*ally, *enemies),
             reward=self._reward(found, dry, items=items),
         )
 
 
-def _side(found: Rolled) -> str:
-    if found.side is Side.ALLY:
-        return "You have an ally"
-    if len(found.enemies) == 1:
-        return "One against one"
-    return "Everyone for themselves" if found.side is Side.APART else "The enemies hold together"
+def _versus(found: Rolled) -> str:
+    """Give the sides at a glance, as the lobby of the game does."""
+    if found.side is Side.APART and len(found.enemies) > 1:
+        return "FFA"
+    return f"{1 + bool(found.ally)}v{len(found.enemies)}"

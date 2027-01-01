@@ -88,7 +88,6 @@ function doorWith(feats: boolean): Door {
     match,
     pretend: match,
     seen: match,
-    replay: match,
     drop: match,
     again: match,
     takeLoss: match,

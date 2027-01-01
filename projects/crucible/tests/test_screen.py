@@ -342,26 +342,6 @@ def test_a_lost_battle_pays_what_the_fallen_enemy_pays_and_names_him(tmp_path: P
     assert sum(held.purse.values()) + len(held.items) > 0
 
 
-def test_a_battle_can_be_played_once_more_and_is_drawn_for_anew(tmp_path: Path) -> None:
-    profile, melee, mark = running(tmp_path)
-    fought = saved(tmp_path).playing
-    assert fought
-    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
-    end = melee.match()
-    assert [(each.civ, each.art) for each in end.fallen] == [("Franks", "franks")]
-    assert len(end.paid) == 2
-
-    melee.put_back()
-
-    again = saved(tmp_path).current
-    assert again
-    assert (again.seed, again.enemies, again.difficulty) == (fought.seed, fought.enemies, fought.difficulty)
-    assert again.number != fought.number
-    assert melee.play().state == "waiting"
-    melee.put_back()  # without a result there is nothing to put back
-    assert saved(tmp_path).current == again
-
-
 def test_a_battle_given_up_is_not_waited_for_again(tmp_path: Path) -> None:
     profile, melee, mark = running(tmp_path)
     assert melee.drop().state == "none"

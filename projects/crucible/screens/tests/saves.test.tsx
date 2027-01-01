@@ -53,7 +53,6 @@ function fake(more: Partial<Door> = {}): Door {
     match,
     pretend: match,
     seen: match,
-    replay: match,
     drop: match,
     again: match,
     opened: screen,

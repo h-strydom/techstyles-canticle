@@ -30,8 +30,6 @@ export interface Melee {
   refresh: () => void;
   /** Takes the mark off entries of the menu that were opened. */
   opened: (...entries: string[]) => void;
-  /** The battle of the result once more. */
-  replay: () => void;
 }
 
 type Run = <T>(asked: Promise<T>, take: (answer: T) => void) => void;
@@ -136,10 +134,5 @@ export function useMelee(door: Door): Melee {
     close,
     refresh: () => run(door.screen(), show),
     opened,
-    replay: () => {
-      shut();
-      write(door.replay);
-      run(door.screen(), show);
-    },
   };
 }
