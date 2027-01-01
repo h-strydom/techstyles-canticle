@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 
 import pytest
-from PIL import ImageFont
+from PIL import ImageFont, features
 
 from crucible.civs.origins import origins
 from crucible.melee import glory, items
@@ -31,6 +31,8 @@ def _rules(selector: str) -> str:
     return "".join(body for heads, body in blocks if any(h.strip().endswith(selector) for h in heads.split(",")))
 
 
+# A browser moves some letters closer together. Without this library, which Pillow lacks on Windows, they stay apart.
+@pytest.mark.skipif(not features.check("raqm"), reason="Nothing here sets letters as a browser does.")
 @pytest.mark.parametrize("screen", SIZES)
 def test_every_name_in_the_data_fits_its_tile(screen: int) -> None:
     size, ware, tile = SIZES[screen]

@@ -3,6 +3,8 @@
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
+
 from crucible.bench.group import Chosen, choose
 from crucible.bench.measures import RESOURCE
 from crucible.civs.load import Catalogue, load
@@ -13,7 +15,10 @@ from crucible.give.model import Change
 from techtree.tree import load as load_tree
 
 CATALOGUE = load()
-TREE = load_tree(Path.home() / ".local/share/canticle/techtree/aoe2-de.json")
+_GAME = Path.home() / ".local/share/canticle/techtree/aoe2-de.json"
+if not _GAME.is_file():
+    pytest.skip("This computer has no data that was read from the game.", allow_module_level=True)
+TREE = load_tree(_GAME)
 _CHARGE_EVENT = 61
 
 
