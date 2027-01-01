@@ -89,7 +89,8 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None, a
     teams = iter(spec.teams[1:])
     mine = mine or Yours()
     borrowed = ally_as.commands if ally_as else ()
-    ally = (Player(found.ally, next(teams), (*everyone, *mine.for_allies), borrowed),) if found.ally else ()
+    gifts = (*everyone, *_effects(catalogue, pool, found.ally_gifts), *mine.for_allies)
+    ally = (Player(found.ally, next(teams), gifts, borrowed),) if found.ally else ()
     enemies = tuple(
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )

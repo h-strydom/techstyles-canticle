@@ -187,7 +187,7 @@ def buy(save: Save, name: str, usable: Usable, *, sample: bool = False) -> Save:
     return replace(save, purse=purse, upgrades={**save.upgrades, name: level(save, name) + 1})
 
 
-def _spent(save: Save) -> int:
+def spent(save: Save) -> int:
     """Count the Glory that stands in the Glory Store."""
     found = 0
     for upgrade in glory.upgrades().values():
@@ -200,7 +200,7 @@ def _spent(save: Save) -> int:
 def refund_of(save: Save) -> int:
     """Give the Glory that Second Thoughts would pay back now, or 0. Each level allows it once."""
     at = level(save, REFUNDS)
-    return _spent(save) * _REFUNDED[at - 1] // 100 if at > save.refunded else 0
+    return spent(save) * _REFUNDED[at - 1] // 100 if at > save.refunded else 0
 
 
 def refund(save: Save) -> Save:

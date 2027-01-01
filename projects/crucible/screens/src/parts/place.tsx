@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Badge, Choice } from "interface";
 import { Shield } from "./shield.tsx";
 import "./place.css";
 
@@ -11,6 +12,7 @@ export function PlaceCard({
   note,
   art,
   mine = false,
+  head,
   children,
 }: {
   name: string;
@@ -18,6 +20,8 @@ export function PlaceCard({
   art?: string | undefined;
   /** Your own place. */
   mine?: boolean;
+  /** Makes the head a button, such as the one that changes your civilisation. */
+  head?: { tip: { title: string; lines: readonly string[] }; off: boolean; onPick: () => void };
   children?: ReactNode;
 }): ReactNode {
   return (
@@ -25,9 +29,15 @@ export function PlaceCard({
       <header>
         <Shield civilisation={name} art={art} size="large" />
         <div>
-          <h3 title={name}>{name}</h3>
+          <h3 title={head === undefined ? name : undefined}>{name}</h3>
           <p>{note}</p>
         </div>
+        {head === undefined || head.off ? null : <Badge sign="swap" />}
+        {head === undefined ? null : (
+          <Choice look="place-head" label={head.tip.title} tip={head.tip} off={head.off} onPick={head.onPick}>
+            {null}
+          </Choice>
+        )}
       </header>
       <div className="place-mods">{children}</div>
     </section>

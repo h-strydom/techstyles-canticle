@@ -103,7 +103,11 @@ class Cards:
         spec = field_map.spec(found)
         archetype = ALL[spec.archetype]
         goal = GOALS[found.goal]
-        ally = (Seat(found.ally, art(found.ally), ally=True, curses=()),) if found.ally else ()
+        ally = (
+            (Seat(found.ally, art(found.ally), ally=True, curses=self._modifiers(found.ally_gifts)),)
+            if found.ally
+            else ()
+        )
         enemies = tuple(
             Seat(each.civ, art(each.civ), ally=False, curses=self._modifiers(each.curses)) for each in found.enemies
         )

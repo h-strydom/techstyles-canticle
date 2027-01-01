@@ -35,6 +35,15 @@ const isOwn = record({
   lock: text,
 });
 
+const isLevels = record({
+  potential: count,
+  potential_max: count,
+  potential_tip: text,
+  chaos: count,
+  chaos_max: count,
+  chaos_tip: text,
+});
+
 const isMapSign = record({
   art: text,
   words: text,
@@ -104,6 +113,8 @@ export const isScreen = record({
   difficulty: count,
   wins: optional(isWins),
   own: isOwn,
+  levels: isLevels,
+  recalculate: flag,
   board: optional(isBoard),
   empty: text,
   can_bring_back: flag,

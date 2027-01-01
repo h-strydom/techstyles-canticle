@@ -68,6 +68,7 @@ class Setup:
     potential: int = 0
     number: int = 0
     players: int = 0  # how many shall play, from 2 to 8; 0 leaves it to the roll
+    chaos: int = 0
 
 
 @dataclass(frozen=True)
@@ -85,3 +86,5 @@ class Rolled(Record):
     boons: tuple[Chosen, ...] = ()
     goal: str = CONQUER.id
     dials: tuple[tuple[str, str], ...] = ()  # of its map, where not left to the seed
+    chaos: int = 0
+    ally_gifts: tuple[Chosen, ...] = ()  # what only the ally gets: for an enemy they would be curses

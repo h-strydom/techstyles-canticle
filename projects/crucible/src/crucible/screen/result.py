@@ -14,7 +14,7 @@ from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.save import Save
 from crucible.report_numbers import KILLER
 from crucible.screen.board import art
-from crucible.screen.values import Fallen, Match, Paid, RewardKind, Wins
+from crucible.screen.values import Fallen, Levels, Match, Paid, RewardKind, Wins
 from crucible.session import View
 
 KINDS: dict[str, RewardKind] = {
@@ -33,6 +33,23 @@ def wins(save: Save, prices: Prices) -> Wins:
     tip = f"Every {prices.wins_for_a_run} wins open one. Runs never expire."
     opened = save.run is not None or save.runs > 0 or bool(save.prizes) or save.won >= prices.wins_for_a_run
     return Wins(save.wins, prices.wins_for_a_run, said, tip, save.runs, opened)
+
+
+def levels(save: Save, prices: Prices) -> Levels:
+    """Give Potential and Chaos as they are chosen, and say what each does and what opens more."""
+    potential, chaos = progress.levels(save, prices)
+    most = progress.chaos_max(save, prices)
+    opens = ", ".join(f"{count} on {name.title()}" for name, count in prices.potential_opens.items() if count)
+    return Levels(
+        potential,
+        save.potential_max,
+        "Stronger enemies, a stronger ally and better rewards. "
+        + f"A win at your highest, which is {save.potential_max}, opens more: {opens}.",
+        chaos,
+        most,
+        "More can come for everyone and for you, and each computer player can turn out far stronger or weaker. "
+        + f"Every {prices.chaos_every} Potential opens one, the next at {(most + 1) * prices.chaos_every}.",
+    )
 
 
 def counted(mark: int, won: bool, said: View) -> progress.Result:

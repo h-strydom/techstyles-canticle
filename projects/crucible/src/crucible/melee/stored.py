@@ -35,6 +35,8 @@ class StoredRolled(TypedDict):
     boons: list[StoredChosen]
     goal: NotRequired[str]  # a save from before the goals has none
     dials: NotRequired[list[list[str]]]  # nor one from before the themes any
+    chaos: NotRequired[int]  # nor one from before Chaos these two
+    ally_gifts: NotRequired[list[StoredChosen]]
 
 
 def chosen(raw: list[StoredChosen]) -> tuple[Chosen, ...]:
@@ -58,4 +60,6 @@ def rolled(raw: StoredRolled) -> Rolled:
         boons=chosen(raw["boons"]),
         goal=GOALS[raw.get("goal", CONQUER.id)].id,
         dials=tuple((str(name), str(value)) for name, value in raw.get("dials", [])),
+        chaos=int(raw.get("chaos", 0)),
+        ally_gifts=chosen(raw.get("ally_gifts", [])),
     )

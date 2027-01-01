@@ -47,6 +47,10 @@ def build_screens() -> bool:
     return packed() or subprocess.run(["uv", "run", "pages"], cwd=start.results_folder(), check=False).returncode == 0
 
 
+def _version() -> str:
+    return release.packed_name() if packed() else logbook.version(start.results_folder())
+
+
 def _open(profile: Path | None, sample: Path | None, *, trial: bool) -> int:
     if trial:
         window.show_trial(profile)
@@ -55,7 +59,7 @@ def _open(profile: Path | None, sample: Path | None, *, trial: bool) -> int:
         window.say("The screens could not be built. The console says why.")
         return 2
     try:
-        desk = start.desk(profile, data_folder.find(), sample)
+        desk = start.desk(profile, data_folder.find(), sample, _version())
     except (BadDataError, OSError, ValueError, KeyError) as error:
         logbook.failure("cannot read its data", error)
         window.say(f"Crucible cannot read {sample or 'its own data'}: {error}")
@@ -73,8 +77,7 @@ def run() -> int:
     """Start the log of this start, then the program."""
     words = tuple(sys.argv[1:])
     if "--self-test" not in words:
-        named = release.packed_name() if packed() else logbook.version(start.results_folder())
-        _ = logbook.start("crucible", logs_folder(), named, words=words)
+        _ = logbook.start("crucible", logs_folder(), _version(), words=words)
         logbook.event("folders", data=data_folder.find(), packed=packed())
     code = main()
     logbook.event("exit", code=code)

@@ -90,6 +90,8 @@ type SaveCalls = Omit<
       | "roll"
       | "back"
       | "difficulty"
+      | "levels"
+      | "recalculate"
       | "play"
       | "match"
       | "pretend"

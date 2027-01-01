@@ -1,4 +1,4 @@
-/* Grand Melee: four places left and right of the map, and at the right the goal, the pay, you and the buttons.
+/* Grand Melee: four places left and right of the map, and at the right the goal, the pay, the levels and the buttons.
    One grid holds all of it, so that every row and every column shares its edges. */
 @import "../tokens.css";
 
@@ -38,7 +38,7 @@
 }
 .seat-4,
 .seat-5,
-.side-own {
+.side-levels {
   grid-row: 3;
 }
 .seat-6,
@@ -48,21 +48,25 @@
 }
 .side-goal,
 .side-pay,
-.side-own,
+.side-levels,
 .melee-actions {
   grid-column: 4;
 }
 .side-goal .card,
 .side-pay .card,
-.side-own .card {
+.side-levels .card {
   height: 100%;
   overflow: hidden;
 }
 .card-end {
   margin-top: auto;
 }
-.side-own .card-end {
-  display: grid;
+.side-levels .card {
+  justify-content: space-between;
+}
+.level-name {
+  cursor: help;
+  font-weight: bold;
 }
 .melee-map {
   display: flex;

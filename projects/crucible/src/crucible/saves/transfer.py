@@ -151,9 +151,11 @@ def _battle(rolled: Rolled) -> bool:
     """Say whether a roll could have made this. Only a Global may have points below 0: it helps the player."""
     return (
         0 <= rolled.potential <= MAX_POTENTIAL
+        and 0 <= rolled.chaos <= MAX_POTENTIAL
         and len(rolled.enemies) <= MAX_ENEMIES
         and all(_modifiers(each.curses, 0) for each in rolled.enemies)
         and _modifiers(rolled.boons, 0)
+        and _modifiers(rolled.ally_gifts, 0)
         and _modifiers(rolled.globals, -MAX_POINTS)
     )
 
@@ -168,6 +170,8 @@ def _possible(save: Save) -> bool:
     cards = (*run.cards, *run.picks) if run else ()
     return (
         0 <= save.potential_max <= MAX_POTENTIAL
+        and 0 <= (save.potential or 0) <= MAX_POTENTIAL
+        and 0 <= save.chaos <= MAX_POTENTIAL
         and all(map(_battle, battles))
         and _modifiers(cards, 0)
         and (run is None or 0 <= run.extra_boons <= MAX_UPGRADE_LEVEL)

@@ -60,7 +60,7 @@ def test_the_save_keeps_the_goal(tmp_path: Path) -> None:
     assert save_file.read(tmp_path / "save.json").save == held
 
 
-@pytest.mark.parametrize(("played", "opens"), [("easiest", 0), ("hard", 1), ("", 1)])
+@pytest.mark.parametrize(("played", "opens"), [("easiest", 0), ("hard", 2), ("", 2)])
 def test_the_pay_follows_the_difficulty_that_was_played(played: str, opens: int) -> None:
     held = progress.start(Save(rolls=1, current=battle(difficulty="hard")))
     after, rewards = progress.settle(held, progress.Result(held.mark, True, difficulty=played), PRICES)

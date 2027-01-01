@@ -2,7 +2,7 @@
 import type { ReactNode } from "react";
 import { Hint } from "interface";
 import { EmptyPlace, MapPicture, Modifier, PlaceCard, RollSign, Strip } from "../parts/index.ts";
-import type { Screen, Seat } from "../values.ts";
+import type { Modifier as Given, Screen, Seat } from "../values.ts";
 import { civArt, mapArt, rollArt } from "./art.ts";
 
 /* The places row by row, left then right. Yours is the lowest on the left, and your ally sits above you. */
@@ -14,22 +14,22 @@ const ENEMIES = [0, 1, 2, 3, ALLY, 5, 7] as const;
 /* A place has room for three modifiers. Of more, two are shown and the others are counted. */
 const ROOM = 3;
 
-function Curses({ seat }: { seat: Seat }): ReactNode {
-  const all = seat.curses;
+/* What only this player gets: curses for you on an enemy, boons on you and your ally. */
+function Gets({ all, kind }: { all: readonly Given[]; kind: "boon" | "curse" }): ReactNode {
   if (all.length === 0) {
-    return <p className="quiet-words">No curse</p>;
+    return <p className="quiet-words">{`No ${kind}`}</p>;
   }
   const shown = all.length > ROOM ? all.slice(0, ROOM - 1) : all;
   const rest = all.slice(shown.length);
-  const more = `${rest.length} more curses`;
+  const more = `${rest.length} more ${kind}s`;
   return (
     <>
-      {shown.map((curse) => (
-        <Modifier key={curse.name} kind="curse" name={curse.name} text={curse.text} />
+      {shown.map((each) => (
+        <Modifier key={each.name} kind={kind} name={each.name} text={each.text} />
       ))}
       {rest.length === 0 ? null : (
         <Hint
-          tip={{ title: more, lines: rest.map((curse) => `${curse.name}: ${curse.text}`) }}
+          tip={{ title: more, lines: rest.map((each) => `${each.name}: ${each.text}`) }}
           label={more}
           className="place-more"
         >
@@ -43,19 +43,23 @@ function Curses({ seat }: { seat: Seat }): ReactNode {
 function Enemy({ seat }: { seat: Seat }): ReactNode {
   return (
     <PlaceCard name={seat.civ} note={seat.ally ? "Your ally" : "Enemy"} art={civArt(seat.art)}>
-      {seat.ally ? null : <Curses seat={seat} />}
+      <Gets all={seat.curses} kind={seat.ally ? "boon" : "curse"} />
     </PlaceCard>
   );
 }
 
-function You({ screen }: { screen: Screen }): ReactNode {
-  const boons = screen.board?.boons ?? [];
+/* A click on your civilisation changes it. What goes into battle with it is said on hover. */
+function You({ screen, onChange }: { screen: Screen; onChange: () => void }): ReactNode {
+  const { name, art, unit, pieces, items, change, lock } = screen.own;
+  const lines = [unit === "" ? "" : `Unique unit: ${unit}`, pieces, items, lock].filter((line) => line !== "");
+  const head = {
+    tip: { title: change ? "Change your civilisation" : name, lines },
+    off: !change || lock !== "",
+    onPick: onChange,
+  };
   return (
-    <PlaceCard name={screen.own.name} note="You" art={civArt(screen.own.art)} mine={true}>
-      {boons.length === 0 ? <p className="quiet-words">No boon</p> : null}
-      {boons.map((boon) => (
-        <Modifier key={boon.name} kind="boon" name={boon.name} text={boon.text} />
-      ))}
+    <PlaceCard name={name} note="You" art={civArt(art)} mine={true} head={head}>
+      <Gets all={screen.board?.boons ?? []} kind="boon" />
     </PlaceCard>
   );
 }
@@ -68,13 +72,13 @@ function seated(seats: readonly Seat[]): Map<number, Seat> {
   return ally === undefined ? taken : taken.set(ALLY, ally);
 }
 
-export function Places({ screen }: { screen: Screen }): ReactNode {
+export function Places({ screen, onChange }: { screen: Screen; onChange: () => void }): ReactNode {
   const taken = seated(screen.board?.seats ?? []);
   return PLACES.map((place) => {
     const seat = taken.get(place);
     return (
       <div key={place} className={`seat seat-${place}`}>
-        {place === YOURS ? <You screen={screen} /> : null}
+        {place === YOURS ? <You screen={screen} onChange={onChange} /> : null}
         {place !== YOURS && seat !== undefined ? <Enemy seat={seat} /> : null}
         {place !== YOURS && seat === undefined ? <EmptyPlace /> : null}
       </div>

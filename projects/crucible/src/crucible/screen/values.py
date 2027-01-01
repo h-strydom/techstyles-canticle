@@ -130,6 +130,18 @@ class Entry:
 
 
 @dataclass(frozen=True)
+class Levels:
+    """The Potential and the Chaos that are chosen, the highest of each that is open, and what opens more."""
+
+    potential: int
+    potential_max: int
+    potential_tip: str
+    chaos: int
+    chaos_max: int
+    chaos_tip: str
+
+
+@dataclass(frozen=True)
 class Screen:
     """All that the Grand Melee shows. Without a board, `empty` says why."""
 
@@ -139,6 +151,8 @@ class Screen:
     difficulty: int
     wins: Wins | None  # nothing while the runs have no page
     own: Own
+    levels: Levels
+    recalculate: bool  # whether to ask for it: this version is new to the save, and nothing is out
     board: Board | None
     empty: str
     can_bring_back: bool

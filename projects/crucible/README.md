@@ -19,13 +19,14 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | What | How |
 |---|---|
 | Roll | Free, as often as wanted. The roll before can be brought back. From two to eight players, with one of three ways to take sides. The player may say how many play |
-| Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Potential gives the enemies more points for Curses, one step at a time and without a limit |
+| Modifiers | A Global is for everyone, a Boon for you, a Curse for one enemy. Each computer player has points for what it gets, more with each step of Potential and without a limit: an enemy for Curses, the ally for the same as help, at half as much again. Each step of Chaos lets one more Global and one more Boon come, and moves the points of each computer player further up or down |
 | Worth | The difficulty's factor, times the points of the enemies and of hard Globals, made smaller by Boons, easy Globals and an ally. The strongest enemy counts in full, each further one more if they hold together and less if they also fight each other |
 | Before the battle | What a fallen enemy can pay, and how often each comes as a bar. No figure, and no size of the pay |
 | Fallen enemy | Pays one draw: Glory, shards of his civilization or an item, at 50, 40 and 10 in weight, and 2 more for an item with each step of Potential. The amount is his share of the worth of the battle. No time goes into it |
 | Win | Every enemy fell, and two draws come on top, one of them surely shards or an item, at 85 and 15 in weight. They are as large as if the strongest enemy had been alone. After 3 wins in a row without an item, the next brings one. Crowns come from finished runs only |
 | Loss | What the enemies paid who fell while you still stood, whoever brought them down. Nothing where none fell, so giving up at once pays nothing |
-| Potential | A win on Moderate or above, at the highest step that is open, opens the next |
+| Potential and Chaos | A win at the highest Potential that is open opens more: 1 on Moderate, 2 on Hard, 3 on Hardest, 4 on Extreme. Every 5 open one step of Chaos. The player chooses both at the table, up to what is open; another choice keeps the map and the players ([decision 0080](../../standards/decisions/0080-crucible-the-player-chooses-potential-and-chaos.md)) |
+| Recalculate | Asked once for each new version, for now. All that was bought is given back, the feats and achievements that hold are paid, and battles, items and Potential stay (`recalculate.py`) |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
 The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: each enemy, goal and modifier with the match that has shown it. To see what the rules do with made-up data:

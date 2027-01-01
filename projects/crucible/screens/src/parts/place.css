@@ -20,6 +20,7 @@
   border: var(--line-strong) dashed var(--edge-soft);
 }
 .place header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -27,7 +28,16 @@
   border-bottom: var(--line) solid var(--edge);
 }
 .place header > div {
+  flex: 1;
   min-width: 0;
+}
+/* It lies over the head. */
+.choice.place-head {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
 }
 .place header h3 {
   overflow: hidden;

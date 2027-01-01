@@ -196,7 +196,7 @@ test("your civilisation's places open on the grid of all civilisations, and a sh
   await until(() => document.querySelector(".yc-civbox")?.textContent.includes("Goths") === true);
   // What is changed there does not become the civilisation that goes into battle.
   await press(button("Grand Melee"));
-  await until(() => document.querySelector(".melee")?.textContent.includes("Your Britons") === true);
+  await until(() => document.querySelector(".place.mine h3")?.textContent.includes("Britons") === true);
 });
 
 test("History lists the finished battles, and the table is where it was left", async () => {

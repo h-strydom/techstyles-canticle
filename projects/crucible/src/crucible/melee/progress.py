@@ -32,17 +32,48 @@ class Result:
     players: tuple[Tally, ...] = ()
 
 
+def chaos_max(save: Save, prices: Prices) -> int:
+    """Give the highest Chaos that is open."""
+    return save.potential_max // prices.chaos_every
+
+
+def levels(save: Save, prices: Prices) -> tuple[int, int]:
+    """Give the Potential and the Chaos that the player has chosen."""
+    top = save.potential_max
+    return top if save.potential is None else min(save.potential, top), min(save.chaos, chaos_max(save, prices))
+
+
+def set_levels(save: Save, pool: Pool, prices: Prices, potential: int, chaos: int) -> Save:
+    """Choose Potential and Chaos, and give the battle that is shown what they make of it.
+
+    The highest Potential is chosen as such, so that a win that opens more moves it along.
+
+    Raises:
+        ValueError: one of them is not open yet.
+    """
+    if not (0 <= potential <= save.potential_max and 0 <= chaos <= chaos_max(save, prices)):
+        raise ValueError(f"Potential {potential} with Chaos {chaos} is not open yet.")
+    save = replace(save, potential=None if potential == save.potential_max else potential, chaos=chaos)
+    old = save.current
+    if old is None:
+        return save
+    setup = Setup(old.seed, old.difficulty, potential, old.number, chaos=chaos)
+    return replace(save, current=roll(pool, prices, setup))
+
+
 def roll_next(save: Save, pool: Pool, prices: Prices, setup: Setup) -> Save:
     """Roll a new battle, free and as often as wanted. The one before is kept.
 
     Raises:
-        ValueError: this Potential is not open yet.
+        ValueError: this Potential or Chaos is not open yet.
         NothingToOfferError: the pool has no civilization for an enemy, or is test data.
     """
     if pool.test:
         raise NothingToOfferError("Test data was not seen in the game.")
     if not 0 <= setup.potential <= save.potential_max:
         raise ValueError(f"Potential {setup.potential} is not open yet.")
+    if setup.chaos > chaos_max(save, prices):
+        raise ValueError(f"Chaos {setup.chaos} is not open yet.")
     found = roll(pool, prices, replace(setup, number=save.rolls + 1))
     return replace(save, rolls=save.rolls + 1, current=found, previous=save.current)
 
@@ -147,8 +178,8 @@ def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...]
     )
     found_item = any(each.item for each in rewards)
     wins = save.wins + result.won
-    hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
-    opens = result.won and hard_enough and battle.potential == save.potential_max
+    highest = result.won and battle.potential == save.potential_max
+    opens = prices.potential_opens[battle.difficulty] if highest else 0
     after = replace(
         paid_into(save, rewards),
         owned=owned,
