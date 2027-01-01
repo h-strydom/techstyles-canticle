@@ -1,5 +1,6 @@
 """Walls across the ways out of a clearing. Forest does the rest, as players wall a Black Forest."""
 
+import math
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -28,7 +29,7 @@ class Wall:
 
 
 def _away(seat: Seat, tile: Tile) -> float:
-    return ((tile[0] + 0.5 - seat.x) ** 2 + (tile[1] + 0.5 - seat.y) ** 2) ** 0.5
+    return math.dist((tile[0] + 0.5, tile[1] + 0.5), (seat.x, seat.y))
 
 
 def _groups(tiles: set[Tile]) -> Iterator[list[Tile]]:
