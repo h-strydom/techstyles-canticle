@@ -19,6 +19,7 @@ from run_rules import RULES, due
 from test_session import player_folder
 
 from crucible import window
+from crucible.achievements import held
 from crucible.melee import field_map, pool, save_file
 from crucible.melee.pool import Pool
 from crucible.melee.save import Save
@@ -124,7 +125,7 @@ def test_a_swapped_map_and_all_in_and_a_doubled_bonus_win_achievements(
     first = save.run_battles[0]
     assert (first.played_on, first.rolled.difficulty) == ("hardest", "hard")
     assert any(each.base == _BONUS for each in first.taken.swaps)
-    assert {"home_ground", "first_crown", "iron_crown"} <= set(save.achieved)
+    assert {"home_ground", "first_crown", "iron_crown"} <= {each.id for each in held.due(save)}
 
 
 @pytest.mark.parametrize(("art", "unedited"), [("", True), ("Paladin", False)])
@@ -140,14 +141,14 @@ def test_a_lost_art_is_an_edit_of_the_civilization(
     for _times in range(5):
         game.win("extreme")
 
-    assert ("true_colours" in game.save().achieved) is unedited
+    assert ("true_colours" in {each.id for each in held.due(game.save())}) is unedited
 
 
 def test_a_swap_of_an_achievement_comes_on_top_of_what_was_bought(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     others = Mixing(civ="Britons", main="Britons", unlocked=("Franks", "Goths", "Celts", "Mongols", "Vikings"))
-    game = Game(tmp_path, monkeypatch, 1, {"civ_bonuses": 1}, achieved=("patchwork",), mixing=others)
+    game = Game(tmp_path, monkeypatch, 1, {"civ_bonuses": 1}, accepted=("patchwork",), mixing=others)
 
     assert _bonuses_swapped(game) == 2  # the bought civ bonus and the earned one
 
@@ -187,7 +188,7 @@ def test_a_save_of_each_branch_opens_in_the_joined_program(
         assert (save.refunded, save.run.all_in, save.upgrades["second_thoughts"]) == (2, -1, 2)
         assert save.mixing.of("Britons").lost == "Paladin"
     else:
-        assert {"patchwork", "first_crown"} <= set(save.achieved)
+        assert save.accepted == ()  # what it had taken by itself is asked again
         assert (save.run.extra_boons, save.run_battles[0].played_on) == (1, "extreme")
 
 

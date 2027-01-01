@@ -42,7 +42,7 @@ def test_no_written_battle_puts_an_object_into_a_building(tmp_path: Path, monkey
     """The game closed with its crash window after a trigger had put a Relic into a Monastery (F-0060)."""
     shown = tuple(replace(each, seen="a match") for each in achievements())
     monkeypatch.setattr(held, "achievements", lambda: shown)
-    mine = glory.with_upgrades(Yours(), Save(achieved=tuple(each.id for each in shown)))
+    mine = glory.with_upgrades(Yours(), Save(accepted=tuple(each.id for each in shown)))
     effects: list[int] = []
 
     def look(scenario: Scenario, _: Field) -> None:

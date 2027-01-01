@@ -7,7 +7,6 @@ run. A lost battle ends a run that has no life left, and what was won before sta
 import random
 from dataclasses import replace
 
-from crucible.achievements.held import kept
 from crucible.battle import new_mark
 from crucible.melee import crown, field_map, items
 from crucible.melee.fought import Fought, Taken
@@ -189,7 +188,7 @@ def claim(save: Save, place: int, rules: Rules) -> Save:
     if not 0 <= place < len(save.prizes):
         return save
     rewards, owned = which(save, [Reward("item", 1, item=save.prizes[place], sure=True)], rules.items)
-    return kept(replace(paid_into(save, rewards), owned=owned, prizes=()))
+    return replace(paid_into(save, rewards), owned=owned, prizes=())
 
 
 ALL_IN_SPENT = -1  # All In was fought and lost, and the battle is still to be won
@@ -306,7 +305,7 @@ def settle(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]
         return save, []
     after, rewards = _settled(save, result, rules)
     fought = _record(run, result, rewards, rules)
-    return kept(replace(after, run_battles=(*after.run_battles, fought))), rewards
+    return replace(after, run_battles=(*after.run_battles, fought)), rewards
 
 
 def _settled(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Reward]]:

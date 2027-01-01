@@ -5,8 +5,8 @@ The level of each stands in `Save.upgrades` under its id. What a level opens is 
 civilizations in `complexity/allowed.py` and `mixing/have.py`, for a run in `run/data/run.json`, under the same ids.
 What it does in a battle stands in the data.
 
-One that works outside the battle only is sold as it is. Every other one is sold when `seen` names what proves it
-in the game. With made-up data all that a battle can be given is sold, to try the page.
+Every one is sold but those that say `why_not` (decision 0078). `seen` names what proves one in the game. With
+made-up data those are sold too for which there is nothing to use them on yet, to try the page.
 """
 
 import json
@@ -151,7 +151,7 @@ def for_sale(upgrade: Upgrade, usable: Usable, *, sample: bool = False) -> bool:
     """Say whether it is sold."""
     if upgrade.why_not:
         return False
-    return sample or (bool(upgrade.outside or upgrade.seen) and usable.has(upgrade.needs))
+    return sample or usable.has(upgrade.needs)
 
 
 def offered(save: Save, usable: Usable, *, sample: bool = False) -> tuple[Upgrade, ...]:

@@ -26,6 +26,13 @@ from scenarios.library import Scenario
 IN_BATTLE = [each.id for each in achievements() if each.buff.effects or each.buff.upgrades]
 
 
+PATCHWORK = next(each for each in achievements() if each.id == "patchwork")
+
+
+def waiting(save: Save) -> set[str]:
+    return {each.id for each in held.due(save)}
+
+
 def finish(save: Save) -> Save:
     while save.run:
         save = won(save)
@@ -38,7 +45,7 @@ def test_a_run_that_the_deal_made_can_win_home_ground() -> None:
         assert save.run
         maps = [field_map.spec(each).archetype for each in save.run.battles]
         if max(map(maps.count, maps)) >= 3:
-            assert "home_ground" in finish(save).achieved
+            assert "home_ground" in waiting(finish(save))
             return
     pytest.fail("No deal gives a map three times.")
 
@@ -50,8 +57,8 @@ def test_the_own_pieces_in_a_higher_version_are_no_swaps() -> None:
 
     higher = tuple(Swapped(key, key, "high") for key in "abc")
     others = tuple(Swapped(key, f"other {key}", "normal") for key in "abc")
-    assert not met("patchwork", cleared(*higher))
-    assert met("patchwork", cleared(*others))
+    assert not met(PATCHWORK, cleared(*higher))
+    assert met(PATCHWORK, cleared(*others))
 
 
 def written(mine: Yours, folder: Path) -> list[object]:
@@ -70,20 +77,14 @@ def written(mine: Yours, folder: Path) -> list[object]:
 
 
 @pytest.mark.parametrize("name", IN_BATTLE)
-def test_every_buff_of_a_battle_is_in_the_scenario_that_is_written(
-    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    shown = tuple(replace(each, seen="a match") for each in achievements())
-    monkeypatch.setattr(held, "achievements", lambda: shown)
+def test_every_buff_of_a_battle_is_in_the_scenario_that_is_written(name: str, tmp_path: Path) -> None:
     plain = written(glory.with_upgrades(Yours(), Save()), tmp_path)
-    buffed = written(glory.with_upgrades(Yours(), Save(achieved=(name,))), tmp_path)
+    buffed = written(glory.with_upgrades(Yours(), Save(accepted=(name,))), tmp_path)
     assert buffed != plain
 
 
-def test_what_no_command_does_reaches_a_battle_of_a_run(monkeypatch: pytest.MonkeyPatch) -> None:
-    shown = tuple(replace(each, seen="a match") for each in achievements())
-    monkeypatch.setattr(held, "achievements", lambda: shown)
-    save = replace(opened(), achieved=("against_the_world",))
+def test_what_no_command_does_reaches_a_battle_of_a_run() -> None:
+    save = replace(opened(), accepted=("against_the_world",))
     _, mine, _ = progress.as_played(progress.play(save, RULES), RULES)
     assert "relic_monk" in {each.do for each in mine.effects}
 
@@ -98,8 +99,8 @@ def test_a_run_won_lower_before_its_battles_were_kept_finishes_no_higher() -> No
     save = progress.set_difficulty(opened(), "extreme")
     save = won(last_battle(save, easiest="moderate", started=False))
     assert save.runs_finished == 1
-    assert "iron_crown" not in save.achieved
-    assert "true_colours" not in save.achieved
+    assert "iron_crown" not in waiting(save)
+    assert "true_colours" not in waiting(save)
 
 
 def test_an_all_in_battle_counts_as_hard_as_it_was_played() -> None:
@@ -110,4 +111,4 @@ def test_an_all_in_battle_counts_as_hard_as_it_was_played() -> None:
     numbers = Tally({"buildings_lost": 0})
     result = Result(save.run.mark, won=True, difficulty="extreme", report=1, players=(numbers,))
     after, _ = progress.settle(save, result, RULES)
-    assert "untouchable" in {each.id for each in held.held(after, frozenset({"buildings_lost"}))}
+    assert "untouchable" in {each.id for each in held.due(after, frozenset({"buildings_lost"}))}

@@ -1,34 +1,40 @@
 /* The achievements, in four tiers side by side. */
 import type { ReactNode } from "react";
-import { Hint } from "interface";
+import { Choice } from "interface";
 import type { GoalCard } from "../values.ts";
 import { goalArt } from "./art.ts";
 import "./goals.css";
 
 const TIERS = ["Easy", "Medium", "Hard", "Extreme"];
 const EACH = 6;
-const UNSEEN = "A match must show this buff first";
 
-function Goal({ one }: { one: GoalCard }): ReactNode {
+interface GoalsProps {
+  goals: readonly GoalCard[];
+  claim: (goal: string) => void;
+}
+
+const stateOf = (one: GoalCard): string => (one.due ? " goal-due" : one.done ? " done" : "");
+
+/* One that was met is lit until a click anywhere on it takes its buff. */
+function Goal({ one, claim }: { one: GoalCard; claim: GoalsProps["claim"] }): ReactNode {
   const art = goalArt(one.art);
   return (
-    <li className={`goal tier-${one.tier}${one.done ? " done" : ""}`}>
+    <li className={`goal tier-${one.tier}${stateOf(one)}`}>
       {art === undefined ? <span /> : <img src={art} alt="" />}
       <b>{one.name}</b>
       <span className="goal-text">{one.text}</span>
-      {one.waits ? (
-        <Hint tip={{ title: UNSEEN }} label={`${one.buff}. ${UNSEEN}`} className="goal-buff">
-          {one.buff}
-        </Hint>
-      ) : (
-        <span className="goal-buff">{one.buff}</span>
-      )}
-      <span className="goal-done">{one.done ? "Done" : ""}</span>
+      <span className="goal-buff">{one.buff}</span>
+      <span className="goal-done">{one.due ? "Claim" : one.done ? "Done" : ""}</span>
+      {one.due ? (
+        <Choice look="goal-claim" label={`Claim ${one.name}`} onPick={() => claim(one.id)}>
+          {null}
+        </Choice>
+      ) : null}
     </li>
   );
 }
 
-export function Goals({ goals }: { goals: readonly GoalCard[] }): ReactNode {
+export function Goals({ goals, claim }: GoalsProps): ReactNode {
   const tiers = TIERS.map((_, at) => goals.filter((one) => one.tier === at));
   return (
     <>
@@ -43,7 +49,11 @@ export function Goals({ goals }: { goals: readonly GoalCard[] }): ReactNode {
       <ul className="goals">
         {Array.from({ length: EACH * TIERS.length }, (_, at) => {
           const one = tiers[at % TIERS.length]?.[Math.floor(at / TIERS.length)];
-          return one === undefined ? <li key={at} className="no-goal" /> : <Goal key={one.name} one={one} />;
+          return one === undefined ? (
+            <li key={at} className="no-goal" />
+          ) : (
+            <Goal key={one.id} one={one} claim={claim} />
+          );
         })}
       </ul>
     </>

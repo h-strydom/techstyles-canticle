@@ -46,4 +46,4 @@ class Save(Record):
     runs_started: int = 0  # Crucible runs, which `runs` cannot tell: it holds those that wait
     runs_finished: int = 0  # of them, those that were won to the end
     run_battles: tuple[Fought, ...] = ()  # of the Crucible; the feats and History read `battles` alone
-    achieved: tuple[str, ...] = ()  # achievements that were met
+    accepted: tuple[str, ...] = ()  # achievements that were met and that the player took

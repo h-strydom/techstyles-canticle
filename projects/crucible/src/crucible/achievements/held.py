@@ -1,4 +1,4 @@
-"""Which achievements a save has. Once met it stays, whatever later changes in the list."""
+"""Which achievements a save has. One that was met waits until the player accepts it, and from then on it stays."""
 
 from collections.abc import Sequence
 from dataclasses import replace
@@ -14,15 +14,18 @@ def usable(one: Achievement, seen: frozenset[str] = BOOK.seen) -> bool:
     return seen.issuperset(one.needs)
 
 
-def held(
-    save: Save, seen: frozenset[str] = BOOK.seen, every: Sequence[Achievement] | None = None
-) -> tuple[Achievement, ...]:
-    """Give the achievements of a save, in the order of the data."""
-    every = achievements() if every is None else every
-    return tuple(one for one in every if one.id in save.achieved or (usable(one, seen) and met(one.id, save)))
+def held(save: Save, every: Sequence[Achievement] | None = None) -> tuple[Achievement, ...]:
+    """Give the achievements that the player has accepted, in the order of the data. They alone give their buff."""
+    return tuple(one for one in (achievements() if every is None else every) if one.id in save.accepted)
 
 
-def kept(save: Save) -> Save:
-    """Write into the save what was met, after a result."""
-    new = tuple(one.id for one in held(save) if one.id not in save.achieved)
-    return replace(save, achieved=(*save.achieved, *new)) if new else save
+def due(save: Save, seen: frozenset[str] = BOOK.seen) -> tuple[Achievement, ...]:
+    """Give the achievements that were met and wait to be accepted."""
+    return tuple(one for one in achievements() if one.id not in save.accepted and usable(one, seen) and met(one, save))
+
+
+def accept(save: Save, name: str) -> Save:
+    """Take the buff of an achievement that waits. Without one, the save stays as it is."""
+    if name not in {one.id for one in due(save)}:
+        return save
+    return replace(save, accepted=(*save.accepted, name))

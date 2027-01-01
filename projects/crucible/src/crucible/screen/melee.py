@@ -9,6 +9,7 @@ from typing import final
 
 import logbook
 from crucible import melee_log
+from crucible.achievements.held import due
 from crucible.civs.origins import origins
 from crucible.feats.pay import waiting
 from crucible.melee import crown, field_map, glory, items, progress, save_file
@@ -228,17 +229,17 @@ class Melee:
     def glory(self) -> Glory:
         """Give the Glory Store of this save."""
         with self._lock:
-            return store.glory_store(self._save, sample=self._sample)
+            return store.glory_store(self._save)
 
     def buy(self, upgrade: str) -> Glory:
         """Buy the next level of an upgrade, or say why not."""
         with self._lock:
             said = ""
             try:
-                self._keep(glory.buy(self._save, upgrade, sample=self._sample))
+                self._keep(glory.buy(self._save, upgrade))
             except RefusedError as error:
                 said = str(error)
-            return store.glory_store(self._save, self._unwritten or said, sample=self._sample)
+            return store.glory_store(self._save, self._unwritten or said)
 
     def crowns(self) -> CrownShop:
         """Give the Crown Shop of this save."""
@@ -328,7 +329,11 @@ class Melee:
             empty="" if found else self._empty,
             can_bring_back=self._save.previous is not None,
             menu=tuple(
-                Entry(name, name not in self._save.opened, waiting(self._save) if name == FEATS else 0)
+                Entry(
+                    name,
+                    name not in self._save.opened,
+                    waiting(self._save) + len(due(self._save)) if name == FEATS else 0,
+                )
                 for name in entries(self._save, self._usable(), sample=self._sample)
             ),
             fought=len(self._save.battles),

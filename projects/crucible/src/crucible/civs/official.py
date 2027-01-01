@@ -63,6 +63,7 @@ PLAYER_RESOURCES = {
     "wood": 1,
     "stone": 2,
     "gold": 3,
+    "population_room": 4,
     "population_cap": 32,
     "farm_food": 36,
     "relic_gold_rate": 191,

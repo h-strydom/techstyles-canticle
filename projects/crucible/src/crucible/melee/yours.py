@@ -27,6 +27,7 @@ class Yours:
     builds: tuple[str, ...] = ()
     wild: tuple[str, ...] = ()
     effects: tuple[Effect, ...] = ()  # of the items that are worn
+    for_allies: tuple[Effect, ...] = ()  # what your allies get, and not you
     lost: str = ""  # the Lost Art
     team_taken: tuple[Command, ...] = ()  # those of `commands` that take your own team bonus from your allies
 

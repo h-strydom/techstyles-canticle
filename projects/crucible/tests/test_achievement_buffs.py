@@ -1,14 +1,14 @@
-"""What the achievements of a save give: in a battle once a match has shown it, in the menus at once."""
+"""What the accepted achievements of a save give, in a battle and in the menus."""
 
 from dataclasses import replace
 from pathlib import Path
 
-import pytest
 from feat_battles import fought, save_of
 from melee_battles import PRICES, battle
 from run_rules import RULES, due, won
 from test_melee_save import played
 
+from crucible.achievements import held
 from crucible.achievements.book import achievements
 from crucible.achievements.buffs import bonus
 from crucible.civs.load import load
@@ -22,42 +22,23 @@ from crucible.run import progress as run_progress
 from crucible.saves import transfer
 from crucible.screen.store import glory_store
 
-PROVEN = tuple(replace(each, seen="a match") for each in achievements())
-
-
-def nothing(_: str) -> bool:
-    return False
-
-
-def everything(_: str) -> bool:
-    return True
-
 
 def with_achieved(*names: str) -> Save:
-    return Save(achieved=names)
+    return Save(accepted=names)
 
 
-def test_nothing_is_given_in_a_battle_that_no_match_has_shown() -> None:
-    save = with_achieved("two_fronts", "untouchable")
-    unseen = tuple(replace(each, seen="") for each in achievements())
-    found = bonus(save, nothing, every=unseen)
-    assert (found.upgrades, found.effects) == ({}, ())
-    assert bonus(save, everything, every=unseen).upgrades == {"flock": 1}  # proven with the upgrade that it goes into
-    assert bonus(save, nothing, every=PROVEN).effects
-
-
-def test_what_acts_in_the_menus_needs_no_match() -> None:
-    found = bonus(with_achieved("true_colours", "three_banners", "patchwork"), nothing)
+def test_some_act_in_the_menus() -> None:
+    found = bonus(with_achieved("true_colours", "three_banners", "patchwork"))
     assert (found.boons, found.crowns, found.swaps) == (1, 1, 1)
 
 
 def test_two_that_go_into_one_upgrade_add_up() -> None:
-    found = bonus(with_achieved("untouched", "unbroken"), everything)
+    found = bonus(with_achieved("untouched", "unbroken"))
     assert found.upgrades == {"granary": 250}
 
 
 def test_every_buff_of_a_battle_can_be_written_for_the_game() -> None:
-    every = bonus(with_achieved(*(each.id for each in achievements())), everything, every=PROVEN)
+    every = bonus(with_achieved(*(each.id for each in achievements())))
     assert [command for each in every.effects for command in commands(load(), each)]
     assert set(every.upgrades) <= set(glory.upgrades())
     for name, more in every.upgrades.items():
@@ -73,11 +54,9 @@ def test_an_upgrade_of_a_buff_reaches_the_battle_and_the_value_the_store_shows()
     assert str(food.base + food.total(1) + 50) in food.said(1, 50)
 
 
-def test_the_store_and_the_battle_count_a_buff_of_a_proven_upgrade(monkeypatch: pytest.MonkeyPatch) -> None:
-    proven = {name: replace(each, seen="a match") for name, each in glory.upgrades().items()}
-    monkeypatch.setattr(glory, "upgrades", lambda: proven)
+def test_the_store_and_the_battle_count_a_buff() -> None:
     plain = Save(purse={"glory": 0}, upgrades={"granary": 1})
-    more = replace(plain, achieved=("untouched",))
+    more = replace(plain, accepted=("untouched",))
     values = [next(u for u in glory_store(each).upgrades if u.id == "granary").now for each in (plain, more)]
     assert values[0] != values[1]
     assert len(glory.with_upgrades(Yours(), more).commands) >= len(glory.with_upgrades(Yours(), plain).commands)
@@ -91,12 +70,13 @@ def test_a_piece_swap_more_opens_one_civilisation_bonus() -> None:
     assert "bonus" in after.places - before.places
 
 
-def test_a_result_writes_what_it_met_into_the_save() -> None:
+def test_a_result_gives_no_buff_before_it_is_accepted() -> None:
     save, result = played(replace(Save(), mixing=Mixing()))
     assert save.playing
     once, _ = progress.settle(save, result, PRICES)
     two = len(save.playing.enemies) >= 2
-    assert ("two_fronts" in once.achieved) == two
+    assert once.accepted == ()
+    assert ("two_fronts" in {each.id for each in held.due(once)}) == two
 
 
 def test_the_battles_of_a_run_are_kept_apart_and_its_last_is_marked() -> None:
@@ -107,12 +87,12 @@ def test_the_battles_of_a_run_are_kept_apart_and_its_last_is_marked() -> None:
     assert [each.cleared for each in save.run_battles] == [False] * (len(save.run_battles) - 1) + [True]
     assert len({each.run for each in save.run_battles}) == 1
     assert all(each.taken.civ and each.taken.map for each in save.run_battles)
-    assert "first_crown" in save.achieved
+    assert "first_crown" in {each.id for each in held.due(save)}
 
 
 def test_a_finished_run_pays_the_crown_more_and_offers_the_boon_more() -> None:
     plain = run_progress.open_run(due(), RULES, 1)
-    more = run_progress.open_run(replace(due(), achieved=("true_colours", "three_banners")), RULES, 1)
+    more = run_progress.open_run(replace(due(), accepted=("true_colours", "three_banners")), RULES, 1)
     first, second = won(plain), won(more)
     assert first.run
     assert second.run
@@ -134,7 +114,7 @@ def won_cards(save: Save) -> tuple[object, ...]:
 
 
 def test_what_was_kept_stays_in_the_file_and_through_an_export(tmp_path: Path) -> None:
-    save = replace(save_of(fought(rolled=battle(enemies=2))), achieved=("two_fronts",))
+    save = replace(save_of(fought(rolled=battle(enemies=2))), accepted=("two_fronts",))
     save = replace(save, run_battles=(replace(save.battles[0], run=4, cleared=True),))
     save_file.write(save, tmp_path / "save")
     assert save_file.read(tmp_path / "save").save == save

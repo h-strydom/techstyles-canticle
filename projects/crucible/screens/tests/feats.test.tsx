@@ -30,14 +30,15 @@ const PAGE: FeatsPage = {
   achievements: [],
 };
 
-const goal = (name: string, tier: number, done = false): GoalCard => ({
+const goal = (name: string, tier: number, done = false, due = false): GoalCard => ({
+  id: name,
   name,
   art: "",
   tier,
   text: `${name} text`,
   buff: "+1 thing",
   done,
-  waits: false,
+  due,
 });
 
 const screen = (feats: boolean): Screen => ({
@@ -177,19 +178,32 @@ test("the achievements stand in four tiers, each in its own column", async () =>
   expect(document.querySelector(".feat-total")?.textContent).toBe("1 of 3 done");
 });
 
-test("a done achievement whose buff no match has shown says so only on its buff", async () => {
-  const achievements = [{ ...goal("Waiting", 0, true), waits: true }, goal("Plain", 0, true)];
-  const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
+test("an achievement that was met is lit until a click accepts it", async () => {
+  const claimed: string[] = [];
+  const page = (due: boolean): FeatsPage => ({ ...PAGE, achievements: [goal("Met", 0, !due, due), goal("Plain", 0)] });
+  const door = {
+    ...doorWith(true),
+    feats: async (): Promise<FeatsPage> => page(true),
+    claim: async (one: string): Promise<FeatsPage> => {
+      claimed.push(one);
+      return page(false);
+    },
+  };
   await act(async () => root.render(<App door={door} />));
   await press(button("Continue"));
   await until(entry);
   await press(button("Feats"));
   await until(() => cards().length > 0);
-  await press(button("Achievements"));
-  const places = [...document.querySelectorAll(".goals > li")];
-  expect(places[0]?.querySelector(".goal-done")?.textContent).toBe(places[4]?.querySelector(".goal-done")?.textContent);
-  expect(places[0]?.querySelector('[role="tooltip"]')).not.toBeNull();
-  expect(places[4]?.querySelector('[role="tooltip"]')).toBeNull();
+  await press(
+    [...document.querySelectorAll<HTMLButtonElement>("button")].find((each) =>
+      each.textContent.startsWith("Achievements"),
+    ) ?? button("none"),
+  );
+  expect(document.querySelectorAll(".goal-due")).toHaveLength(1);
+  await press(document.querySelector<HTMLButtonElement>(".goal-claim") ?? button("none"));
+  await until(() => document.querySelector(".goal-due") === null);
+  expect(claimed).toEqual(["Met"]);
+  expect(document.querySelector(".goals .done")?.textContent).toContain("Done");
 });
 
 test("your civilisation on the table names what you wear", async () => {

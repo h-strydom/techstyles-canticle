@@ -2,13 +2,11 @@
 the achievements.
 """
 
-from crucible.achievements.book import Achievement, achievements
-from crucible.achievements.buffs import given
-from crucible.achievements.held import held, usable
+from crucible.achievements.book import achievements
+from crucible.achievements.held import due, held, usable
 from crucible.feats.book import BOOK, Book
 from crucible.feats.counts import civ_wins
 from crucible.feats.pay import Standing, standing
-from crucible.melee import glory
 from crucible.melee.save import Save
 from crucible.screen.board import art
 from crucible.screen.values import FeatCard, FeatsPage, GoalCard
@@ -42,22 +40,13 @@ def _card(found: Standing, book: Book) -> FeatCard:
     )
 
 
-def _proven(upgrade: str) -> bool:
-    return bool(glory.upgrades()[upgrade].seen)
-
-
-def _goal(one: Achievement, done: bool) -> GoalCard:
-    acts = bool(one.buff.upgrades or one.buff.effects)
-    waits = done and acts and not given(one, _proven)
-    return GoalCard(one.name, one.art, one.tier, one.text, one.says, done, waits)
-
-
 def _goals(save: Save, seen: frozenset[str]) -> tuple[GoalCard, ...]:
     """Give the achievements that are done, and those that can be worked on."""
-    mine = {one.id for one in held(save, seen)}
+    mine = {one.id for one in held(save)}
+    wait = {one.id for one in due(save, seen)}
     runs = _open("runs_started", save)
     return tuple(
-        _goal(one, one.id in mine)
+        GoalCard(one.id, one.name, one.art, one.tier, one.text, one.says, one.id in mine, one.id in wait)
         for one in achievements()
         if one.id in mine or (usable(one, seen) and (runs or not one.run))
     )

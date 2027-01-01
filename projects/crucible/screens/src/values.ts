@@ -312,13 +312,14 @@ const isFeatCard = record({
 export type FeatCard = Checked<typeof isFeatCard>;
 
 const isGoalCard = record({
+  id: text,
   name: text,
   art: text,
   tier: count,
   text: text,
   buff: text,
   done: flag,
-  waits: flag,
+  due: flag,
 });
 export type GoalCard = Checked<typeof isGoalCard>;
 

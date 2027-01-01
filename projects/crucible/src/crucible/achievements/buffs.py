@@ -1,13 +1,12 @@
 """What the achievements of a save give, all together."""
 
 from collections import Counter
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 
 from crucible.achievements.book import Achievement
 from crucible.achievements.held import held
 from crucible.civs.model import Effect
-from crucible.feats.book import BOOK
 from crucible.melee.save import Save
 
 
@@ -22,28 +21,14 @@ class Bonus:
     swaps: int = 0
 
 
-def given(one: Achievement, proven: Callable[[str], bool]) -> bool:
-    """Say whether a battle gets what it gives: a match has shown it, or the upgrade that it goes into.
-
-    Nothing is given in a battle that no match has shown. `proven` says whether an upgrade of the store was.
-    """
-    return bool(one.seen) or (bool(one.buff.upgrades) and all(map(proven, one.buff.upgrades)))
-
-
-def bonus(
-    save: Save,
-    proven: Callable[[str], bool],
-    seen: frozenset[str] = BOOK.seen,
-    every: Sequence[Achievement] | None = None,
-) -> Bonus:
-    """Add up what the save has earned."""
-    mine = held(save, seen, every)
+def bonus(save: Save, every: Sequence[Achievement] | None = None) -> Bonus:
+    """Add up what the achievements give that the player has accepted."""
+    mine = held(save, every)
     upgrades: Counter[str] = Counter()
     effects: list[Effect] = []
     for one in mine:
-        if given(one, proven):
-            upgrades.update(one.buff.upgrades)
-            effects += one.buff.effects
+        upgrades.update(one.buff.upgrades)
+        effects += one.buff.effects
     return Bonus(
         dict(upgrades),
         tuple(effects),

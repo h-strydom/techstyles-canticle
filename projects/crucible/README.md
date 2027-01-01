@@ -85,8 +85,8 @@ The feats are in `src/crucible/feats/`, the page in `screens/src/feats/` (`scree
 | Paid | With a click on its card, once (`pay.claim`). Until then the card is lit, and the menu counts it. The save keeps the steps that were paid, so one put into the list later can be claimed too. `pay.earned` names what one result reached, for the dialog at its end, and `pay.standing` how each feat stands |
 | The list | `data/feats.json`. The numbers are guesses. No step pays under 5 Glory, and a first is a step only where it is an event. A feat added later counts what was done before, and can be claimed at once |
 | Page | In the menu once a battle has a result: the feats, a tab by civilisation, and the achievements in four tiers. A feat of runs comes with the first run, one of items with the first item. Pictures are in `borrowed/game-art/feats/`, `modes/`, `signs/`, `store/` and `boons/` |
-| Achievement | A goal on the kept battles, run battles included, met once: `src/crucible/achievements/`, the list in its `data/achievements.json`. One that asks for a number or a run that cannot be had yet is not shown |
-| Its buff | In a battle only once a match has shown it (`seen`, or that of the store upgrade it goes into). The store shows the value with it. A boon more, a Crown more and a piece swap more act in the menus alone |
+| Achievement | A goal on the kept battles, run battles included, met once and then accepted with a click, as a feat is: `src/crucible/achievements/`, the list in its `data/achievements.json`. Only battles of its row's difficulty or a harder one count: any, Moderate, Hard, Extreme (`conditions.LEAST`, [decision 0078](../../standards/decisions/0078-crucible-every-upgrade-is-sold-and-achievements-are-accepted.md)). One that asks for a number or a run that cannot be had yet is not shown |
+| Its buff | From the click on. In a battle only once a match has shown it (`seen`, or that of the store upgrade it goes into). The store shows the value with it. A boon more, a Crown more and a piece swap more act in the menus alone |
 | Monk with a Relic | `relic_monk.py`: the script creates him beside your first finished Monastery (F-0064). A trigger that puts a Relic inside closed the game (F-0060) |
 | Short matches | `python -m crucible.number_match` shows numbers that achievements count, `python -m crucible.buff_match` measures the buffs that wait, both without a move of the player. What they showed: `proofs/numbers-20261231.json`, `proofs/buffs-20261231.json` |
 
@@ -128,11 +128,11 @@ and yield in `melee/data/prices.json`, to be tuned while playing.
 
 **Glory Store.** The owner's 40 upgrades, their values and prices are in `melee/data/glory_store.json`; rules in `melee/glory.py`. `values` says what each level gives in all, on top of `base`; an endless upgrade adds `then` for each level past them, and one with a mastery ends and can be mastered once. Prices are first guesses.
 
-**For sale is what a battle can give and what was seen in the game.** `seen` on an upgrade, and on its mastery, names the finding that proves it. A real save is offered only those; with sample data the store sells all that can be given. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
+**For sale is all that a battle can give**, seen in the game or not ([decision 0078](../../standards/decisions/0078-crucible-every-upgrade-is-sold-and-achievements-are-accepted.md)). `seen` on an upgrade, and on its mastery, names the finding that proves it. Set `seen` to the finding's number once a match below has shown it; the packing refuses a number that names no finding.
 
 Each kind of effect has its end over everything that gives it, modifiers and pieces too (`give/data/caps.json`): population 100 to 500 (the 100 is the player's alone: computer players start with 200, as in the original), a discount to 80% for a player and 90% for a computer (Outposts may be free), the time of a building to a quarter, and faster traders to half again (a placeholder), who works faster counted in. Ages, training and research may reach instant. The script of a battle is cut to these (`give/caps.py`); what the game itself gives a civilisation is not counted.
 
-**Cannot be given yet**, each with its reason in the data (`why_not`): Lodgings, Tithes, Plunder, Diplomat, Shared Lore, War College, Rich Lands, Deep Soil, Known Lands and Healers, and the masteries of Trade Winds. The buildings of First Foundations and Village Smithy, and the boar of Wild Game, are put on the map, not given by the script.
+**What the script of a battle cannot say by itself** has a module of its own: Tithes and Plunder with their masteries (`income.py`, rules that the scenario runs), Known Lands (`explored.py`, map revealers for three seconds) and Shared Lore (`lore.py`, team bonuses drawn from the seed). An upgrade with `allies` goes to the allies and not to you. The buildings of First Foundations and Village Smithy, and the boar of Wild Game, are put on the map, not given by the script.
 
 ### Proving the Glory Store
 
@@ -179,7 +179,7 @@ With one Villager, a House (25 seconds), a Barracks (50) and a Castle (200) go u
 
 ## The Crown Shop
 
-The owner's 27 upgrades, their levels and prices are in `melee/data/crown_shop.json`; rules in `melee/crown.py`, the page in `screens/src/store/crowns.tsx`. Crowns come from finished runs only. An upgrade that works outside the battle is sold as soon as there is something for it to work on. Every other one waits for `seen`, and Old Soldiers cannot be given (`why_not`). Unique Techs has five levels, and the last two cost as much as the third.
+The owner's 27 upgrades, their levels and prices are in `melee/data/crown_shop.json`; rules in `melee/crown.py`, the page in `screens/src/store/crowns.tsx`. Crowns come from finished runs only. An upgrade that works outside the battle is sold as soon as there is something for it to work on. Every other one is sold too, seen or not, but Old Soldiers, which cannot be given (`why_not`): only the script of a computer player could make an ally stronger. Unique Techs has five levels, and the last two cost as much as the third.
 
 To look at one in the game, `crucible-look` takes `--crown ID:LEVEL`, `--civ`, `--swap OWN=PIECE`, `--add PIECE`, `--twice OWN` and `--lost TECH`.
 
@@ -256,7 +256,7 @@ After a change of a rule, a piece, its effects or a correction: `uv run python -
 
 ## Maps
 
-Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. A roll takes one of them with dials of its own.
+Crucible writes its own maps, in `src/crucible/maps/`. There are three kinds for 2 to 8 players: Arabia, Golden Pit and Black Forest. A roll takes one of them with dials of its own. In Black Forest allies share one large opening (`maps/sides.py`), and tunnels lead only from side to side: between two teams the dial counts all of them.
 
 The table's map card shows an icon for each thing that rolled, with a medal for its level and the words on hover. Which picture, medal and words each dial has is in [`map_signs.json`](src/crucible/screen/data/map_signs.json); a value that it does not name shows under the words of its dial.
 

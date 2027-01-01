@@ -12,7 +12,7 @@ from xs_checker import judged
 
 from crucible.civs import load as civs
 from crucible.give import elite
-from crucible.give.commands import commands
+from crucible.give.commands import RAISE, commands
 from crucible.give.model import Change
 from crucible.goals import GOALS
 from crucible.king import KingBonus
@@ -98,4 +98,5 @@ def test_every_size_and_goal_gets_one_sound_script_of_everything(players: int, g
     )
     once = "\n".join(re.findall(r"void crucibleGive1Age\d+Part\d+\(\) \{(.*?)\n\}", said, re.DOTALL))
     given = re.findall(r"xsEffectAmount\((\w+), (\d+), ([^,]+), [-\d.]+, 1(?:, \d+)?\);", once)
-    assert given == [(each.effect, str(each.target), each.what) for each in changes]
+    # What is raised to a value first is set as every other resource is.
+    assert given == [(each.effect.replace(RAISE, "cModResource"), str(each.target), each.what) for each in changes]

@@ -45,7 +45,7 @@ function total(found: FeatsPage, tab: keyof FeatsPage): string {
 function tabsOf(found: FeatsPage): { id: keyof FeatsPage; name: string; waiting: number }[] {
   const shown = found.achievements.length === 0 ? TABS.slice(0, 2) : TABS;
   return shown.map(({ id, name }) => {
-    const waiting = id === "achievements" ? 0 : found[id].filter((one) => one.due).length;
+    const waiting = found[id].filter((one) => one.due).length;
     return { id, name, waiting };
   });
 }
@@ -68,7 +68,7 @@ function Lists({ found, claim }: { found: FeatsPage; claim: (feat: string) => vo
         }}
       />
       {tab === "achievements" ? (
-        <Goals goals={found.achievements} />
+        <Goals goals={found.achievements} claim={claim} />
       ) : (
         <>
           <Grid cards={found[tab]} page={page} claim={claim} />

@@ -7,7 +7,7 @@ order of them.
 
 from crucible.melee import crown
 from crucible.melee.glory import level as glory_level
-from crucible.melee.glory import offered, upgrades
+from crucible.melee.glory import upgrades
 from crucible.melee.save import Save
 from crucible.mixing.have import owned
 
@@ -22,13 +22,12 @@ def entries(save: Save, usable: crown.Usable | None = None, *, sample: bool = Fa
     shards = bool(save.mixing.unlocked) or any(name.startswith(("shards:", "region:")) for name in save.purse)
     crowns = "crowns" in save.purse or any(crown.level(save, each) for each in crown.upgrades())
     shop = crowns and bool(crown.offered(save, usable or crown.Usable(), sample=sample))
-    glory_shop = glory and bool(offered(save, sample=sample))
     there = {
         YOUR_CIVS: sample or len(owned(save.mixing)) > 1,
         ITEMS: bool(save.owned),
-        STORE: shards or glory_shop or shop,
+        STORE: shards or glory or shop,
         CIVILISATIONS: shards,
-        GLORY: glory_shop,
+        GLORY: glory,
         CROWNS: shop,
         FEATS: bool(save.battles),
         HISTORY: bool(save.battles),
