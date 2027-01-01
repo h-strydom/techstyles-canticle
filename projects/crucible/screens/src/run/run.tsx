@@ -125,8 +125,16 @@ function Go({ page, run }: { page: RunPage; run: Run }): ReactNode {
   );
 }
 
-export function RunScreen({ door, prepare }: { door: RunDoor; prepare: () => void }): ReactNode {
-  const run = useRun(door);
+interface RunProps {
+  door: RunDoor;
+  prepare: () => void;
+  onPaid?: () => void;
+}
+
+const nothing = (): void => undefined;
+
+export function RunScreen({ door, prepare, onPaid = nothing }: RunProps): ReactNode {
+  const run = useRun(door, onPaid);
   const [chosen, setChosen] = useState<number | null>(null);
   const { page } = run;
   if (page === null) {

@@ -5,6 +5,7 @@
   border-bottom: var(--line-frame) solid var(--chosen);
 }
 .tabs button {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -22,6 +23,11 @@
 }
 .tabs span {
   text-box: trim-both cap alphabetic;
+}
+/* At the end of the tab, so that the name stays where it is when nothing waits. */
+.tabs .badge {
+  position: absolute;
+  right: var(--space-2);
 }
 .tabs button:hover {
   background: var(--raised);

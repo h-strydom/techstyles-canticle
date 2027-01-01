@@ -26,7 +26,8 @@ export interface Run {
   close: () => void;
 }
 
-export function useRun(door: RunDoor): Run {
+/** `paid` is called after something was paid, which the menu may have to show. */
+export function useRun(door: RunDoor, paid: () => void): Run {
   const [page, setPage] = useState<RunPage | null>(null);
   const [told, tell] = useState("");
   const fail = useCallback((error: unknown) => tell(error instanceof Error ? error.message : String(error)), []);
@@ -82,7 +83,7 @@ export function useRun(door: RunDoor): Run {
     dismiss: () => tell(""),
     difficulty: (at) => show(door.difficulty(at)),
     pick,
-    claim: (place) => show(door.claim(place)),
+    claim: (place) => show(door.claim(place).finally(paid)),
     crown: (action, choice) => show(door.crown(action, choice)),
     play: () => write(door.play),
     pretend: (outcome) => heard(door.pretend(outcome)),
@@ -93,7 +94,10 @@ export function useRun(door: RunDoor): Run {
       shut();
       // A paid battle is done with: the core lets go of it, and the page shows what follows.
       if (isPaid(match)) {
-        void door.seen().then(() => show(door.page()), fail);
+        void door.seen().then(() => {
+          show(door.page());
+          paid();
+        }, fail);
         return;
       }
       show(door.page());

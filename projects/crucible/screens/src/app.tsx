@@ -128,7 +128,7 @@ function Shown({ place, door, melee, open }: ShownProps): ReactNode {
   if (place === "crucible") {
     // What is made ready before a run: the items, or the civilisations while no item is owned.
     const ready = melee.screen?.menu.some((each) => each.id === "items") === true ? "items" : "civs";
-    return <RunScreen door={door.run} prepare={() => open(ready)} />;
+    return <RunScreen door={door.run} prepare={() => open(ready)} onPaid={melee.refresh} />;
   }
   return place === "civs" ? <YourCivsScreen door={door} /> : <Grand melee={melee} onChange={() => open("play")} />;
 }

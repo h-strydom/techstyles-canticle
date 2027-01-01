@@ -3,7 +3,7 @@
 import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { Badge } from "../src/index.ts";
+import { Badge, Tabs } from "../src/index.ts";
 
 let root: Root;
 beforeEach(() => {
@@ -23,4 +23,16 @@ test("a symbol is drawn, and a number is written and read out with its words", a
   expect(document.querySelector(".badge svg")).toBeNull();
   expect(document.querySelector(".badge [aria-hidden]")?.textContent).toBe("99+");
   expect(document.querySelector(".badge .unseen")?.textContent).toBe("120 things waiting");
+});
+
+test("a tab shows how many things in it wait, and nothing when none does", async () => {
+  const tabs = [
+    { id: "one", name: "One", waiting: 2 },
+    { id: "two", name: "Two" },
+  ];
+  await show(<Tabs label="Pages" tabs={tabs} open="one" onOpen={() => undefined} />);
+  const shown = [...document.querySelectorAll('[role="tab"]')].map(
+    (tab) => tab.querySelector(".badge [aria-hidden]")?.textContent,
+  );
+  expect(shown).toEqual(["2", undefined]);
 });

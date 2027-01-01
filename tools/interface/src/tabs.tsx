@@ -1,4 +1,5 @@
 import type { KeyboardEvent, ReactNode } from "react";
+import { Badge } from "./badge.tsx";
 import "./tabs.css";
 
 const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
@@ -12,7 +13,8 @@ export function Tabs<T extends string>({
   onOpen,
 }: {
   label: string;
-  tabs: readonly { id: T; name: string }[];
+  /** `waiting` is how many things in it ask for the player. */
+  tabs: readonly { id: T; name: string; waiting?: number }[];
   open: T;
   onOpen: (id: T) => void;
 }): ReactNode {
@@ -29,7 +31,7 @@ export function Tabs<T extends string>({
   };
   return (
     <div className="tabs" role="tablist" aria-label={label}>
-      {tabs.map(({ id, name }, at) => (
+      {tabs.map(({ id, name, waiting = 0 }, at) => (
         <button
           type="button"
           role="tab"
@@ -40,6 +42,7 @@ export function Tabs<T extends string>({
           onKeyDown={(event) => turn(event, at)}
         >
           <span>{name}</span>
+          {waiting === 0 ? null : <Badge sign={waiting} says={`${waiting} waiting`} />}
         </button>
       ))}
     </div>

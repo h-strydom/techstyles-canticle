@@ -42,11 +42,11 @@ function total(found: FeatsPage, tab: keyof FeatsPage): string {
 }
 
 /* A tab says how many of its feats wait for a click. */
-function tabsOf(found: FeatsPage): { id: keyof FeatsPage; name: string }[] {
+function tabsOf(found: FeatsPage): { id: keyof FeatsPage; name: string; waiting: number }[] {
   const shown = found.achievements.length === 0 ? TABS.slice(0, 2) : TABS;
   return shown.map(({ id, name }) => {
-    const due = id === "achievements" ? 0 : found[id].filter((one) => one.due).length;
-    return { id, name: due === 0 ? name : `${name} (${due})` };
+    const waiting = id === "achievements" ? 0 : found[id].filter((one) => one.due).length;
+    return { id, name, waiting };
   });
 }
 
