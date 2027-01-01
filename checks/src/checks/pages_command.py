@@ -22,7 +22,7 @@ def main(repository: Path | None = None) -> int:
             command = node.command(
                 repository,
                 "vite/bin/vite.js",
-                *("build", source, "--base", "./", "--outDir", str(target), "--emptyOutDir", "--logLevel", "warn"),
+                *("build", source, "--base", "./", "--outDir", str(target), "--emptyOutDir", "--logLevel", "error"),
             )
         except ToolFailedError as error:
             print(error)

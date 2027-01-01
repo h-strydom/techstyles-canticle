@@ -44,6 +44,7 @@ const int cCrucibleRoom = 32;  // the player attribute that adds to the limit
 // which he is gone, as a match showed. Game seconds for which an aim counts, so that a shot on its way still does.
 const int cKingAimFor = 2;
 const int cKingNobody = 9;  // in the trigger variable of a King for whom nobody is named
+const int cWriteEvery = 10;  // game seconds between two files of a running match. The app reads the same file.
 
 // teams: the app fills in this function.
 int crucibleTeam(int p = 1) {
@@ -53,6 +54,7 @@ int crucibleTeam(int p = 1) {
 int crucibleSecond = -1;
 int crucibleRelicsNoted = 0;
 float crucibleRelicsFound = 0.0;
+int crucibleWritten = -1;  // the second of the last file
 int crucibleIn = 0;
 int crucibleEndWrites = 0;
 int crucibleDefeats = 0;
@@ -525,6 +527,13 @@ void crucibleHold() {
         if ((held > 0.0) || (crucibleLeft > 0.0)) {
             crucibleLeft = held;
         }
+        // Your King is gone: what you still own is cleared, and counts as gone. One who leaves is out at once.
+        if (crucibleFell >= 0) {
+            int fell = xsArrayGetInt(crucibleFell, 1);
+            if ((xsTriggerVariable(0) > 0) && (fell >= 0) && (crucibleSecond > fell)) {
+                crucibleLeft = 0.0;
+            }
+        }
     }
 }
 
@@ -620,13 +629,23 @@ rule crucibleReport
         crucibleShares();
         crucibleRelics();
         if ((now != crucibleSecond) || (in != crucibleIn) || (defeats != crucibleDefeats)) {
+            bool news = false;
+            if ((in != crucibleIn) || (defeats != crucibleDefeats) || (crucibleWritten < 0)) {
+                news = true;
+            }
+            if (now - crucibleWritten >= cWriteEvery) {
+                news = true;
+            }
             crucibleSecond = now;
             crucibleIn = in;
             crucibleDefeats = defeats;
             crucibleNote();
             crucibleTally();
             crucibleMinute();
-            crucibleWrite();
+            if (news == true) {
+                crucibleWritten = now;
+                crucibleWrite();
+            }
         }
     } else {
         // When the match ends, all read as out, and the game time may read 0: the last second is kept. It stays -1

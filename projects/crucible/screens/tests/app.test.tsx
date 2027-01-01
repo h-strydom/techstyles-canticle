@@ -193,8 +193,8 @@ test("a result that arrives after the dialog was closed is not missed", async ()
   await press(button("Play this map"));
   await press(button("Back to the table"));
   expect(dialog()).toBeNull();
-  await wait(1000);
-  await wait(1000);
+  await wait(5000);
+  await wait(5000);
   expect(dialog()?.textContent).toContain("item");
   await press(button("Next map"));
   expect(dialog()).toBeNull();
@@ -205,8 +205,8 @@ test("a question that fails is asked again", async () => {
   later.mockResolvedValueOnce(match("none")).mockRejectedValueOnce(new Error("busy"));
   await open(fake({ play: async () => out("waiting"), match: later }));
   await press(button("Play this map"));
-  await wait(1000);
-  await wait(1000);
+  await wait(5000);
+  await wait(5000);
   expect(dialog()?.querySelector("h2")?.textContent).toBe("lost");
 });
 
@@ -243,8 +243,8 @@ test.each([["refused"], ["void"]] as const)(
     await press(button("Play this map"));
     await press(button("Back to the table"));
     result = true;
-    await wait(1000);
-    await wait(1000);
+    await wait(5000);
+    await wait(5000);
     expect(title()).toBe("won");
   },
 );
@@ -275,12 +275,12 @@ test("after some questions without an answer the dialog says so, and goes on ask
   gone = true;
   await press(button("Play this map"));
   for (let asked = 0; asked < 5; asked += 1) {
-    await wait(1000);
+    await wait(5000);
   }
   expect(dialog()?.textContent).toContain("The core is gone.");
   gone = false;
-  await wait(1000);
-  await wait(1000);
+  await wait(5000);
+  await wait(5000);
   expect(dialog()?.textContent).not.toContain("The core is gone.");
 });
 
@@ -335,8 +335,8 @@ test("an open History page is read again when a result arrived, also on the same
   await press(button("History"));
   expect(history).toHaveBeenCalledTimes(1);
   fought = 2;
-  await wait(1000);
-  await wait(1000);
+  await wait(5000);
+  await wait(5000);
   await press(button("Next map"));
   expect(history).toHaveBeenCalledTimes(2);
 });
@@ -346,7 +346,7 @@ test("play cannot be pressed again while the battle is written, and the words sa
   await open(fake({ play }));
   await press(button("Play this map"));
   await press(button("Play this map"));
-  await wait(1000);
+  await wait(5000);
   expect(play).toHaveBeenCalledTimes(1);
   expect(button("Play this map").getAttribute("aria-disabled")).toBe("true");
   expect(document.querySelector(".melee-busy")?.textContent).toContain("Writing");

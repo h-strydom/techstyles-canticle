@@ -91,6 +91,10 @@ class Battle:
         """Return what every player starts with."""
         return RESOURCES if self.woods else {**RESOURCES, "wood": WOOD_WITHOUT_TREES}
 
+    def everyone(self) -> tuple[int, ...]:
+        """Return the numbers of all players, you first."""
+        return tuple(range(YOU, YOU + len(self.players)))
+
     def enemies(self) -> tuple[int, ...]:
         """Return the numbers of the players who are not on your side."""
         return tuple(n for n, each in enumerate(self.players, start=YOU) if each.team != self.players[0].team)
@@ -101,7 +105,7 @@ class Battle:
         if self.short:
             field = _shortened(field)
         field = _with_stands(field, self.stands)
-        return _with_kings(field, self.enemies()) if self.goal == KING.id else field
+        return _with_kings(field, self.everyone()) if self.goal == KING.id else field
 
 
 def _shortened(field: Field) -> Field:

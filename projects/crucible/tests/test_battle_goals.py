@@ -66,12 +66,11 @@ def test_conquering_needs_no_trigger_of_ours(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("players", [THREE, WITH_ALLY], ids=["two enemies", "an ally and an enemy"])
-def test_an_enemy_is_out_when_his_king_dies(tmp_path: Path, players: tuple[Player, ...]) -> None:
+def test_everyone_has_a_king_and_is_out_when_he_dies(tmp_path: Path, players: tuple[Player, ...]) -> None:
     scenario = built(tmp_path, "king", players)
-    enemies = [n for n, each in enumerate(players, start=1) if each.team != 1]
-    assert sorted(outs(scenario)) == enemies
+    assert sorted(outs(scenario)) == list(range(1, len(players) + 1))
     for number, each in enumerate(players, start=1):
-        assert len(of_kind(scenario, number, KING)) == (number in enemies), each.civ
+        assert len(of_kind(scenario, number, KING)) == 1, each.civ
     for number, trigger in outs(scenario).items():
         assert [c.unit_object for c in trigger.conditions] == of_kind(scenario, number, KING)
 
