@@ -90,7 +90,7 @@ const never = (): Promise<never> => new Promise<never>(() => undefined);
 function fake(more: Partial<Door> = {}): Door {
   const screen = async (): Promise<Screen> => SCREEN;
   const none = async (): Promise<Match> => match("none");
-  const calls = { screen, roll: screen, back: screen, difficulty: screen };
+  const calls = { screen, roll: screen, back: screen, difficulty: screen, levels: screen, recalculate: screen };
   return {
     ...saveCalls(),
     history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
