@@ -1,8 +1,8 @@
 """The goal of a battle as triggers, and the words of it in the game.
 
-An enemy who loses what the goal names is out: he counts as defeated, and a moment later everything of his is taken
-away, again and again, because units step out of a building that falls. The game's own conquest then ends the match.
-Relics and Wonders do not count in conquest.
+A player who loses what the goal names is out. For the King that is everyone, you too, and else every enemy. He counts
+as defeated, and a moment later everything of his is taken away, again and again, because units step out of a building
+that falls. The game's own conquest then ends the match. Relics and Wonders do not count in conquest.
 """
 
 from collections.abc import Mapping
@@ -27,7 +27,7 @@ def add(scenario: Scenario, battle: Battle, kings: Mapping[int, int], towns: Map
     new_line(scenario, words)
     if goal not in (KING, RAZE):
         return
-    for player in battle.enemies():
+    for player in battle.everyone() if goal is KING else battle.enemies():
         trigger = new_trigger(scenario, f"Crucible: player {player} is out")
         if goal is KING:
             _ = trigger.new_condition.destroy_object(unit_object=kings[player])

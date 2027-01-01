@@ -52,3 +52,15 @@ def test_who_leaves_without_a_defeat_is_gone_from_then_on() -> None:
     match.second(300)
     players = tuple((team, int(n != 1), int(n == 3), match.fell(n)) for n, team in enumerate((1, 1, 2), start=1))
     assert report.read(written(1, 300, 0, players), 1).defeated == (False,)
+
+
+def test_you_have_nothing_left_once_your_king_has_fallen_and_you_are_cleared() -> None:
+    match = Match((1, 2, 3))
+    match.holds(900.0)
+    match.second(50)
+    match.is_out(1)
+    match.second(51)
+    assert match.left() > 0  # one who leaves is called defeated too, and is out at once
+    match.second(52)
+    match.second(53)
+    assert match.left() == 0
