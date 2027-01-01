@@ -6,6 +6,7 @@ import re
 from dataclasses import replace
 
 import pytest
+from forest_ways import openings, tunnels
 
 from crucible.field import DECORATION, GATES, WALLS, Field, Kind
 from crucible.maps import make, seats
@@ -166,6 +167,21 @@ def _open_stretches(field: Field) -> int:
 def test_black_forest_has_as_many_ways_as_the_dial_says(ways: str) -> None:
     for seed in range(4):
         assert _open_stretches(make.make(_spec(seed, "black-forest", ways=ways))) == int(ways)
+
+
+@pytest.mark.parametrize("ways", list(WAYS.choices))
+@pytest.mark.parametrize("teams", [(1, 2, 2, 2), (1, 1, 2, 2)])
+def test_allies_in_black_forest_share_one_opening_and_tunnels_lead_from_side_to_side(
+    teams: tuple[int, ...], ways: str
+) -> None:
+    """Every two neighbours had tunnels of their own, allies too."""
+    for start in ("open", "stone"):
+        field = make.make(make.Spec(5, "black-forest", teams, {"ways": ways, "start": start}))
+        assert len(openings(field)) == 2
+        assert tunnels(field) == int(ways)
+        gates = [t.player for t in field.things if t.kind in GATES]
+        # A tunnel has a gate at each end, and two that meet near a clearing share one.
+        assert (len(gates) <= 2 * int(ways) and len(gates) >= 2) if start == "stone" else not gates
 
 
 def test_teammates_start_beside_each_other() -> None:

@@ -16,6 +16,7 @@ from crucible.maps.land import draw, outskirts
 from crucible.maps.land.levels import feature_of
 from crucible.maps.rim import Rim
 from crucible.maps.seats import SIZES, seats
+from crucible.maps.sides import sides
 
 TRIES = 20
 NO_ROOM = "there was no room for all objects"
@@ -53,23 +54,23 @@ def _dials(spec: Spec) -> dict[str, str]:
     return dials
 
 
-def _towns(canvas: Canvas, archetype: Archetype, wall: str, mines: str) -> None:
-    """Put every town down, with a ring of walls where `wall` names one and the map has no passages to close."""
-    ring = walls.Shape.of(canvas.random)
+def _towns(canvas: Canvas, archetype: Archetype, dials: Mapping[str, str]) -> None:
+    """Put every town down, with a ring of walls where the dial names one and the map has no passages to close."""
+    ring, wall = walls.Shape.of(canvas.random), dials["start"]
     for seat in canvas.seats:
         town.put(canvas, seat)
         if wall != "open" and not archetype.closed:
             walls.build(canvas, seat, wall, ring)
     if archetype.closed:
-        _ = terrain.pockets(canvas, mines)
+        _ = terrain.pockets(canvas, dials["mines"], int(dials["ways"]))
 
 
 def _woods(canvas: Canvas, archetype: Archetype, wall: str, *, woods: bool) -> None:
     """Grow the forests, and close the passages between them where the map is closed and `wall` names a wall."""
     terrain.forests(canvas, archetype, woods=woods)
     if wall != "open" and archetype.closed:
-        for seat in canvas.seats:
-            chokes.build(canvas, seat, wall)
+        for side in sides(canvas.seats):
+            chokes.build(canvas, side, wall)
 
 
 def attempt(spec: Spec, number: int) -> Field:
@@ -89,8 +90,8 @@ def attempt(spec: Spec, number: int) -> Field:
     if archetype.rim:
         canvas.rim = Rim.of(rng, size, canvas.seats)
     if archetype.closed:
-        terrain.close(canvas, walled=False, ways=int(dials["ways"]))
-    _towns(canvas, archetype, dials["start"], dials["mines"])
+        terrain.close(canvas, walled=False, ways=int(dials["ways"]), joined=True)
+    _towns(canvas, archetype, dials)
     wanted = start.groups(dials, pond=ponds.size(rng, dials["ponds"]), woods=spec.woods, closed=archetype.closed)
     reach = terrain.CLEARING - 4 if archetype.closed else 28.0
     ringed = dials["start"] != "open" and not archetype.closed

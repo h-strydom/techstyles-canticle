@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass, replace
 
-from crucible.achievements.held import kept
 from crucible.battle import new_mark
 from crucible.field import YOU
 from crucible.melee import items
@@ -165,4 +164,4 @@ def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...]
         wins=wins % prices.wins_for_a_run,
         runs=save.runs + wins // prices.wins_for_a_run,
     )
-    return kept(after), rewards
+    return after, rewards

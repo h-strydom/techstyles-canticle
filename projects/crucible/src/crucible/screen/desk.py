@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
+from crucible.achievements.held import accept
 from crucible.feats import pay
 from crucible.melee.save import Save
 from crucible.mixing.model import FIRST, Mixing
@@ -92,9 +93,9 @@ class Desk:
             return feats.page(self.table().kept())
 
     def claim(self, feat: str) -> FeatsPage:
-        """Pay what waits for this feat, and give the page."""
+        """Pay what waits for this feat, or accept this achievement, and give the page."""
         with self._lock:
-            save, _ = self.table().change(lambda save: pay.claim(save, feat))
+            save, _ = self.table().change(lambda save: pay.claim(accept(save, feat), feat))
             return feats.page(save)
 
     def _save(self, name: str) -> tuple[Save | None, str]:

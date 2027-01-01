@@ -27,15 +27,16 @@ test("a battle of a run that is won is marked as won", async () => {
 
 test("an achievement without a picture keeps its place and its words", async () => {
   const goal: GoalCard = {
+    id: "odd",
     name: "Odd",
     art: "nothing/here",
     tier: 0,
     text: "Do it",
     buff: "+1",
     done: false,
-    waits: false,
+    due: false,
   };
-  await show(<Goals goals={[goal]} />);
+  await show(<Goals goals={[goal]} claim={() => undefined} />);
   expect(document.body.textContent).toContain("Do it");
   expect(document.querySelector(".goals img")).toBeNull();
 });

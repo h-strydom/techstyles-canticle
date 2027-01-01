@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime
 
+from crucible.achievements.held import due
 from crucible.feats.pay import earned
 from crucible.field import YOU
 from crucible.melee import items, progress
@@ -144,11 +145,13 @@ def _kings(before: Save, after: Save) -> tuple[str, ...]:
 
 
 def feats_said(before: Save, after: Save) -> tuple[str, ...]:
-    """Give each feat that this result reached a line of its own."""
-    return tuple(
+    """Give each feat and achievement that this result reached a line of its own."""
+    feats = (
         f"{each.feat.name}: {each.feat.says(each.need)}. {each.pay.amount} {_named(each.pay)} to claim under Feats."
         for each in earned(before, after)
     )
+    was = due(before)
+    return (*feats, *(f"{one.name}: {one.text}. Claim it under Feats." for one in due(after) if one not in was))
 
 
 def split(enemies: Sequence[Enemy], rewards: Sequence[Reward]) -> tuple[tuple[Fallen, ...], tuple[Paid, ...]]:

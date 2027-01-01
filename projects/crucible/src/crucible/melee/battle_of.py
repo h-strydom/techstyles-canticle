@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 
+from crucible import lore
 from crucible.battle import Battle, Player
 from crucible.civs.load import Catalogue, load
 from crucible.civs.model import Effect
@@ -86,16 +87,17 @@ def battle_of(found: Rolled, pool: Pool, mark: int, mine: Yours | None = None, a
     spec = field_map.spec(found)
     everyone = _effects(catalogue, pool, found.globals)
     teams = iter(spec.teams[1:])
+    mine = mine or Yours()
     borrowed = ally_as.commands if ally_as else ()
-    ally = (Player(found.ally, next(teams), everyone, borrowed),) if found.ally else ()
+    ally = (Player(found.ally, next(teams), (*everyone, *mine.for_allies), borrowed),) if found.ally else ()
     enemies = tuple(
         Player(each.civ, next(teams), (*everyone, *_effects(catalogue, pool, each.curses))) for each in found.enemies
     )
-    mine = mine or Yours()
     held = tuple(sorted(found.boons, key=lambda each: each.id))  # the same Boons give the same, however they came
     boons = concrete(catalogue, _effects(catalogue, pool, held), mine.civ, castle_units(mine), found.seed)
     commands = _commands(mine, found.ally)
-    you = Player(mine.civ, 1, _one_way(catalogue, (*everyone, *boons, *mine.effects)), commands)
+    shared = lore.effects(catalogue, mine.effects, found.seed, mine.civ, found.ally)
+    you = Player(mine.civ, 1, _one_way(catalogue, (*everyone, *boons, *mine.effects, *shared)), commands)
     hunted = found.side is Side.APART and found.goal == KING.id
     return Battle(
         seed=found.seed,

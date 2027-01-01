@@ -4,21 +4,13 @@ import json
 from pathlib import Path
 from typing import cast
 
-import pytest
 from test_fought import fought
-from test_glory import seen
 from test_saves import desk_of
 
-from crucible.melee import glory, save_file
+from crucible.melee import save_file
 from crucible.melee.entries import CIVILISATIONS, CROWNS, GLORY, HISTORY, STORE, YOUR_CIVS, entries
 from crucible.melee.save import Save
 from crucible.mixing.model import Mixing
-
-
-@pytest.fixture(autouse=True)
-def _sold(monkeypatch: pytest.MonkeyPatch) -> None:
-    found = seen(glory.upgrades())
-    monkeypatch.setattr(glory, "upgrades", lambda: found)
 
 
 def test_a_new_save_has_no_further_entry() -> None:

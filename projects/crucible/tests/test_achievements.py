@@ -9,7 +9,7 @@ from melee_battles import battle, curse
 
 from crucible.achievements.book import achievements
 from crucible.achievements.conditions import NAMES, met
-from crucible.achievements.held import held, kept
+from crucible.achievements.held import accept, due, held
 from crucible.melee.fought import Fought, Swapped, Taken
 from crucible.melee.model import Chosen, Enemy, Rolled, Side
 from crucible.melee.save import Save
@@ -19,7 +19,7 @@ from crucible.report_numbers import KILLER
 EVERY = {each.id: each for each in achievements()}
 SEEN = frozenset(name for each in achievements() for name in each.needs)
 CURSED = Rolled(1, 7, "moderate", 0, Side.ALONE, (Enemy("Civ 0", (curse(), curse(), curse())),))
-REGICIDE = replace(battle(enemies=3), goal="king")
+REGICIDE = replace(battle(enemies=3, difficulty="hard"), goal="king")
 OWN_GOAL = replace(battle(), boons=(Chosen("open_gates", "Open Gates", 1, 30), Chosen("peoples_guard", "x", 1, 30)))
 
 
@@ -48,10 +48,10 @@ BATTLES: dict[str, tuple[Fought, Fought]] = {
     "curse_breaker": (fought(rolled=CURSED), fought(rolled=CURSED, defeated=(False,))),
     "late_to_the_feast": (fought({"age": 2}), fought({"age": 3})),
     "unbroken": (hard({"buildings_lost": 0}), fought({"buildings_lost": 0})),
-    "one_against_all": (fought(rolled=battle(enemies=7)), fought(rolled=battle(enemies=6))),
+    "one_against_all": (fought(rolled=battle(enemies=7, difficulty="hard")), fought(rolled=battle(enemies=7))),
     "against_the_odds": (fought(rolled=battle(enemies=3, difficulty="hard")), fought(rolled=battle(enemies=3))),
     "king_taker": (kings(1, 1, 1), kings(1, 1, 2)),
-    "silver_tongue": (fought({"conversions": 20}), fought({"conversions": 19})),
+    "silver_tongue": (hard({"conversions": 20}), hard({"conversions": 19})),
     "against_the_world": (
         fought(rolled=battle(enemies=7, difficulty="extreme")),
         fought(rolled=battle(enemies=7, difficulty="hardest")),
@@ -64,9 +64,10 @@ BATTLES: dict[str, tuple[Fought, Fought]] = {
 @pytest.mark.parametrize("name", BATTLES)
 def test_a_battle_meets_its_condition_or_not(name: str) -> None:
     meets, misses = BATTLES[name]
-    assert met(name, save_of(meets))
-    assert not met(name, save_of(misses))
-    assert met(name, Save(run_battles=(replace(meets, run=5),)))
+    one = EVERY[name]
+    assert met(one, save_of(meets))
+    assert not met(one, save_of(misses))
+    assert met(one, Save(run_battles=(replace(meets, run=5),)))
 
 
 def run_of(
@@ -112,18 +113,18 @@ RUNS: dict[str, tuple[Sequence[Fought], Sequence[Fought]]] = {
 @pytest.mark.parametrize("name", RUNS)
 def test_the_battles_of_runs_meet_what_asks_for_a_run(name: str) -> None:
     meets, misses = RUNS[name]
-    assert met(name, Save(run_battles=tuple(meets)))
-    assert not met(name, Save(run_battles=tuple(misses)))
+    assert met(EVERY[name], Save(run_battles=tuple(meets)))
+    assert not met(EVERY[name], Save(run_battles=tuple(misses)))
 
 
 @pytest.mark.parametrize("name", ["iron_crown", "true_colours", "patchwork"])
 def test_a_run_that_was_not_finished_counts_for_none_that_asks_to_finish(name: str) -> None:
-    assert not met(name, Save(run_battles=run_of(*MAPS, swaps=3 if name == "patchwork" else 0, cleared=False)))
+    assert not met(EVERY[name], Save(run_battles=run_of(*MAPS, swaps=3 if name == "patchwork" else 0, cleared=False)))
 
 
 def test_the_first_crown_is_a_finished_run() -> None:
-    assert not met("first_crown", Save())
-    assert met("first_crown", Save(runs_finished=1))
+    assert not met(EVERY["first_crown"], Save())
+    assert met(EVERY["first_crown"], Save(run_battles=run_of(*MAPS, difficulty="moderate")))
 
 
 def test_each_has_a_condition_and_there_are_six_in_each_tier() -> None:
@@ -133,18 +134,43 @@ def test_each_has_a_condition_and_there_are_six_in_each_tier() -> None:
 
 @pytest.mark.parametrize("name", [name for name, each in EVERY.items() if each.needs])
 def test_a_battle_that_told_no_number_meets_nothing_that_asks_for_one(name: str) -> None:
-    assert not met(name, save_of(fought(rolled=battle(difficulty="extreme"))))
-    assert not met(name, save_of(fought({}, rolled=battle(difficulty="extreme"))))
+    assert not met(EVERY[name], save_of(fought(rolled=battle(difficulty="extreme"))))
+    assert not met(EVERY[name], save_of(fought({}, rolled=battle(difficulty="extreme"))))
+
+
+def lowered(each: Fought, difficulty: str) -> Fought:
+    return replace(each, rolled=replace(each.rolled, difficulty=difficulty))
+
+
+@pytest.mark.parametrize("name", EVERY)
+def test_a_battle_against_easier_enemies_than_the_row_meets_nothing(name: str) -> None:
+    """Taking Kings from easy enemies won the King Taker."""
+    one = EVERY[name]
+    below = {1: "standard", 2: "moderate", 3: "hardest"}.get(one.tier)
+    if name == "first_crown":
+        meets: Sequence[Fought] = run_of(*MAPS)
+    else:
+        meets = RUNS[name][0] if name in RUNS else (replace(BATTLES[name][0], run=1),)
+    assert met(one, Save(run_battles=tuple(meets)))
+    if below:
+        assert not met(one, Save(run_battles=tuple(lowered(each, below) for each in meets)))
 
 
 def test_a_number_that_no_match_has_shown_is_not_used() -> None:
     save = save_of(fought({"buildings_lost": 0}))
-    assert "untouched" not in {each.id for each in held(save, frozenset())}
-    assert "untouched" in {each.id for each in held(save, SEEN)}
+    assert "untouched" not in {each.id for each in due(save, frozenset())}
+    assert "untouched" in {each.id for each in due(save, SEEN)}
 
 
-def test_what_was_met_once_stays() -> None:
-    once = kept(save_of(fought(rolled=battle(enemies=2))))
-    assert "two_fronts" in once.achieved
-    assert kept(once) == once
-    assert "two_fronts" in {each.id for each in held(replace(once, battles=()), frozenset())}
+def test_what_was_met_waits_until_it_is_accepted_and_then_stays() -> None:
+    save = save_of(fought(rolled=battle(enemies=2)))
+    assert "two_fronts" in {each.id for each in due(save)}
+    assert held(save) == ()
+    once = accept(save, "two_fronts")
+    assert [each.id for each in held(replace(once, battles=()))] == ["two_fronts"]
+    assert "two_fronts" not in {each.id for each in due(once)}
+    assert accept(once, "two_fronts") == once
+
+
+def test_what_was_not_met_cannot_be_accepted() -> None:
+    assert accept(Save(), "two_fronts") == Save()

@@ -11,6 +11,14 @@ import "./store.css";
 
 const emblem = (offer: Offer): ReactNode => <Emblem name={offer.card.name} art={civArt(offer.card.art)} />;
 
+/* The mark sits on the corner of the emblem, inside the tile. */
+const marked = (offer: Offer): ReactNode => (
+  <div className="emblem-marked">
+    {emblem(offer)}
+    {offer.ready ? <Badge sign="new" corner="top" says="Can be unlocked" /> : null}
+  </div>
+);
+
 function Figure({ name, number }: { name: ReactNode; number: number }): ReactNode {
   return (
     <>
@@ -83,13 +91,12 @@ function Grid({
           <Tile
             key={offer.card.name}
             name={offer.card.name}
-            picture={emblem(offer)}
+            picture={marked(offer)}
             picked={offer === picked}
             faded={!offer.owned && !offer.ready}
             onPick={() => pick(offer.card.name)}
           >
             <ShardBar toward={offer.toward} cost={shop.cost} ready={offer.ready} owned={offer.owned} />
-            {offer.ready ? <Badge sign="new" corner="top" says="Can be unlocked" /> : null}
           </Tile>
         ))}
       </Tiles>

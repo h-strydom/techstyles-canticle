@@ -69,11 +69,12 @@ def test_every_upgrade_has_its_picture_and_what_a_battle_is_given_can_be(upgrade
         assert why_not(CATALOGUE, level) == ""
 
 
-def test_a_real_save_is_sold_only_what_was_seen_or_works_outside_a_battle() -> None:
+def test_a_real_save_is_sold_all_that_there_is_something_to_use_on() -> None:
     offered = {each.id for each in crown.offered(rich(), crown.Usable())}
 
     assert {"lives", "swaps", "all_in", "second_thoughts", "bans"} <= offered
-    assert not {"dawn_of_an_age", "kindred_banners", "twice_blessed", "old_soldiers"} & offered
+    assert {"dawn_of_an_age", "two_hearths", "relic_hoard", "sharp_blades", "kindred_banners"} <= offered
+    assert "old_soldiers" not in offered  # no script can give it
     # Nothing can be swapped before a match has shown that a piece can be taken away.
     assert not {"civ_bonuses", "unique_techs", "team_bonus", "deep_pockets", "grand_design", "finer_pieces"} & offered
 

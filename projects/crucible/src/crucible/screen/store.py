@@ -63,12 +63,12 @@ def _spelled(*said: str) -> tuple[str, ...]:
     return tuple(line for word, line in notes if any(word in each for each in said))
 
 
-def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
+def _upgrade(save: Save, upgrade: glory.Upgrade) -> Upgrade:
     more = glory.earned(save).upgrades.get(upgrade.id, 0)
-    at, price = glory.level(save, upgrade), glory.cost(save, upgrade, sample=sample)
+    at, price = glory.level(save, upgrade), glory.cost(save, upgrade)
     lock = "" if price is not None and price <= save.purse.get("glory", 0) else "Not enough Glory"
     mastery = upgrade.mastery
-    if mastery and upgrade.id not in save.mastered and not glory.for_sale(mastery, sample=sample):
+    if mastery and upgrade.id not in save.mastered and not mastery.can_be_given:
         mastery = None
     return Upgrade(
         upgrade.id,
@@ -88,9 +88,9 @@ def _upgrade(save: Save, upgrade: glory.Upgrade, *, sample: bool) -> Upgrade:
     )
 
 
-def glory_store(save: Save, said: str = "", *, sample: bool = False) -> Glory:
+def glory_store(save: Save, said: str = "") -> Glory:
     """Give what the store offers, as the player has it. `said` is told to him once."""
-    offered = tuple(_upgrade(save, each, sample=sample) for each in glory.offered(save, sample=sample))
+    offered = tuple(_upgrade(save, each) for each in glory.offered(save))
     return Glory(offered, save.purse.get("glory", 0), said)
 
 

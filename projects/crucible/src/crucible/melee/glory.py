@@ -3,8 +3,8 @@ battle does for those that were bought. They go to the player alone.
 
 `values` says what each level gives in all, on top of `base`. An upgrade with `then` goes on past them, each level
 adding that much, up to the cap of its kind (`give/caps.py`). One without ends with its last value, and can then be
-mastered once. An upgrade, or its mastery, is for sale when the battle can give it and `seen` names what proves that
-in the game.
+mastered once. An upgrade, or its mastery, is for sale when the battle can give it (decision 0078). `seen` names what
+proves that in the game, and is missing where no match has shown it yet.
 """
 
 import json
@@ -55,7 +55,10 @@ class Mastery:
 
 @dataclass(frozen=True)
 class Upgrade:
-    """One upgrade. `gives` is what it does, without its number, and `builds` the building that each level adds."""
+    """One upgrade. `gives` is what it does, without its number, and `builds` the building that each level adds.
+
+    With `allies`, it and its mastery go to your allies and not to you.
+    """
 
     id: str
     name: str
@@ -71,6 +74,7 @@ class Upgrade:
     why_not: str = ""
     seen: str = ""
     mastery: Mastery | None = None
+    allies: bool = False
 
     @property
     def can_be_given(self) -> bool:
@@ -123,7 +127,7 @@ def _at(gives: Effect, total: int) -> Effect:
         return replace(gives, value=1 + total / 100)
     if gives.do == "techs_time":
         return replace(gives, value=1 / (1 + total / 100))
-    if gives.do == "times":
+    if gives.do in ("times", "player_times"):
         less = gives.stat == "train_time" or gives.stat.endswith("_cost")
         return replace(gives, value=1 + (-total if less else total) / 100)
     return replace(gives, value=total)
@@ -184,6 +188,7 @@ class _Upgrade(TypedDict):
     why_not: NotRequired[str]
     seen: NotRequired[str]
     mastery: NotRequired[_Mastery]
+    allies: NotRequired[bool]
 
 
 def _mastery(raw: _Mastery) -> Mastery:
@@ -216,6 +221,7 @@ def _upgrade(raw: _Upgrade) -> Upgrade:
         raw.get("why_not", ""),
         raw.get("seen", ""),
         _mastery(mastery) if mastery else None,
+        raw.get("allies", False),
     )
 
 
@@ -226,14 +232,9 @@ def upgrades() -> Mapping[str, Upgrade]:
     return {each["id"]: _upgrade(each) for each in raw["upgrades"]}
 
 
-def for_sale(part: Upgrade | Mastery, *, sample: bool = False) -> bool:
-    """Say whether it is sold. With made-up data all that a battle can give is, to try the page."""
-    return part.can_be_given and (sample or bool(part.seen))
-
-
 def earned(save: Save) -> buffs.Bonus:
-    """Give what the achievements of a save add."""
-    return buffs.bonus(save, lambda name: bool(upgrades()[name].seen))
+    """Give what the accepted achievements of a save add."""
+    return buffs.bonus(save)
 
 
 def level(save: Save, upgrade: Upgrade) -> int:
@@ -242,26 +243,26 @@ def level(save: Save, upgrade: Upgrade) -> int:
     return found if upgrade.top is None else min(found, upgrade.top)
 
 
-def offered(save: Save, *, sample: bool = False) -> tuple[Upgrade, ...]:
+def offered(save: Save) -> tuple[Upgrade, ...]:
     """Give the upgrades of the store's page: those for sale, and those that the save already has."""
-    return tuple(each for each in upgrades().values() if for_sale(each, sample=sample) or level(save, each))
+    return tuple(each for each in upgrades().values() if each.can_be_given or level(save, each))
 
 
-def cost(save: Save, upgrade: Upgrade, *, sample: bool = False) -> int | None:
+def cost(save: Save, upgrade: Upgrade) -> int | None:
     """Give the price of the next thing to buy of an upgrade, or nothing when there is no more."""
     at = level(save, upgrade)
     if at != upgrade.top:
-        if not for_sale(upgrade, sample=sample):
+        if not upgrade.can_be_given:
             return None
         # an endless one stops where the cap of its kind is
         return None if upgrade.then and upgrade.total(at + 1) == upgrade.total(at) else upgrade.price(at)
     mastery = upgrade.mastery
-    if mastery is None or upgrade.id in save.mastered or not for_sale(mastery, sample=sample):
+    if mastery is None or upgrade.id in save.mastered or not mastery.can_be_given:
         return None
     return mastery.price
 
 
-def buy(save: Save, name: str, *, sample: bool = False) -> Save:
+def buy(save: Save, name: str) -> Save:
     """Pay Glory for the next level of an upgrade, or at its highest for its mastery.
 
     Raises:
@@ -270,7 +271,7 @@ def buy(save: Save, name: str, *, sample: bool = False) -> Save:
     upgrade = upgrades().get(name)
     if upgrade is None:
         raise RefusedError("There is no such upgrade.")
-    price = cost(save, upgrade, sample=sample)
+    price = cost(save, upgrade)
     if price is None:
         raise RefusedError(f"{upgrade.name} has nothing more to give.")
     have = save.purse.get("glory", 0)
@@ -291,17 +292,26 @@ def with_upgrades(mine: Yours, save: Save, worn: tuple[Effect, ...] = ()) -> You
     found: list[Effect] = []
     builds: list[str] = []
     wild: list[str] = []
+    for_allies: list[Effect] = []
     won = earned(save)
     found += won.effects
     for upgrade in upgrades().values():
         at, more = level(save, upgrade), won.upgrades.get(upgrade.id, 0)
-        found += upgrade.effects(at, more)
+        given = for_allies if upgrade.allies else found
+        given += upgrade.effects(at, more)
         if at:
             builds += upgrade.builds[: upgrade.total(at)]
         if upgrade.mastery and upgrade.id in save.mastered:
-            found += upgrade.mastery.effects
+            given += upgrade.mastery.effects
             builds += upgrade.mastery.builds
             wild += upgrade.mastery.wild
     added: list[Command] = [command for each in found for command in commands(catalogue(), each)]
     effects = (*worn, *(each for each in found if each.do in ELSEWHERE))
-    return replace(mine, commands=(*mine.commands, *added), builds=tuple(builds), wild=tuple(wild), effects=effects)
+    return replace(
+        mine,
+        commands=(*mine.commands, *added),
+        builds=tuple(builds),
+        wild=tuple(wild),
+        effects=effects,
+        for_allies=tuple(for_allies),
+    )

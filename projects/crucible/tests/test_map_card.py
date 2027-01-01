@@ -6,6 +6,7 @@ import math
 import re
 
 import pytest
+from forest_ways import openings, tunnels
 
 from crucible.field import GATES, WALLS, Field, Kind
 from crucible.maps import make
@@ -54,13 +55,6 @@ def _ways(field: Field, one: int, other: int) -> int:
     return len([part for part in re.split("#{8,}", line) if "." in part])
 
 
-def _neighbours(field: Field) -> list[tuple[int, int]]:
-    centre = field.size / 2
-    ring = sorted(field.players(), key=lambda p: math.atan2(field.start(p).y - centre, field.start(p).x - centre))
-    pairs = list(zip(ring, ring[1:] + ring[:1], strict=True))
-    return pairs[:1] if len(ring) == 2 else pairs
-
-
 def _start(field: Field, value: str, kind: str, _players: int) -> None:
     walls = [t for t in field.things if t.kind in WALLS]
     if value == "open":
@@ -68,10 +62,12 @@ def _start(field: Field, value: str, kind: str, _players: int) -> None:
         return
     # In Black Forest the walls close the ways between the woods, elsewhere they run around the town.
     chokes = kind == "black-forest"
+    team = dict(zip(field.players(), field.teams, strict=True))
     for player in field.players():
-        gates = sum(t.player == player and t.kind in GATES for t in walls)
+        side = [other for other in team if team[other] == team[player]] if chokes else [player]
+        gates = sum(t.player in side and t.kind in GATES for t in walls)
         assert gates >= 1 if chokes else gates == 4
-        assert sum(t.player == player and t.kind is STARTS[value] for t in walls) > (1 if chokes else 60)
+        assert sum(t.player in side and t.kind is STARTS[value] for t in walls) > (0 if chokes else 60)
 
 
 def _mines(_field: Field, _value: str, kind: str, players: int) -> None:
@@ -110,8 +106,10 @@ def _ponds(field: Field, value: str, _kind: str, _players: int) -> None:
     assert bool(deep) is (value != "ponds")
 
 
-def _ways_in(field: Field, value: str, _kind: str, _players: int) -> None:
-    assert [_ways(field, *pair) for pair in _neighbours(field)] == [int(value)] * len(_neighbours(field))
+def _ways_in(field: Field, value: str, _kind: str, players: int) -> None:
+    """The allies of a team share an opening, and the ways are all that lead into it."""
+    assert len(openings(field)) == 2
+    assert (_ways(field, 1, 2) if players == 2 else tunnels(field)) == int(value)
 
 
 def _middle(field: Field, value: str, kind: str, players: int) -> None:

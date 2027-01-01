@@ -2,7 +2,6 @@
 what he bought."""
 
 from collections import Counter
-from collections.abc import Mapping
 from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
@@ -33,22 +32,8 @@ ALL = glory.upgrades().values()
 GIVEN = [each for each in ALL if each.can_be_given]
 
 
-def seen(found: Mapping[str, glory.Upgrade]) -> dict[str, glory.Upgrade]:
-    """Give every upgrade as it is once all that can be given was seen in the game."""
-    return {
-        name: replace(each, seen="seen", mastery=replace(each.mastery, seen="seen") if each.mastery else None)
-        for name, each in found.items()
-    }
-
-
 def _id(upgrade: glory.Upgrade) -> str:
     return upgrade.id
-
-
-@pytest.fixture
-def all_seen(monkeypatch: pytest.MonkeyPatch) -> None:
-    found = seen(glory.upgrades())
-    monkeypatch.setattr(glory, "upgrades", lambda: found)
 
 
 @pytest.mark.parametrize("upgrade", ALL, ids=_id)
@@ -66,7 +51,7 @@ def test_what_is_said_to_be_given_reaches_a_battle(upgrade: glory.Upgrade) -> No
     given = [*upgrade.effects(1), *(mastery.effects if mastery else ())]
     assert not given or why_not(load(), given) == ""
     mine = glory.with_upgrades(Yours(), Save(upgrades={upgrade.id: 1}))
-    assert mine.commands or mine.builds
+    assert mine.commands or mine.builds or mine.effects or mine.for_allies
 
 
 @pytest.mark.parametrize("upgrade", ALL, ids=_id)
@@ -78,26 +63,17 @@ def test_the_first_step_is_the_largest_and_every_level_gives_and_costs(upgrade: 
     assert all(upgrade.price(n) > 0 for n in levels)
 
 
-def test_only_what_was_seen_in_the_game_is_sold_and_made_up_data_sells_all_that_can_be_given(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    rich_one = rich()
-    unseen = {name: replace(each, seen="") for name, each in glory.upgrades().items()}
-    monkeypatch.setattr(glory, "upgrades", lambda: unseen)
-    assert glory.offered(rich_one) == ()
-    assert GLORY not in entries(rich_one)
-    assert {each.id for each in glory.offered(rich_one, sample=True)} == {each.id for each in GIVEN}
-    with pytest.raises(RefusedError):
-        _ = glory.buy(rich_one, "granary")
-    assert glory.buy(rich_one, "granary", sample=True).upgrades == {"granary": 1}
-    assert [each.id for each in glory.offered(replace(rich_one, upgrades={"granary": 1}))] == ["granary"]
+def test_all_that_a_battle_can_give_is_sold_seen_in_the_game_or_not() -> None:
+    assert {each.id for each in glory.offered(rich())} == set(glory.upgrades())
+    assert all(each.mastery.can_be_given for each in ALL if each.mastery)
+    assert GLORY in entries(rich())
+    assert glory.buy(rich(), "healers").upgrades == {"healers": 1}
 
 
 def rich(points: int = 100_000) -> Save:
     return Save(purse={"glory": points})
 
 
-@pytest.mark.usefixtures("all_seen")
 def test_a_level_is_paid_and_at_the_highest_the_mastery() -> None:
     granary = glory.upgrades()["granary"]
     save = glory.buy(rich(), "granary")
@@ -109,7 +85,6 @@ def test_a_level_is_paid_and_at_the_highest_the_mastery() -> None:
         _ = glory.buy(save, "granary")
 
 
-@pytest.mark.usefixtures("all_seen")
 def test_an_endless_upgrade_goes_on_and_each_level_costs_more() -> None:
     drill = glory.upgrades()["barracks_drill"]
     save = rich()
@@ -120,8 +95,7 @@ def test_an_endless_upgrade_goes_on_and_each_level_costs_more() -> None:
     assert glory.level(save, drill) == 12
 
 
-@pytest.mark.usefixtures("all_seen")
-@pytest.mark.parametrize(("save", "name"), [(rich(10), "granary"), (rich(), "no_such"), (rich(), "tithes")])
+@pytest.mark.parametrize(("save", "name"), [(rich(10), "granary"), (rich(), "no_such")])
 def test_nothing_is_paid_for_what_cannot_be_had(save: Save, name: str) -> None:
     with pytest.raises(RefusedError):
         _ = glory.buy(save, name)
@@ -155,7 +129,6 @@ def test_bought_buildings_and_the_boar_stand_on_the_map_beside_the_others() -> N
     assert not before & set(new)
 
 
-@pytest.mark.usefixtures("all_seen")
 def test_the_store_buys_in_the_open_save_and_an_export_takes_it_along(tmp_path: Path) -> None:
     name = Shelf(tmp_path).add(Save(purse={"glory": glory.upgrades()["settlers"].price(0)}))
     desk = desk_of(tmp_path)

@@ -567,15 +567,16 @@ class FeatCard:
 
 @dataclass(frozen=True)
 class GoalCard:
-    """One achievement. `tier` goes from 0, easy, to 3, extreme. `waits`: done, but no battle gives its buff yet."""
+    """One achievement. `tier` goes from 0, easy, to 3, extreme. `due`: met, and waits to be accepted."""
 
+    id: str
     name: str
     art: str
     tier: int
     text: str
     buff: str
     done: bool
-    waits: bool
+    due: bool
 
 
 @dataclass(frozen=True)

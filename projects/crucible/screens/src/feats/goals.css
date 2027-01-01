@@ -61,8 +61,7 @@
 }
 .goal > b,
 .goal-text,
-.goal-buff,
-.goal > .tip-wrap {
+.goal-buff {
   grid-column: 2;
 }
 .goal-text,
@@ -80,17 +79,35 @@
   background: var(--boon-bg);
   border-color: var(--boon);
 }
-.goal.done > img {
+.goal.done > img,
+.goal.goal-due > img {
   opacity: 1;
 }
-.tier-3:not(.done) {
+/* Met, and it waits for a click. The choice lies over all of it. */
+.goal-due {
+  position: relative;
+  background: var(--boon-bg);
+  border-color: var(--boon);
+  box-shadow: inset 0 0 0 var(--line-strong) var(--glory);
+}
+.goal-due:hover {
+  filter: brightness(1.05);
+}
+.choice.goal-claim {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.tier-3:not(.done, .goal-due) {
   color: var(--dark-ink);
   background: var(--dark);
   border-color: var(--gold);
 }
-.tier-3:not(.done) .goal-text {
+.tier-3:not(.done, .goal-due) .goal-text {
   color: var(--dark-ink);
 }
-.tier-3:not(.done) .goal-buff {
+.tier-3:not(.done, .goal-due) .goal-buff {
   color: var(--gold-bright);
 }

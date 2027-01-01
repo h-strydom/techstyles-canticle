@@ -1,12 +1,13 @@
-"""Walls across the ways out of a clearing. Forest does the rest, as players wall a Black Forest."""
+"""Walls across the ways out of the opening of a side. Forest does the rest, as players wall a Black Forest."""
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 
 from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.seats import Seat
-from crucible.maps.shapes import Tile
+from crucible.maps.shapes import Point, Tile
+from crucible.maps.sides import line
 from crucible.maps.walk import around_tile, beside
 from crucible.maps.walls import KINDS
 
@@ -28,8 +29,8 @@ class Wall:
     upright: bool
 
 
-def _away(seat: Seat, tile: Tile) -> float:
-    return math.dist((tile[0] + 0.5, tile[1] + 0.5), (seat.x, seat.y))
+def _away(places: Sequence[Point], tile: Tile) -> float:
+    return min(math.dist((tile[0] + 0.5, tile[1] + 0.5), place) for place in places)
 
 
 def _groups(tiles: set[Tile]) -> Iterator[list[Tile]]:
@@ -78,16 +79,17 @@ def _line(canvas: Canvas, tile: Tile, *, upright: bool) -> Wall | None:
     return Wall(tuple(found), gate, upright) if gate else None
 
 
-def _across(canvas: Canvas, seat: Seat, way: list[Tile]) -> Wall | None:
+def _across(canvas: Canvas, places: Sequence[Point], way: list[Tile]) -> Wall | None:
     """Return the shortest wall across a way near these tiles of it."""
     x, y = (round(sum(axis) / len(way)) for axis in zip(*way, strict=True))
-    ahead = (1 if x > seat.x else -1, 1 if y > seat.y else -1)
+    near_x, near_y = min(places, key=lambda place: math.dist((x, y), place))
+    ahead = (1 if x > near_x else -1, 1 if y > near_y else -1)
     found = [
         _line(canvas, (x + step * ahead[0], y) if upright else (x, y + step * ahead[1]), upright=upright)
         for upright in (True, False)
         for step in range(-ASIDE, ASIDE + 1)
         # In line with the Town Center, a wall would run along the way and not across it.
-        if (abs(x - seat.x) if upright else abs(y - seat.y)) + step >= OFF_LINE
+        if (abs(x - near_x) if upright else abs(y - near_y)) + step >= OFF_LINE
     ]
     return min((wall for wall in found if wall), key=lambda wall: (len(wall.tiles), wall.tiles), default=None)
 
@@ -103,51 +105,57 @@ def _walked(land: set[Tile], start: Tile) -> set[Tile]:
     return found
 
 
-def _shut(canvas: Canvas, seat: Seat, far: int, land: set[Tile]) -> list[Wall] | None:
-    """Shut every way that leads further out than this, or none. `land` is the open land around the start."""
-    home = (seat.x + 2, seat.y)
-    outside = {tile for tile in land if far <= _away(seat, tile) < far + 1.5}
-    inside = _walked(land - outside, home)
+def _shut(canvas: Canvas, side: Sequence[Seat], far: int, land: Mapping[Tile, float]) -> list[Wall] | None:
+    """Shut every way that leads further out than this, or none. `land` says how far out each open tile is."""
+    home, places = (side[0].x + 2, side[0].y), line(side)
+    outside = {tile for tile, away in land.items() if far <= away < far + 1.5}
+    inside = _walked(set(land) - outside, home)
     ways = {tile for tile in outside if inside & set(around_tile(tile))}
     walls: list[Wall] = []
     for way in _groups(ways):
-        wall = _across(canvas, seat, way)
+        if all(land[tile] <= far + BEYOND for tile in _walked(set(land) - inside, way[0])):
+            continue  # a bay, which leads nowhere
+        wall = _across(canvas, places, way)
         if wall is None:
             return None
         walls.append(wall)
     tiles = [tile for wall in walls for tile in wall.tiles]
     if len(set(tiles)) < len(tiles):
         return None
-    within = _walked(land - set(tiles), home)
-    return walls if all(_away(seat, tile) <= far + BEYOND for tile in within) else None
+    within = _walked(set(land) - set(tiles), home)
+    return walls if all(land[tile] <= far + BEYOND for tile in within) else None
 
 
-def _land(canvas: Canvas, seat: Seat) -> set[Tile]:
-    """Return the open tiles as far out as it matters."""
-    far = FURTHEST + BEYOND + 2
-    tiles = ((x, y) for x in range(seat.x - far, seat.x + far) for y in range(seat.y - far, seat.y + far))
-    on_map = (tile for tile in tiles if 0 <= tile[0] < canvas.size and 0 <= tile[1] < canvas.size)
-    return {tile for tile in on_map if tile not in canvas.forest and tile not in canvas.water}
+def _land(canvas: Canvas, side: Sequence[Seat]) -> dict[Tile, float]:
+    """Return the open tiles as far out as it matters, each with how far out it is."""
+    far, places = FURTHEST + BEYOND + 2, line(side)
+    size = range(canvas.size)
+    shut = canvas.forest | canvas.water
+    away = {(x, y): _away(places, (x, y)) for x in size for y in size if (x, y) not in shut}
+    return {tile: found for tile, found in away.items() if found <= far * math.sqrt(2)}
 
 
-def build(canvas: Canvas, seat: Seat, start: str) -> None:
-    """Wall off every way into a clearing where that takes the least wall, with a gate in the middle of each.
+def build(canvas: Canvas, side: Sequence[Seat], start: str) -> None:
+    """Wall off every way into the opening of a side where that takes the least wall, with a gate in the middle.
+
+    A wall belongs to whoever of them starts nearest to it.
 
     Raises:
         NoPlaceError: a way is too wide everywhere, or something stands in it.
     """
-    land = _land(canvas, seat)
-    tried = [walls for far in range(NEAREST, FURTHEST + 1) if (walls := _shut(canvas, seat, far, land))]
+    land = _land(canvas, side)
+    tried = [walls for far in range(NEAREST, FURTHEST + 1) if (walls := _shut(canvas, side, far, land))]
     if not tried:
         raise NoPlaceError
     kind, along_x, along_y = KINDS[start]
     for wall in min(tried, key=lambda walls: sum(len(each.tiles) for each in walls)):
         x, y = wall.gate[GATE // 2]
+        owner = min(side, key=lambda seat: (math.dist((x, y), (seat.x, seat.y)), seat.player)).player
         if wall.upright:
-            canvas.add(along_y, x + 0.5, y, seat.player)
+            canvas.add(along_y, x + 0.5, y, owner)
         else:
-            canvas.add(along_x, x, y + 0.5, seat.player)
+            canvas.add(along_x, x, y + 0.5, owner)
         for a, b in wall.tiles:
             if (a, b) not in wall.gate:
-                canvas.add(kind, a + 0.5, b + 0.5, seat.player, margin=0)
+                canvas.add(kind, a + 0.5, b + 0.5, owner, margin=0)
         canvas.keep(wall.tiles, CLEAR)

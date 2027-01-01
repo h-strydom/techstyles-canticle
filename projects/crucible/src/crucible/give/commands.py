@@ -24,18 +24,16 @@ _ARMED = ("melee", "pierce")  # For others a unit may first need the class (F-00
 _HAS_A_VALUE = (
     "farm_food",
     "relic_gold_rate",
-    "gold_yield",
-    "stone_yield",
-    "wood_yield",
-    "food_yield",
-    "livestock_yield",
 )
 # A factor that stands at 0 for "none" until a bonus sets it, as the Byzantine team bonus sets how fast Monks heal.
-_FROM_ONE = ("monk_heal",)
+# So do the yields for a civilization without a bonus on them, as the old Crucible found.
+_YIELDS = ("gold_yield", "stone_yield", "wood_yield", "food_yield", "livestock_yield")
+_FROM_ONE = ("monk_heal", *_YIELDS)
 RAISE = "cRaiseResource"  # ours: set the resource to the value where it is below it
 _CARRIED = "all buildings"  # An attack class that is added only to units that the data says have it (F-0011).
 # What the script does nothing for: the map gives the first when it is drawn and the scenario the others.
-ELSEWHERE = ("no_woods", "start_age", "relics_at_home", "relic_monk")
+INCOME = ("tithe", "parish", "plunder", "sack")
+ELSEWHERE = ("no_woods", "start_age", "relics_at_home", "relic_monk", "explore", "lore", "lore_perfect", *INCOME)
 _UNITS = ("train", "forbid", "keep_off", "gold_only", "gold_into", "elite")  # what names units and buildings
 _NO_VALUE = (*_UNITS, "forbid_research", "no_elite", "no_woods")
 _USED = {"do", "stat", "damage_class", "on", "but", "technologies", "but_technologies", "resources"}

@@ -22,3 +22,15 @@
 .stock-lines i {
   height: var(--reward-sign);
 }
+/* The emblem keeps the room that a picture has in a tile, and its mark sits on its corner, inside the tile. */
+.emblem-marked {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  aspect-ratio: 1;
+}
+
+.emblem-marked .badge.on-top {
+  translate: none;
+}
