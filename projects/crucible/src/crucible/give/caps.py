@@ -1,8 +1,8 @@
 """The most that each kind of effect gives one player, over everything that gives it, from `data/caps.json`.
 
 A battle's script is cut to these: modifiers, pieces of civilizations and bought upgrades count together. What the
-game itself gives a civilization is not in the script, so it is not counted. A discount counts as one where it is a
-factor on a price; a price that is lowered by a fixed amount is left as it is.
+game itself gives a civilization is not in the script, so it is not counted here, and neither is a fixed amount off a
+price. The end of all discounts on a price, with both of those, is in `give/floor.py`.
 """
 
 import json
@@ -17,10 +17,11 @@ from AoE2ScenarioParser.datasets.buildings import BuildingInfo  # pyright: ignor
 from crucible.civs.load import shipped as catalogue
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES, PLAYER_RESOURCES
-from crucible.give.model import Change, Command, Gift
+from crucible.give.model import Change, Command, Gift, Lasting
 
 FILE = Path(__file__).parent / "data" / "caps.json"
 VILLAGERS = (83, 293)  # the game's numbers of the two Villagers that can be given
+_VILLAGER_CLASS = 904  # its number of the class of all Villagers
 _PRICES = frozenset(str(ATTRIBUTES[f"{each}_cost"]) for each in ("food", "wood", "gold", "stone"))
 _TECH_PRICES = frozenset(f"cAttrMul{each}Cost" for each in ("Food", "Wood", "Gold", "Stone"))
 
@@ -64,7 +65,7 @@ def load() -> Caps:
 
 
 @cache
-def _buildings() -> frozenset[int]:
+def buildings() -> frozenset[int]:
     return frozenset(each.ID for each in BuildingInfo)
 
 
@@ -72,6 +73,11 @@ def _buildings() -> frozenset[int]:
 def _traders() -> frozenset[int]:
     found = catalogue()
     return frozenset(number for name in found.groups["trade_units"].things for number in found.things[name])
+
+
+def _end(caps: Caps, *, player: bool) -> float:
+    """Give what a price may be lowered to, as a factor on it."""
+    return 1 - (caps.discount_player if player else caps.discount_computer) / 100
 
 
 def _numbers_of(names: list[str]) -> frozenset[int]:
@@ -84,7 +90,7 @@ def _work(commands: Sequence[Command], caps: Caps) -> dict[int, float]:
     most |= dict.fromkeys(_traders(), 1 + caps.faster_trade / 100)
     found: dict[int, float] = {}
     works = str(ATTRIBUTES["work_rate"])
-    for each in (command for command in commands if isinstance(command, Change)):
+    for each in (command for command in commands if isinstance(command, Change) and not command.uncapped):
         if each.effect == "cMulAttribute" and each.what == works and each.target in most:
             found[each.target] = min(found.get(each.target, 1.0) * each.value, most[each.target])
     return found
@@ -95,6 +101,8 @@ def _sum_of(command: Command, caps: Caps, population: int) -> tuple[str, int] | 
     if isinstance(command, Gift):
         limited = command.unit in VILLAGERS and caps.villagers is not None
         return ("villagers", cast("int", caps.villagers)) if limited else None
+    if not isinstance(command, Change):
+        return None
     if command.effect == "cModResource" and command.what == "cAttributeAdd":
         if command.target == PLAYER_RESOURCES["population_cap"]:
             return ("population", caps.population - population)
@@ -110,7 +118,7 @@ def _speed_ends(command: Change, caps: Caps, work: dict[int, float]) -> tuple[fl
         if command.target in _numbers_of(["Builder"]):
             return (0.0, 1 / (1 - caps.build_time_saved / 100))
         return (0.0, 1 + caps.faster_trade / 100) if command.target in _traders() else None
-    if command.what == str(ATTRIBUTES["train_time"]) and command.target in _buildings():
+    if command.what == str(ATTRIBUTES["train_time"]) and command.target in buildings():
         builder = max((work.get(number, 1.0) for number in _numbers_of(["Builder"])), default=1.0)
         return ((1 - caps.build_time_saved / 100) * builder, float("inf"))
     if command.what == str(ATTRIBUTES["speed"]) and command.target in _traders():
@@ -120,7 +128,7 @@ def _speed_ends(command: Change, caps: Caps, work: dict[int, float]) -> tuple[fl
 
 def _ends_of(command: Change, caps: Caps, work: dict[int, float], *, player: bool) -> tuple[float, float] | None:
     """Give the lowest and the highest that all factors on the same number may come to, if it has an end."""
-    cheaper = (1 - (caps.discount_player if player else caps.discount_computer) / 100, float("inf"))
+    cheaper = (_end(caps, player=player), float("inf"))
     if command.effect == "cModifyTech":
         return cheaper if command.what in _TECH_PRICES else None
     if command.effect != "cMulAttribute":
@@ -141,7 +149,7 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
     found = list(commands)
     work = _work(found, caps)
     for at, command in sorted(enumerate(found), key=lambda each: each[1].age):
-        if total := _sum_of(command, caps, population):
+        if not isinstance(command, Lasting) and (total := _sum_of(command, caps, population)):
             name, most = total
             before = sums.get(name, 0)
             value = command.count if isinstance(command, Gift) else command.value
@@ -151,7 +159,13 @@ def capped(commands: Sequence[Command], *, player: bool, population: int) -> lis
                 found[at] = replace(command, count=int(max(0, allowed)))
             else:
                 found[at] = replace(command, value=allowed)
-        elif isinstance(command, Change) and (ends := _ends_of(command, caps, work, player=player)):
+        # What is made free stays free: the end is on discounts, and a factor of 0 is none.
+        elif (
+            isinstance(command, Change)
+            and command.value != 0
+            and not command.uncapped
+            and (ends := _ends_of(command, caps, work, player=player))
+        ):
             key = (command.effect, command.target, command.what)
             before = factors.get(key, 1.0)
             factor = min(max(command.value, ends[0] / before), ends[1] / before)

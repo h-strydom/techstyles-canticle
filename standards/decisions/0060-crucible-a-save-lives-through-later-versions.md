@@ -1,6 +1,6 @@
 # 0060: A save lives through later versions
 
-Status: accepted
+Status: superseded by 0065
 Date: 2026-12-31
 
 ## Context

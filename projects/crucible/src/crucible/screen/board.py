@@ -2,20 +2,20 @@
 
 from typing import final
 
-from crucible.civs import words as civ_words
 from crucible.civs.load import BadDataError, load
-from crucible.civs.model import Piece
 from crucible.goals import GOALS
-from crucible.maps.archetypes import ARCHETYPES
+from crucible.maps.archetypes import ALL
+from crucible.maps.make import Spec
 from crucible.melee import field_map
 from crucible.melee.model import Chosen, Rolled, Side
 from crucible.melee.pay import draw_weights
 from crucible.melee.pool import Pool
 from crucible.melee.prices import Prices
-from crucible.screen.corners import corners
-from crucible.screen.values import Board, Goal, Modifier, Much, Reward, RewardKind, Seat, Share
+from crucible.melee.worth import percent
+from crucible.screen import modifier_words
+from crucible.screen.map_signs import signs
+from crucible.screen.values import Board, Goal, Modifier, Reward, RewardKind, Seat, Share
 
-A_LOT, PLAINLY = 30, 20  # points from which a modifier moves the reward "a lot", and from which plainly
 UNSAID = "What it does is not written yet."
 PAYS = "Each fallen enemy pays one of"
 WIN = "A win pays two more."
@@ -26,18 +26,28 @@ NAMES: dict[str, tuple[RewardKind, str, str]] = {
 }
 
 
+# A map with levels has the picture of the map that it is one of.
+MAP_ART = {
+    "arabia-2": "arabia",
+    "black-forest-2": "black-forest",
+    "pit-gold": "golden-pit",
+    "divide-everything": "divide-passes",
+}
+
+
+def _map_art(spec: Spec) -> str:
+    """Give the name of the picture of a map: one with something in its middle has a picture for each such thing."""
+    archetype = ALL[spec.archetype]
+    if not archetype.feature:
+        return MAP_ART.get(spec.archetype, spec.archetype)
+    dial = next(each for each in archetype.dials if each.name == archetype.feature)
+    name = f"{spec.archetype}-{spec.dials.get(dial.name, dial.usual)}"
+    return MAP_ART.get(name, name)
+
+
 def art(civ: str) -> str:
     """Give the name of the picture of a civilization."""
     return civ.lower()
-
-
-def _much(points: int) -> Much:
-    size = abs(points)
-    if size >= A_LOT:
-        return "a lot"
-    if size >= PLAINLY:
-        return "plainly"
-    return "a little" if size else ""
 
 
 @final
@@ -47,24 +57,20 @@ class Cards:
     def __init__(self, pool: Pool, prices: Prices) -> None:
         self._effects = {each.id: each.effects for each in pool.modifiers}
         self._prices = prices
-        self._words = civ_words.Words(load())
+        self._catalogue = load()
 
-    def _text(self, chosen: Chosen) -> str:
+    def text(self, chosen: Chosen) -> str:
+        """Say what a modifier does, at its level. Its place on the screen shows whom it falls on."""
         effects = self._effects.get(chosen.id, ())
         if not effects:
             return UNSAID
-        piece = Piece("", chosen.id, "bonus", {"normal": effects})
         try:
-            text = self._words.card(piece, "normal")
-        except (BadDataError, KeyError):  # an effect that has no sentence yet
+            return modifier_words.said(self._catalogue, effects, chosen.level)
+        except (BadDataError, KeyError):  # an effect that has no words yet
             return UNSAID
-        return f"{text}. Level {chosen.level}: {chosen.level} times over." if chosen.level > 1 else text
 
-    def _modifiers(self, chosen: tuple[Chosen, ...], *, lowers: bool) -> tuple[Modifier, ...]:
-        return tuple(Modifier(each.name, self._text(each), _much(each.points), lowers) for each in chosen)
-
-    def _global(self, chosen: Chosen) -> Modifier:
-        return self._modifiers((chosen,), lowers=chosen.points < 0)[0]
+    def _modifiers(self, chosen: tuple[Chosen, ...]) -> tuple[Modifier, ...]:
+        return tuple(Modifier(each.name, self.text(each)) for each in chosen)
 
     def _certain(self, dry: int) -> str:
         """Say how near the item is that comes for sure."""
@@ -73,8 +79,10 @@ class Cards:
             return "Your next win surely brings one."
         return f"After {more} more {'win' if more == 1 else 'wins'} without one, the next surely brings one."
 
-    def _reward(self, found: Rolled, dry: int) -> Reward:
+    def _reward(self, found: Rolled, dry: int, *, items: bool) -> Reward:
         weights = draw_weights(found, self._prices)
+        if not items:  # an item that cannot be had is paid as Shards
+            weights["shards"] += weights.pop("item")
         tips = {"item": self._certain(dry)}
         shares = tuple(
             Share(NAMES[key][0], NAMES[key][1], weight, tips.get(key, "")) for key, weight in weights.items()
@@ -82,33 +90,33 @@ class Cards:
         often = [NAMES[key][2] for key in sorted(weights, key=lambda key: -weights[key])]
         return Reward(PAYS, shares, f"Most often {', then '.join(often)}", WIN)
 
-    def board(self, found: Rolled, dry: int = 0) -> Board:
-        """Give the battle as the table shows it. `dry` counts the wins in a row without an item."""
+    def board(self, found: Rolled, dry: int = 0, *, items: bool = True) -> Board:
+        """Give the battle as the table shows it. `dry` counts the wins in a row without an item.
+
+        Without `items` there is none left that a win could bring.
+        """
         spec = field_map.spec(found)
-        archetype = ARCHETYPES[spec.archetype]
+        archetype = ALL[spec.archetype]
         goal = GOALS[found.goal]
         ally = (Seat(found.ally, art(found.ally), ally=True, curses=()),) if found.ally else ()
         enemies = tuple(
-            Seat(each.civ, art(each.civ), ally=False, curses=self._modifiers(each.curses, lowers=False))
-            for each in found.enemies
+            Seat(each.civ, art(each.civ), ally=False, curses=self._modifiers(each.curses)) for each in found.enemies
         )
         return Board(
             number=found.number,
             map=archetype.name,
-            map_art=spec.archetype,
-            corners=corners(goal, archetype.dials, spec.dials),
-            goal=Goal(goal.name, goal.text),
-            side=_side(found),
-            globals=tuple(self._global(each) for each in found.globals),
-            boons=self._modifiers(found.boons, lowers=True),
+            map_art=_map_art(spec),
+            signs=signs(archetype.dials, spec.dials),
+            goal=Goal(goal.name, goal.text, f"{goal.name}: {_versus(found)}, {percent(found, self._prices)}%"),
+            globals=self._modifiers(found.globals),
+            boons=self._modifiers(found.boons),
             seats=(*ally, *enemies),
-            reward=self._reward(found, dry),
+            reward=self._reward(found, dry, items=items),
         )
 
 
-def _side(found: Rolled) -> str:
-    if found.side is Side.ALLY:
-        return "You have an ally"
-    if len(found.enemies) == 1:
-        return "One against one"
-    return "Everyone for themselves" if found.side is Side.APART else "The enemies hold together"
+def _versus(found: Rolled) -> str:
+    """Give the sides at a glance, as the lobby of the game does."""
+    if found.side is Side.APART and len(found.enemies) > 1:
+        return "FFA"
+    return f"{1 + bool(found.ally)}v{len(found.enemies)}"

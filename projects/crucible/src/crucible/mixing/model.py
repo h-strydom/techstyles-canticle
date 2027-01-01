@@ -25,12 +25,24 @@ class Moved(Record):
 
 
 @dataclass(frozen=True)
+class Taken(Record):
+    """A place whose piece stands in a higher version than Normal."""
+
+    base: str
+    version: str
+
+
+@dataclass(frozen=True)
 class Mix(Record):
     """The player's version of a civilization. `swaps` are in the order in which they were put in."""
 
     civ: str
     swaps: tuple[Swap, ...] = ()
     moved: tuple[Moved, ...] = ()
+    versions: tuple[Taken, ...] = ()
+    added: tuple[str, ...] = ()  # pieces of others that stand beside the own ones
+    twice: str = ""  # the key of the own slot whose bonus counts twice
+    lost: str = ""  # the technology of the Lost Art
 
 
 @dataclass(frozen=True)
@@ -56,4 +68,5 @@ class Mixing(Record):
     def keeping(self, mix: Mix) -> tuple[Mix, ...]:
         """Give the versions with this one in place of the one of its civilization."""
         others = tuple(each for each in self.mixes if each.civ != mix.civ)
-        return (*others, mix) if mix.swaps or mix.moved else others
+        kept = mix.swaps or mix.moved or mix.versions or mix.added or mix.twice or mix.lost
+        return (*others, mix) if kept else others

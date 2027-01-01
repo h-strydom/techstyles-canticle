@@ -3,16 +3,16 @@ import { type Checked, count, flag, list, oneOf, optional, record, text } from "
 
 export type Pretended = "won" | "lost" | "gave up" | "no result";
 
-const isMuch = oneOf("", "a little", "plainly", "a lot");
-
 const isRewardKind = oneOf("glory", "shard", "crown", "item");
 
-const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void");
+const isMatchState = oneOf("none", "refused", "waiting", "playing", "won", "lost", "void", "owed");
 
 const isKind = oneOf("uu", "ut", "bonus", "team");
 
 const isLevel = oneOf("normal", "improved", "perfect");
 export type Level = Checked<typeof isLevel>;
+
+const isMapRow = oneOf("resources", "map", "start");
 
 const isWins = record({
   count: count,
@@ -20,35 +20,35 @@ const isWins = record({
   words: text,
   tip: text,
   runs: count,
+  crucible: flag,
 });
 
 const isOwn = record({
   name: text,
   art: text,
   unit: text,
+  items: text,
   pieces: text,
   change: flag,
   lock: text,
 });
 
-const isCorner = record({
-  title: text,
-  name: text,
-  more: text,
-  lines: list(text),
+const isMapSign = record({
   art: text,
+  words: text,
+  medal: count,
+  row: isMapRow,
 });
 
 const isGoal = record({
   name: text,
   text: text,
+  line: text,
 });
 
 const isModifier = record({
   name: text,
   text: text,
-  much: isMuch,
-  lowers: flag,
 });
 export type Modifier = Checked<typeof isModifier>;
 
@@ -78,9 +78,8 @@ const isBoard = record({
   number: count,
   map: text,
   map_art: text,
-  corners: list(isCorner),
+  signs: list(isMapSign),
   goal: isGoal,
-  side: text,
   globals: list(isModifier),
   boons: list(isModifier),
   seats: list(isSeat),
@@ -216,6 +215,7 @@ const isUpgrade = record({
   mastery: text,
   mastery_text: text,
   every: text,
+  spelled: list(text),
 });
 export type Upgrade = Checked<typeof isUpgrade>;
 
@@ -225,6 +225,32 @@ export const isGlory = record({
   said: text,
 });
 export type Glory = Checked<typeof isGlory>;
+
+const isCrownUpgrade = record({
+  id: text,
+  tab: text,
+  name: text,
+  art: text,
+  level: count,
+  max: count,
+  now: text,
+  after: text,
+  price: count,
+  action: text,
+  lock: text,
+  every: list(text),
+  refund: count,
+  note: text,
+});
+export type CrownUpgrade = Checked<typeof isCrownUpgrade>;
+
+export const isCrownShop = record({
+  tabs: list(isTopic),
+  upgrades: list(isCrownUpgrade),
+  crowns: count,
+  said: text,
+});
+export type CrownShop = Checked<typeof isCrownShop>;
 
 const isMark = record({
   name: text,
@@ -266,6 +292,67 @@ export const isHistory = record({
 });
 export type History = Checked<typeof isHistory>;
 
+const isFeatCard = record({
+  name: text,
+  art: text,
+  text: text,
+  have: count,
+  need: count,
+  reached: count,
+  levels: count,
+  sign: isRewardKind,
+  pays: count,
+});
+export type FeatCard = Checked<typeof isFeatCard>;
+
+const isGoalCard = record({
+  name: text,
+  art: text,
+  tier: count,
+  text: text,
+  buff: text,
+  done: flag,
+  waits: flag,
+});
+export type GoalCard = Checked<typeof isGoalCard>;
+
+export const isFeatsPage = record({
+  feats: list(isFeatCard),
+  civs: list(isFeatCard),
+  achievements: list(isGoalCard),
+});
+export type FeatsPage = Checked<typeof isFeatsPage>;
+
+const isItemTab = record({
+  id: text,
+  name: text,
+});
+
+const isItemCard = record({
+  id: text,
+  name: text,
+  group: text,
+  rarity: text,
+  word: text,
+  type: text,
+  main: text,
+  costs: text,
+  lines: list(text),
+  next: text,
+  price: count,
+  affordable: flag,
+  wearable: flag,
+  worn: flag,
+});
+export type ItemCard = Checked<typeof isItemCard>;
+
+export const isItemsPage = record({
+  tabs: list(isItemTab),
+  cards: list(isItemCard),
+  slots: list(text),
+});
+export type ItemsPage = Checked<typeof isItemsPage>;
+
 const isYourCiv = record({
   name: text,
   art: text,
@@ -283,6 +370,12 @@ const isRaise = record({
   text: text,
   shards: count,
   lock: text,
+});
+
+const isOwned = record({
+  level: isLevel,
+  lock: text,
+  cost: count,
 });
 
 const isPlace = record({
@@ -303,8 +396,19 @@ const isPlace = record({
   tiers: list(isLevel),
   age: text,
   next: optional(isRaise),
+  owned: list(isOwned),
+  added: flag,
+  double: text,
+  double_lock: text,
+  cost: count,
 });
 export type Place = Checked<typeof isPlace>;
+
+const isLostArt = record({
+  why: text,
+  picked: text,
+  choices: list(text),
+});
 
 export const isYourCivs = record({
   sample: flag,
@@ -314,12 +418,12 @@ export const isYourCivs = record({
   civs: list(isYourCiv),
   changes: list(text),
   used: count,
-  limit: count,
+  room: count,
   crowns: count,
   shards: count,
   any_age: flag,
   places: list(isPlace),
-  lost_art: text,
+  lost_art: isLostArt,
 });
 export type YourCivs = Checked<typeof isYourCivs>;
 
@@ -334,9 +438,90 @@ const isOption = record({
   own: flag,
   current: flag,
   lock: text,
+  cost: count,
 });
 export type Option = Checked<typeof isOption>;
 
 export const isOptions = record({
   options: list(isOption),
 });
+
+const isRunModifier = record({
+  name: text,
+  text: text,
+  everyone: flag,
+});
+
+const isRunTheme = record({
+  name: text,
+  art: text,
+  says: text,
+  always: list(isRunModifier),
+  answers: list(text),
+});
+export type RunTheme = Checked<typeof isRunTheme>;
+
+const isRunSign = record({
+  name: text,
+  art: text,
+});
+
+const isRunBattle = record({
+  numeral: text,
+  map: text,
+  map_art: text,
+  goal: text,
+  goal_text: text,
+  signs: list(isRunSign),
+  enemies: list(isRunSign),
+  curses: list(isRunModifier),
+  boss: text,
+  won: flag,
+});
+export type RunBattle = Checked<typeof isRunBattle>;
+
+const isRunBoon = record({
+  name: text,
+  gives: text,
+  costs: text,
+  wild: flag,
+  art: text,
+});
+export type RunBoon = Checked<typeof isRunBoon>;
+
+const isRunChoice = record({
+  id: text,
+  text: text,
+});
+
+const isRunCrown = record({
+  id: text,
+  name: text,
+  left: count,
+  choices: list(isRunChoice),
+});
+
+export const isRunPage = record({
+  sample: flag,
+  said: text,
+  theme: optional(isRunTheme),
+  battles: list(isRunBattle),
+  stage: count,
+  civ: text,
+  civ_art: text,
+  difficulties: list(text),
+  difficulty: count,
+  fixed: flag,
+  held: list(isRunBoon),
+  slots: list(text),
+  offer: list(isRunBoon),
+  offer_title: text,
+  offer_note: text,
+  offer_number: count,
+  note: text,
+  action: text,
+  prizes: count,
+  brings_item: flag,
+  crown: list(isRunCrown),
+});
+export type RunPage = Checked<typeof isRunPage>;

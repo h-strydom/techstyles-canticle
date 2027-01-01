@@ -31,5 +31,16 @@
    "results": "projects/crucible/proofs/bench-131350212.json",
    "targets": "9ae29cf86d776410"
   }
+ },
+ "huns/tarkan": {
+  "normal": {
+   "date": "2026-12-31",
+   "delivered": "3477e72e8288617f",
+   "effects": "4e261ea80c0d8715",
+   "game": "101.103.57257",
+   "match": "bench-536482995 huns/tarkan normal",
+   "results": "projects/crucible/proofs/bench-536482995.json",
+   "targets": "12862a614a34b912"
+  }
  }
 }

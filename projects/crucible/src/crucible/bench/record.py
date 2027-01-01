@@ -48,9 +48,14 @@ def match_name(plan: AnyPlan, verdict: Verdict) -> str:
 
 def _write_proofs(plan: AnyPlan, verdicts: list[Verdict], game: str, date: str, data: Path) -> None:
     folder = data / "proofs"
-    for verdict in (v for v in verdicts if v.what in (PROVEN, WRONG)):
+    # A version may stand in several seats. It is proven only when every one of them shows it.
+    real = [v for v in verdicts if not v.subject.trap]
+    wrong = {(v.subject.key, v.subject.version) for v in real if v.what == WRONG}
+    short = {(v.subject.key, v.subject.version) for v in real if v.what != PROVEN} - wrong
+    for verdict in real:
         subject = verdict.subject
-        if subject.trap:
+        named = (subject.key, subject.version)
+        if verdict.what not in (PROVEN, WRONG) or named in short or (verdict.what == PROVEN and named in wrong):
             continue
         path = folder / f"{subject.key.split('/')[0]}.json"
         found = (

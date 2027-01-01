@@ -148,6 +148,15 @@ class Table:
     def buy_upgrade(self, upgrade: str) -> dict[str, object]:
         return asdict(self._desk.table().buy(upgrade))
 
+    def crown_shop(self) -> dict[str, object]:
+        return asdict(self._desk.table().crowns())
+
+    def buy_crown(self, upgrade: str) -> dict[str, object]:
+        return asdict(self._desk.table().buy_crown(upgrade))
+
+    def refund(self) -> dict[str, object]:
+        return asdict(self._desk.table().refund())
+
     def _your(self) -> Civs:
         """Give Your Civs of the open save."""
         table = self._desk.table()
@@ -158,8 +167,47 @@ class Table:
     def opened(self, *names: str) -> dict[str, object]:
         return asdict(self._desk.table().opened(*names))
 
+    def run_page(self) -> dict[str, object]:
+        return asdict(self._desk.run().page())
+
+    def run_difficulty(self, at: int) -> dict[str, object]:
+        return asdict(self._desk.run().difficulty(at))
+
+    def run_crown(self, action: str, choice: str) -> dict[str, object]:
+        return asdict(self._desk.run().crown(action, choice))
+
+    def run_pick(self, offer: int, place: int) -> dict[str, object]:
+        return asdict(self._desk.run().pick(offer, place))
+
+    def run_claim(self, place: int) -> dict[str, object]:
+        return asdict(self._desk.run().claim(place))
+
+    def run_play(self) -> dict[str, object]:
+        return asdict(self._desk.play_run())
+
+    def run_match(self) -> dict[str, object]:
+        return asdict(self._desk.run().match())
+
+    def run_seen(self) -> dict[str, object]:
+        return asdict(self._desk.run().seen())
+
+    def run_drop(self) -> dict[str, object]:
+        return asdict(self._desk.run().drop())
+
+    def run_again(self) -> dict[str, object]:
+        return asdict(self._desk.run().again())
+
+    def run_take_loss(self) -> dict[str, object]:
+        return asdict(self._desk.run().take_loss())
+
+    def run_pretend(self, outcome: Pretended) -> dict[str, object]:
+        return asdict(self._desk.run().pretend(outcome))
+
     def screen(self) -> dict[str, object]:
         return asdict(self._desk.table().screen())
+
+    def feats(self) -> dict[str, object]:
+        return asdict(self._desk.feats())
 
     def roll(self) -> dict[str, object]:
         return asdict(self._desk.table().roll())
@@ -173,15 +221,20 @@ class Table:
     def play(self) -> dict[str, object]:
         return asdict(self._desk.play())
 
+    def items(self) -> dict[str, object]:
+        return asdict(self._desk.table().items())
+
+    def wear(self, name: str) -> dict[str, object]:
+        return asdict(self._desk.table().wear(name))
+
+    def improve_item(self, name: str, seen: str) -> dict[str, object]:
+        return asdict(self._desk.table().improve(name, seen))
+
     def history(self) -> dict[str, object]:
         return asdict(self._desk.table().history())
 
     def match(self) -> dict[str, object]:
         return asdict(self._desk.table().match())
-
-    def replay(self) -> dict[str, object]:
-        self._desk.table().put_back()
-        return asdict(self._desk.play())
 
     def seen(self) -> dict[str, object]:
         return asdict(self._desk.table().seen())
@@ -213,8 +266,17 @@ class Table:
     def swap(self, place: str, key: str) -> dict[str, object]:
         return asdict(self._your().swap(place, key))
 
+    def twice(self, place: str) -> dict[str, object]:
+        return asdict(self._your().twice(place))
+
+    def lost_art(self, name: str) -> dict[str, object]:
+        return asdict(self._your().lost_art(name))
+
     def set_age(self, place: str, age: str) -> dict[str, object]:
         return asdict(self._your().set_age(place, age))
+
+    def set_version(self, place: str, version: str) -> dict[str, object]:
+        return asdict(self._your().set_version(place, version))
 
     def improve(self, place: str) -> dict[str, object]:
         return asdict(self._your().improve(place))

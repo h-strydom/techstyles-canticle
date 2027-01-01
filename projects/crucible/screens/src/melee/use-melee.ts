@@ -30,8 +30,6 @@ export interface Melee {
   refresh: () => void;
   /** Takes the mark off entries of the menu that were opened. */
   opened: (...entries: string[]) => void;
-  /** The battle of the result once more. */
-  replay: () => void;
 }
 
 type Run = <T>(asked: Promise<T>, take: (answer: T) => void) => void;
@@ -110,8 +108,9 @@ export function useMelee(door: Door): Melee {
   };
   const close = (): void => {
     shut();
-    // A paid battle is gone from the table: the core lets go of it and rolls the next one.
-    if (isPaid(shown)) {
+    // A paid battle is gone from the table: the core lets go of it and rolls the next one. Items that came are
+    // told once, and the core lets go of them the same way.
+    if (isPaid(shown) || shown?.state === "owed") {
       run(door.seen(), answer);
       run(door.screen(), show);
     }
@@ -135,10 +134,5 @@ export function useMelee(door: Door): Melee {
     close,
     refresh: () => run(door.screen(), show),
     opened,
-    replay: () => {
-      shut();
-      write(door.replay);
-      run(door.screen(), show);
-    },
   };
 }

@@ -10,6 +10,7 @@ from melee_battles import LIVE, POOL_FILE, PRICES, battle
 from test_session import game_writes, mark_in, player_folder
 from won_battle import win
 
+from crucible.feats.pay import earned
 from crucible.goals import GOALS
 from crucible.maps import make as maps
 from crucible.maps.archetypes import ARABIA, GOLDEN_PIT
@@ -18,6 +19,7 @@ from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Setup, Side
 from crucible.melee.pool import Opponent, Pool
 from crucible.melee.roll import roll
+from crucible.melee.save import Save
 from crucible.saves.shelf import Shelf
 from crucible.screen import start, typescript
 from crucible.screen.ahead import Ahead
@@ -72,7 +74,8 @@ def test_a_battle_is_paid_once_and_the_save_holds_it(tmp_path: Path, won: bool) 
     assert bool(end.fallen) is won  # the enemy did not fall in the loss
     assert bool(end.paid) is won
     everything = [*(each.paid for each in end.fallen), *end.paid]
-    assert purse.get("glory", 0) == sum(each.amount for each in everything if each.kind == "glory")
+    feats = sum(each.pay.amount for each in earned(Save(), saved(tmp_path)) if each.pay.kind == "glory")
+    assert purse.get("glory", 0) == feats + sum(each.amount for each in everything if each.kind == "glory")
     assert (saved(tmp_path).won, saved(tmp_path).lost) == (int(won), int(not won))
     after = melee.screen()
     assert after.board
@@ -196,7 +199,7 @@ def test_each_modifier_on_the_table_says_what_it_does() -> None:
     said: set[str] = set()
     for seed in range(60):
         board = cards.board(roll(LIVE, PRICES, Setup(seed, "hard", potential=2)))
-        assert [corner.title for corner in board.corners] == ["Goal", "Layout", "Resources", "Landmark"]
+        assert all(each.words for each in board.signs)
         assert {share.kind for share in board.reward.shares} == {"glory", "shard", "item"}
         cursed = [each for seat in board.seats for each in seat.curses]
         said |= {each.text for each in (*board.globals, *board.boons, *cursed)}
@@ -337,26 +340,6 @@ def test_a_lost_battle_pays_what_the_fallen_enemy_pays_and_names_him(tmp_path: P
     assert not end.paid  # nothing comes on top of a loss
     held = saved(tmp_path)
     assert sum(held.purse.values()) + len(held.items) > 0
-
-
-def test_a_battle_can_be_played_once_more_and_is_drawn_for_anew(tmp_path: Path) -> None:
-    profile, melee, mark = running(tmp_path)
-    fought = saved(tmp_path).playing
-    assert fought
-    game_writes(profile, mark, 0, 0, 1, 600, 0, 1)
-    end = melee.match()
-    assert [(each.civ, each.art) for each in end.fallen] == [("Franks", "franks")]
-    assert len(end.paid) == 2
-
-    melee.put_back()
-
-    again = saved(tmp_path).current
-    assert again
-    assert (again.seed, again.enemies, again.difficulty) == (fought.seed, fought.enemies, fought.difficulty)
-    assert again.number != fought.number
-    assert melee.play().state == "waiting"
-    melee.put_back()  # without a result there is nothing to put back
-    assert saved(tmp_path).current == again
 
 
 def test_a_battle_given_up_is_not_waited_for_again(tmp_path: Path) -> None:

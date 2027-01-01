@@ -2,15 +2,22 @@
 
 from dataclasses import dataclass, replace
 
+from crucible.achievements.held import kept
 from crucible.battle import new_mark
+from crucible.feats import pay as feats
+from crucible.field import YOU
+from crucible.melee import items
 from crucible.melee.fought import Fought, Taken
+from crucible.melee.items import Item
 from crucible.melee.model import Rolled, Setup
 from crucible.melee.pay import Reward, lost, won
 from crucible.melee.pool import Pool
 from crucible.melee.prices import DIFFICULTIES, Prices
+from crucible.melee.purse import paid_into
 from crucible.melee.roll import NothingToOfferError, roll
 from crucible.melee.save import Save
 from crucible.report import Tally
+from crucible.report_numbers import KILLER
 
 
 @dataclass(frozen=True)
@@ -49,16 +56,6 @@ def bring_back(save: Save) -> Save:
     return replace(save, current=save.previous, previous=save.current)
 
 
-def put_back(save: Save, battle: Rolled) -> Save:
-    """Put a battle that was played on the table again, to be played once more: the same map and the same enemies.
-
-    It counts as a new battle, so it is paid with draws of its own. With the old ones, a battle that brought an item
-    would bring it again each time.
-    """
-    again = replace(battle, number=save.rolls + 1)
-    return replace(save, rolls=save.rolls + 1, current=again, previous=save.current)
-
-
 def set_difficulty(save: Save, difficulty: str) -> Save:
     """Change the difficulty of the battle that is shown. The rest of it stays.
 
@@ -92,28 +89,56 @@ def load_again(save: Save) -> Save:
     return replace(save, mark=new_mark())
 
 
-def paid_into(save: Save, rewards: list[Reward]) -> Save:
-    """Put rewards into what the player keeps."""
-    purse = dict(save.purse)
+def _kings_taken(battle: Rolled, taken: Taken, players: tuple[Tally, ...]) -> list[int]:
+    """Name the places of the enemies whose King you killed, once for each draw that this pays."""
+    enemies = players[1 + bool(battle.ally) :]
+    return [place for place, each in enumerate(enemies) if each.numbers.get(KILLER) == YOU] * taken.king_draws
+
+
+def which(save: Save, rewards: list[Reward], offered: tuple[Item, ...]) -> tuple[list[Reward], dict[str, str]]:
+    """Say which item each draw of one brought. Give the rewards so, and what is owned after them."""
+    catalogue, owned, found = items.load(), dict(save.owned), list[Reward]()
     for each in rewards:
-        if each.item:
+        if each.item is None:
+            found.append(each)
             continue
-        name = f"{each.kind}:{each.civ}" if each.civ else each.kind
-        purse[name] = purse.get(name, 0) + each.amount
-    return replace(save, purse=purse, items=(*save.items, *(each.item for each in rewards if each.item)))
+        drawn = items.draw(
+            catalogue,
+            offered,
+            owned,
+            seed=each.item.seed,
+            difficulty=each.item.difficulty,
+            potential=each.item.potential,
+            certain=each.sure,
+        )
+        if not drawn.item:
+            found.append(Reward("shards", drawn.shards, each.civ, by=each.by))
+            continue
+        owned[drawn.item] = drawn.rarity
+        found.append(replace(each, item=replace(each.item, id=drawn.item, rarity=drawn.rarity)))
+    return found, owned
 
 
-def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Reward]]:
-    """Count a result once, and pay it. A result of any other load than the last one changes nothing."""
+def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...] = ()) -> tuple[Save, list[Reward]]:
+    """Count a result once, and pay it with the feats that it reaches. A result of another load changes nothing.
+
+    `offered` are the items that can be drawn; a draw of an item pays Shards when there is none to give.
+    """
     battle = save.playing
     if battle is None or result.mark != save.mark:
         return save, []
     if result.difficulty in DIFFICULTIES:  # it is chosen in the game, and the pay follows what was played
         battle = replace(battle, difficulty=result.difficulty)
-    rewards = won(battle, prices, dry=save.dry) if result.won else lost(battle, prices, defeated=result.defeated)
+    taken = save.playing_as or Taken()
+    more = _kings_taken(battle, taken, result.players)
+    if result.won:
+        rewards = won(battle, prices, dry=save.dry, more=more)
+    else:
+        rewards = lost(battle, prices, defeated=result.defeated, more=more)
+    rewards, owned = which(save, rewards, offered)
     record = Fought(
         rolled=battle,
-        taken=save.playing_as or Taken(),
+        taken=taken,
         won=result.won,
         played=result.played,
         defeated=result.defeated,
@@ -126,8 +151,9 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
     wins = save.wins + result.won
     hard_enough = DIFFICULTIES.index(battle.difficulty) >= DIFFICULTIES.index(prices.potential_from)
     opens = result.won and hard_enough and battle.potential == save.potential_max
-    return replace(
+    after = replace(
         paid_into(save, rewards),
+        owned=owned,
         playing=None,
         playing_as=None,
         battles=(*save.battles, record),
@@ -139,4 +165,5 @@ def settle(save: Save, result: Result, prices: Prices) -> tuple[Save, list[Rewar
         lost=save.lost + (not result.won),
         wins=wins % prices.wins_for_a_run,
         runs=save.runs + wins // prices.wins_for_a_run,
-    ), rewards
+    )
+    return kept(feats.paid(after)), rewards

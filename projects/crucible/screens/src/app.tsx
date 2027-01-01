@@ -3,23 +3,26 @@ import { Button, Dialog, Frame, Heading, type MenuEntry } from "interface";
 import { ArtNotice } from "./art-notice.tsx";
 import { Choose } from "./choose/choose.tsx";
 import type { Door } from "./door.ts";
+import { Feats } from "./feats/feats.tsx";
 import { HomeFrame } from "./home/home-frame.tsx";
 import type { Page } from "./home/menu.ts";
 import { SavesPage } from "./home/saves.tsx";
 import { HistoryPage } from "./history/history.tsx";
 import { PlayPick } from "./yourcivs/play-pick.tsx";
 import { useHome } from "./home/use-home.ts";
+import { Items } from "./items/items.tsx";
 import { MatchDialog } from "./melee/match.tsx";
 import { Side } from "./melee/side.tsx";
 import { MapCard, Places } from "./melee/table.tsx";
 import { type Melee, useMelee } from "./melee/use-melee.ts";
+import { RunScreen } from "./run/run.tsx";
 import { Store } from "./store/store.tsx";
-import type { Entry } from "./values.ts";
+import type { Entry, Screen } from "./values.ts";
 import { YourCivsScreen } from "./yourcivs/your-civs.tsx";
 import "./melee/melee.css";
 
 /* A page of the open save. */
-type Place = "melee" | "play" | "civs" | "store" | "history";
+type Place = "melee" | "play" | "crucible" | "civs" | "store" | "history" | "items" | "feats";
 
 /* The entry of the menu as the save has it: not there, or there with or without its mark. */
 function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEntry[] {
@@ -27,12 +30,25 @@ function extra(entries: readonly Entry[], id: string, entry: MenuEntry): MenuEnt
   return found === undefined ? [] : [{ ...entry, fresh: found.new }];
 }
 
-/* Entries of pages that are not built are not here: The Crucible, Items, Feats. The order never changes. */
-function menu(entries: readonly Entry[], place: Place, open: (place: Place) => void): MenuEntry[] {
+/* The Crucible is in the menu from the time that the first run opened. */
+function crucible(wins: Screen["wins"] | undefined, place: Place, open: (place: Place) => void): MenuEntry[] {
+  if (wins?.crucible !== true) {
+    return [];
+  }
+  const count = wins.runs > 0 ? { count: { number: wins.runs, of: "runs waiting" } } : {};
+  return [{ label: "The Crucible", current: place === "crucible", onOpen: () => open("crucible"), ...count }];
+}
+
+/* Entries of pages that are not built are not here. The order never changes. */
+function menu(screen: Screen | null, place: Place, open: (place: Place) => void): MenuEntry[] {
+  const entries = screen?.menu ?? [];
   return [
     { label: "Grand Melee", current: place === "melee" || place === "play", onOpen: () => open("melee") },
+    ...crucible(screen?.wins, place, open),
     ...extra(entries, "your_civs", { label: "Your Civs", current: place === "civs", onOpen: () => open("civs") }),
+    ...extra(entries, "items", { label: "Items", current: place === "items", onOpen: () => open("items") }),
     ...extra(entries, "store", { label: "Store", onOpen: () => open("store") }),
+    ...extra(entries, "feats", { label: "Feats", current: place === "feats", onOpen: () => open("feats") }),
     ...extra(entries, "history", { label: "History", current: place === "history", onOpen: () => open("history") }),
   ];
 }
@@ -85,6 +101,9 @@ function Grand({ melee, onChange }: { melee: Melee; onChange: () => void }): Rea
   );
 }
 
+/* The pages that show what the save has kept. */
+const KEPT = { history: HistoryPage, feats: Feats, items: Items };
+
 /* The page of the open save beside its menu. */
 interface ShownProps {
   place: Place;
@@ -94,12 +113,18 @@ interface ShownProps {
 }
 
 function Shown({ place, door, melee, open }: ShownProps): ReactNode {
-  if (place === "history") {
+  if (place === "history" || place === "feats" || place === "items") {
     // A result that arrives adds a battle, and the page is read anew.
-    return <HistoryPage key={melee.screen?.fought} door={door} />;
+    const Kept = KEPT[place];
+    return <Kept key={melee.screen?.fought} door={door} />;
   }
   if (place === "play") {
     return <PlayPick door={door} back={() => open("melee")} />;
+  }
+  if (place === "crucible") {
+    // What is made ready before a run: the items, or the civilisations while no item is owned.
+    const ready = melee.screen?.menu.some((each) => each.id === "items") === true ? "items" : "civs";
+    return <RunScreen door={door.run} prepare={() => open(ready)} />;
   }
   return place === "civs" ? <YourCivsScreen door={door} /> : <Grand melee={melee} onChange={() => open("play")} />;
 }
@@ -109,12 +134,12 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
   const melee = useMelee(door);
   const { screen } = melee;
   const [place, setPlace] = useState<Place>("melee");
-  // What was done elsewhere shows on the table.
+  // What was done elsewhere, or paid by a run, shows on the table.
   const open = (next: Place): void => {
     if (next === "melee" && place !== next) {
       melee.refresh();
     }
-    if (next === "civs" || next === "history") {
+    if (next === "civs" || next === "history" || next === "items" || next === "feats") {
       melee.opened(next === "civs" ? "your_civs" : next);
     }
     setPlace(next);
@@ -126,7 +151,7 @@ function Playing({ door, leave }: { door: Door; leave: () => void }): ReactNode 
     <Frame
       title="Crucible"
       note="for Age of Empires II"
-      entries={menu(screen?.menu ?? [], place, open)}
+      entries={menu(screen, place, open)}
       last={{ label: "Saves", onOpen: leave }}
       foot={<Foot sample={screen?.sample ?? false} />}
     >

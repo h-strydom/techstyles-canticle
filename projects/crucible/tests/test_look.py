@@ -44,3 +44,17 @@ def test_upgrades_of_the_store_are_written_for_the_player(tmp_path: Path, capsys
     assert "upgrade" not in enemy
     with pytest.raises(SystemExit):
         _ = look.main([str(tmp_path), "--upgrade", "no_such:1"])
+
+
+def test_the_crown_shop_and_your_civs_are_written_for_you_and_your_ally(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    asked = "--enemy Franks --ally Franks --crown kindred_banners:1 --crown dawn_of_an_age:1"
+    swapped = "--swap franks/mounted_hp=goths/cheap_infantry"
+    assert look.main([str(tmp_path), *asked.split(), *swapped.split()]) == 0
+    you, ally, _ = (line for line in capsys.readouterr().out.splitlines() if "team " in line)
+    assert "(you)" in you
+    assert "Franks" in ally
+    assert "upgrade" in ally
+    with pytest.raises(SystemExit):
+        _ = look.main([str(tmp_path), "--crown", "no_such:1"])

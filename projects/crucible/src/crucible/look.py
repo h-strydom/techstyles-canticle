@@ -13,9 +13,10 @@ from pathlib import Path
 
 from crucible import report, scenario_file
 from crucible.battle import Battle, new_mark
+from crucible.civs import load as civs
 from crucible.goals import CONQUER, GOALS
-from crucible.maps.archetypes import ARCHETYPES
-from crucible.melee import glory
+from crucible.maps.archetypes import ALL
+from crucible.melee import crown, glory
 from crucible.melee import pool as pools
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.curses import chosen
@@ -23,8 +24,13 @@ from crucible.melee.model import Chosen, Enemy, Kind, Rolled, Side
 from crucible.melee.pool import Modifier, Pool
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
-from crucible.melee.yours import Yours
+from crucible.melee.yours import Yours, yours
+from crucible.mixing.model import Mixing, Swap
+from crucible.mixing.stock import unproven
 from crucible.session import SCENARIO
+from crucible.sites import lure
+from crucible.sites.data import BY_ID, RESOURCES, SITES
+from crucible.sites.place import NoSiteError
 
 
 @dataclass
@@ -46,6 +52,15 @@ class Wanted:
     curse: list[str] = field(default_factory=list[str])
     upgrade: list[str] = field(default_factory=list[str])
     mastered: list[str] = field(default_factory=list[str])
+    crown: list[str] = field(default_factory=list[str])
+    civ: str = "Britons"
+    swap: list[str] = field(default_factory=list[str])
+    add: list[str] = field(default_factory=list[str])
+    twice: str = ""
+    lost: str = ""
+    monument: str = ""
+    ruin: list[str] = field(default_factory=list[str])
+    lure: bool = False
     read: Path | None = None
     mark: int = 0
 
@@ -55,7 +70,7 @@ def _parser() -> argparse.ArgumentParser:
     _ = parser.add_argument("folder", nargs="?", type=Path, help="where the scenario is written")
     _ = parser.add_argument("--name", default=SCENARIO, help="of the file; the game names the report like it")
     _ = parser.add_argument("--seed", type=int, default=1, help="what the map follows from")
-    _ = parser.add_argument("--map", default="arabia", choices=sorted(ARCHETYPES))
+    _ = parser.add_argument("--map", default="arabia", choices=sorted(ALL))
     _ = parser.add_argument("--dial", action="append", default=[], metavar="NAME=VALUE")
     _ = parser.add_argument("--enemy", action="append", default=[], metavar="CIV", help="once for each enemy")
     _ = parser.add_argument("--ally", default="", metavar="CIV")
@@ -67,6 +82,16 @@ def _parser() -> argparse.ArgumentParser:
     _ = parser.add_argument("--curse", action="append", default=[], metavar="ENEMY:ID[:LEVEL]")
     _ = parser.add_argument("--upgrade", action="append", default=[], metavar="ID:LEVEL", help="of the Glory Store")
     _ = parser.add_argument("--mastered", action="append", default=[], metavar="ID", help="of the Glory Store")
+    _ = parser.add_argument("--crown", action="append", default=[], metavar="ID:LEVEL", help="of the Crown Shop")
+    _ = parser.add_argument("--civ", default="Britons", help="the civilization that you play")
+    _ = parser.add_argument("--swap", action="append", default=[], metavar="OWN=PIECE", help="as Your Civs")
+    _ = parser.add_argument("--add", action="append", default=[], metavar="PIECE", help="beside your own ones")
+    _ = parser.add_argument("--twice", default="", metavar="OWN", help="the own bonus that counts twice")
+    _ = parser.add_argument("--lost", default="", metavar="TECH", help="the Lost Art")
+    _ = parser.add_argument("--monument", choices=RESOURCES, help="put a monument on the map that gives this")
+    ruins = [site.id for site in SITES if not site.monument]
+    _ = parser.add_argument("--ruin", action="append", default=[], choices=ruins, help="once for each ruin")
+    _ = parser.add_argument("--lure", action="store_true", help="send computer players to the sites")
     _ = parser.add_argument("--read", type=Path, metavar="FILE", help="say what a report file holds")
     _ = parser.add_argument("--mark", type=int, default=0, help="the number of the battle of --read")
     return parser
@@ -109,13 +134,46 @@ def _rolled(wanted: Wanted, pool: Pool) -> Rolled:
     )
 
 
-def _yours(wanted: Wanted) -> Yours:
-    """Give what the player takes along from the Glory Store."""
-    bought = dict(each.split(":", 1) for each in wanted.upgrade)
-    if unknown := (set(bought) | set(wanted.mastered)) - set(glory.upgrades()):
-        raise ValueError(f"There is no upgrade {min(unknown)}. There are: {', '.join(glory.upgrades())}.")
-    levels = {name: int(level) for name, level in bought.items()}
-    return glory.with_upgrades(Yours(), Save(upgrades=levels, mastered=tuple(wanted.mastered)))
+def _levels(wanted: Wanted) -> dict[str, int]:
+    """Read what was bought in the two stores."""
+    levels: dict[str, int] = {}
+    for asked, known in ((wanted.upgrade, glory.upgrades()), (wanted.crown, crown.upgrades())):
+        found = dict(each.split(":", 1) for each in asked)
+        if unknown := set(found) - set(known):
+            raise ValueError(f"There is no upgrade {min(unknown)}. There are: {', '.join(known)}.")
+        levels |= {name: int(level) for name, level in found.items()}
+    return levels
+
+
+def _mixing(wanted: Wanted) -> Mixing:
+    """Put together the versions of the civilizations that were asked for. A swap is of the civilization it names."""
+    mixing = Mixing(civ=wanted.civ, main=wanted.civ)
+    swaps = tuple(Swap(*each.split("=", 1)) for each in wanted.swap)
+    catalogue = civs.shipped()
+    named = {catalogue.piece(each.base).civ for each in swaps} | {wanted.civ}
+    for civ in sorted(named):
+        mine = civ == wanted.civ
+        mix = replace(
+            mixing.of(civ),
+            swaps=tuple(each for each in swaps if catalogue.piece(each.base).civ == civ),
+            added=tuple(wanted.add) if mine else (),
+            twice=wanted.twice if mine else "",
+            lost=wanted.lost if mine else "",
+        )
+        mixing = replace(mixing, mixes=mixing.keeping(mix))
+    return replace(mixing, unlocked=tuple(sorted(named - {wanted.civ})))
+
+
+def _save(wanted: Wanted) -> Save:
+    if unknown := set(wanted.mastered) - set(glory.upgrades()):
+        raise ValueError(f"There is no upgrade {min(unknown)}.")
+    return Save(upgrades=_levels(wanted), mastered=tuple(wanted.mastered), mixing=_mixing(wanted))
+
+
+def _yours(save: Save) -> Yours:
+    """Give what the player takes along, seen in the game or not: this is what a match is to show."""
+    mine = yours(save.mixing, unproven(civs.shipped()))
+    return crown.with_crowns(glory.with_upgrades(mine, save), save)
 
 
 def battle(wanted: Wanted, pool: Pool) -> Battle:
@@ -125,7 +183,10 @@ def battle(wanted: Wanted, pool: Pool) -> Battle:
         ValueError: there is no such modifier or enemy.
         CannotPlayError: a modifier cannot be given.
     """
-    found = battle_of(_rolled(wanted, pool), pool, wanted.mark or new_mark(), _yours(wanted))
+    save = _save(wanted)
+    rolled = _rolled(wanted, pool)  # the ally is the one that was asked for, so nothing draws another
+    ally = crown.ally_of(rolled, save, unproven(civs.shipped()))
+    found = battle_of(rolled, pool, wanted.mark or new_mark(), _yours(save), ally)
     dials = dict(each.split("=", 1) for each in wanted.dial)
     return replace(found, kind=wanted.map, dials=tuple(sorted(dials.items())))
 
@@ -152,6 +213,11 @@ def _numbers(players: Sequence[report.Tally]) -> list[str]:
     return lines
 
 
+def _sites(wanted: Wanted) -> list[int]:
+    monument = [f"monument-{wanted.monument}"] if wanted.monument else []
+    return [BY_ID[name] for name in (*monument, *wanted.ruin)]
+
+
 def _read(file: Path, mark: int) -> int:
     found = report.read(file.read_bytes(), mark)
     print(f"{found.outcome.value}, second {found.second}, {found.difficulty}, enemies fallen: {found.defeated}")
@@ -173,10 +239,16 @@ def main(arguments: Sequence[str] | None = None) -> int:
         found = battle(wanted, pools.load())
         wanted.folder.mkdir(parents=True, exist_ok=True)
         path = wanted.folder / f"{wanted.name}.aoe2scenario"
-        scenario_file.write(found, path)
-    except (ValueError, CannotPlayError) as error:
+        scenario_file.write(found, path, also=lure.add if wanted.lure else None, sites=_sites(wanted))
+    except (ValueError, CannotPlayError, NoSiteError) as error:
         parser.error(str(error))
-    for line in (*_said(found), f"Set the difficulty in the game to {wanted.difficulty.title()}.", f"Written: {path}"):
+    said = [f"Site: {SITES[number].words}" for number in _sites(wanted)]
+    for line in (
+        *_said(found),
+        *said,
+        f"Set the difficulty in the game to {wanted.difficulty.title()}.",
+        f"Written: {path}",
+    ):
         print(line)
     return 0
 

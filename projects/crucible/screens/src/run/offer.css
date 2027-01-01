@@ -1,0 +1,37 @@
+/* The pick of one of three: equal cards, the gain and the price each on its own line. */
+@import "../tokens.css";
+
+.offer {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--space-4);
+}
+.offer .card {
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-4);
+}
+.offer .card > i {
+  margin-top: auto;
+}
+.offer .boon-gives {
+  color: var(--boon);
+}
+.offer .boon-costs {
+  color: var(--curse);
+}
+.offer .dark .boon-gives {
+  color: var(--boon-bg);
+}
+.offer .dark .boon-costs {
+  color: var(--curse-bg);
+}
+.offer .boon-art {
+  width: var(--run-pick);
+  height: var(--run-pick);
+  object-fit: contain;
+}
+.offer .reward-item {
+  width: var(--sign);
+  height: var(--sign);
+}

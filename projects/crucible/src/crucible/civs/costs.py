@@ -30,6 +30,47 @@ def table(tree: Tree, catalogue: Catalogue) -> str:
     return "{\n" + ",\n".join(lines) + "\n}\n"
 
 
+def discounted(catalogue: Catalogue) -> set[tuple[str, str]]:
+    """Name each resource and thing of which some piece takes a fixed amount from the price."""
+    return {
+        (each.stat.removesuffix("_cost"), name)
+        for piece in catalogue.pieces.values()
+        for effects in piece.versions.values()
+        for each in effects
+        if each.do == "add" and each.stat.endswith("_cost") and (each.value or 0) < 0
+        for name in each.on
+    }
+
+
+def prices(tree: Tree, catalogue: Catalogue) -> str:
+    """Give the file of prices: for each resource, what the things cost that a fixed discount names."""
+    found: dict[str, dict[str, int]] = {}
+    for resource, name in sorted(discounted(catalogue)):
+        known = [
+            tree.things[n].cost.get(RESOURCES.index(resource))
+            for n in catalogue.things.get(name, ())
+            if n in tree.things
+        ]
+        if amounts := [each for each in known if each]:
+            found.setdefault(resource, {})[name] = min(amounts)
+    return json.dumps(found, indent=1) + "\n"
+
+
+def bases(tree: Tree) -> str:
+    """Give the file of what every thing and technology costs, by its number. No sum of discounts goes past a part
+    of it (`give/floor.py`).
+    """
+    lines: list[str] = []
+    for kind, known in (("things", tree.things), ("technologies", tree.technologies)):
+        rows = [
+            f"  {json.dumps(resource)}: "
+            + json.dumps({str(n): known[n].cost[number] for n in sorted(known) if known[n].cost.get(number)})
+            for number, resource in enumerate(RESOURCES)
+        ]
+        lines.append(f" {json.dumps(kind)}: {{\n" + ",\n".join(rows) + "\n }")
+    return "{\n" + ",\n".join(lines) + "\n}\n"
+
+
 def _named(catalogue: Catalogue, targets: tuple[str, ...], kind: str) -> set[str] | None:
     """Write out targets as names, or give None for a class of the game or a list by a rule."""
     found: set[str] = set()

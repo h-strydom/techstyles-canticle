@@ -41,6 +41,7 @@ function standing(one: Upgrade): string {
 /* What it gives now, what the next level gives, what every level does, and the mastery if there is one. */
 function About({ one, onBuy }: { one: Upgrade; onBuy: () => void }): ReactNode {
   const last = one.mastery === "" ? [] : [{ title: `Mastery: ${one.mastery}`, lines: [one.mastery_text] }];
+  const groups = one.spelled.length === 0 ? [] : [{ title: "Which buildings", lines: one.spelled }];
   return (
     <>
       <div className="choose-facts" key={one.id}>
@@ -50,6 +51,7 @@ function About({ one, onBuy }: { one: Upgrade; onBuy: () => void }): ReactNode {
             { title: "Next level", lines: [one.after || "It is at its highest"] },
             { title: one.max === 0 ? "Every level after" : "Every level", lines: [one.every] },
             ...last,
+            ...groups,
           ]}
         />
       </div>

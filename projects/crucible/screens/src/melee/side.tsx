@@ -9,8 +9,8 @@ function Goal({ board, screen, melee }: { board: Board; screen: Screen; melee: M
   const [first = "", ...rest] = screen.difficulties;
   return (
     <Card label="Goal">
-      <h3>{board.goal.name}</h3>
-      <p>{`${board.goal.text}. ${board.side}.`}</p>
+      <h3 className="one-line">{board.goal.line}</h3>
+      <p>{board.goal.text}</p>
       <div className="card-end">
         <Stepper label="Difficulty" steps={[first, ...rest]} at={screen.difficulty} onChange={melee.difficulty} />
       </div>
@@ -33,12 +33,13 @@ function Pay({ board }: { board: Board }): ReactNode {
 }
 
 function Own({ screen, onChange }: { screen: Screen; onChange: () => void }): ReactNode {
-  const { name, unit, pieces, change, lock } = screen.own;
+  const { name, unit, items, pieces, change, lock } = screen.own;
   return (
     <Card label="Your civilisation">
       <h3 className="one-line">Your {name}</h3>
       {unit === "" ? null : <p className="one-line">Unique unit: {unit}</p>}
       <p>{pieces}</p>
+      {items === "" ? null : <p className="one-line">{items}</p>}
       {change ? (
         <div className="card-end">
           <Button

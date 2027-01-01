@@ -7,21 +7,18 @@ yet won is among them.
 from dataclasses import dataclass
 from typing import Literal
 
-Much = Literal["", "a little", "plainly", "a lot"]
 RewardKind = Literal["glory", "shard", "crown", "item"]
 # "refused" cannot be played yet; "void" ended without a result; "none" means that no battle is out.
-MatchState = Literal["none", "refused", "waiting", "playing", "won", "lost", "void"]
+MatchState = Literal["none", "refused", "waiting", "playing", "won", "lost", "void", "owed"]
 Pretended = Literal["won", "lost", "gave up", "no result"]
 
 
 @dataclass(frozen=True)
 class Modifier:
-    """A Global, Boon or Curse on the screen. `much` says how far it moves the reward, in the direction of `lowers`."""
+    """A Global, Boon or Curse on the screen."""
 
     name: str
     text: str
-    much: Much
-    lowers: bool
 
 
 @dataclass(frozen=True)
@@ -40,21 +37,7 @@ class Goal:
 
     name: str
     text: str
-
-
-@dataclass(frozen=True)
-class Corner:
-    """One of the four signs round the map: goal, layout, resources and landmark, always in this order.
-
-    `name` is the word under the sign and `more` counts what has no room there. Without `art`, this roll has nothing
-    for this corner.
-    """
-
-    title: str
-    name: str
-    more: str
-    lines: tuple[str, ...]
-    art: str
+    line: str  # the goal, who stands against whom, and what the battle pays: "Conquest: 1v3, 160%"
 
 
 @dataclass(frozen=True)
@@ -77,6 +60,22 @@ class Reward:
     win: str
 
 
+MapRow = Literal["resources", "map", "start"]
+
+
+@dataclass(frozen=True)
+class MapSign:
+    """An icon of the map card. `medal`: 1 bronze, 2 silver, 3 gold, or 0 for none. `words` are said on hover.
+
+    The signs come in their order. Those of one `row` follow each other, and each row starts a new line.
+    """
+
+    art: str
+    words: str
+    medal: int
+    row: MapRow
+
+
 @dataclass(frozen=True)
 class Board:
     """The rolled battle."""
@@ -84,9 +83,8 @@ class Board:
     number: int
     map: str
     map_art: str
-    corners: tuple[Corner, ...]
+    signs: tuple[MapSign, ...]
     goal: Goal
-    side: str
     globals: tuple[Modifier, ...]
     boons: tuple[Modifier, ...]
     seats: tuple[Seat, ...]
@@ -102,6 +100,7 @@ class Wins:
     words: str
     tip: str
     runs: int
+    crucible: bool  # whether the menu has The Crucible: from the time that the first run opened
 
 
 @dataclass(frozen=True)
@@ -111,6 +110,7 @@ class Own:
     name: str
     art: str
     unit: str  # the unique unit that your Castle trains, or nothing
+    items: str  # the items that are on, or nothing
     pieces: str
     change: bool  # there is another civilization to play
     lock: str  # why it cannot be changed now, or nothing
@@ -277,12 +277,21 @@ class Raise:
 
 
 @dataclass(frozen=True)
+class Owned:
+    """A version that you have of the piece in a place. `lock` says why it cannot stand there now, or nothing."""
+
+    level: Level
+    lock: str
+    cost: int  # of the room, what the place would take at this version
+
+
+@dataclass(frozen=True)
 class Place:
     """One place of your civilization and what is in it: `civ` is whose piece it is.
 
     A fixed one keeps its own; a shut one is not open to swaps yet. `name` is empty for a bonus, and `text` says of
     a unique unit its class. `tiers` are the versions that it comes in, none for a unit. `age` is that of a unique
-    technology, or empty.
+    technology, or empty. `owned` are the versions to choose from, none while you have only Normal.
     """
 
     key: str
@@ -302,6 +311,11 @@ class Place:
     tiers: tuple[Level, ...]
     age: str
     next: Raise | None
+    owned: tuple[Owned, ...]
+    added: bool  # beside the own ones, as Second Guard and Team Bonus allow it
+    double: str  # what the button for Twice Blessed says, or nothing where there is none
+    double_lock: str
+    cost: int  # what it takes of the room now; a piece in its own civilization takes nothing
 
 
 @dataclass(frozen=True)
@@ -319,6 +333,15 @@ class YourCiv:
 
 
 @dataclass(frozen=True)
+class LostArt:
+    """The Lost Art of a civilization. `why` says why none can be picked, or nothing."""
+
+    why: str
+    picked: str
+    choices: tuple[str, ...]
+
+
+@dataclass(frozen=True)
 class YourCivs:
     """All that Your Civs shows: the civilization that is chosen, changed in place."""
 
@@ -328,13 +351,13 @@ class YourCivs:
     art: str
     civs: tuple[YourCiv, ...]
     changes: tuple[str, ...]
-    used: int
-    limit: int
+    used: int  # complexity that the civilization's places take
+    room: int  # what it can take
     crowns: int
     shards: int
     any_age: bool
     places: tuple[Place, ...]
-    lost_art: str
+    lost_art: LostArt
 
 
 @dataclass(frozen=True)
@@ -351,6 +374,7 @@ class Option:
     own: bool
     current: bool
     lock: str
+    cost: int  # of the room, what the place would take with it
 
 
 @dataclass(frozen=True)
@@ -365,7 +389,7 @@ class Upgrade:
     """An upgrade of the Glory Store. `max` is 0 for one without an end, `price` 0 when there is nothing to buy.
 
     `every` holds the value of every level, or for one without an end what each further level adds. `mastery` is
-    empty when there is none to have.
+    empty when there is none to have. `spelled` names what is in each group that the words of the upgrade shorten.
 
     `now` is empty before the first level, and `after` at the highest. `action` is what the button says, and `lock`
     why it cannot be pressed, or nothing.
@@ -384,6 +408,7 @@ class Upgrade:
     mastery: str
     mastery_text: str
     every: str
+    spelled: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -392,6 +417,38 @@ class Glory:
 
     upgrades: tuple[Upgrade, ...]
     glory: int
+    said: str
+
+
+@dataclass(frozen=True)
+class CrownUpgrade:
+    """An upgrade of the Crown Shop. `every` says what each level gives, `now` is empty before the first and
+    `after` at the highest. `refund` is the Glory that it would pay back now, or 0.
+    """
+
+    id: str
+    tab: str
+    name: str
+    art: str
+    level: int
+    max: int
+    now: str
+    after: str
+    price: int
+    action: str
+    lock: str
+    every: tuple[str, ...]
+    refund: int
+    note: str = ""  # when what was bought holds, where that is not at once
+
+
+@dataclass(frozen=True)
+class CrownShop:
+    """The page Crown Shop. A tab is its name and, as its one line, its id."""
+
+    tabs: tuple[Topic, ...]
+    upgrades: tuple[CrownUpgrade, ...]
+    crowns: int
     said: str
 
 
@@ -444,3 +501,77 @@ class History:
     kept: str  # how many battles kept their numbers, or nothing when all did
     battles: tuple[Past, ...]
     statistics: tuple[Group, ...]
+
+
+@dataclass(frozen=True)
+class ItemCard:
+    """One item on its page. Without a `rarity` it was not found, and `main` says what it can give."""
+
+    id: str
+    name: str
+    group: str  # the tab: "army", "realm" or "unique"
+    rarity: str
+    word: str
+    type: str
+    main: str
+    costs: str  # what it takes in return, or nothing
+    lines: tuple[str, ...]
+    next: str  # what improving gives, or nothing where it cannot be improved
+    price: int
+    affordable: bool
+    wearable: bool  # it is owned, and the game can be given it
+    worn: bool
+
+
+@dataclass(frozen=True)
+class ItemTab:
+    """A tab of the items, there once something in it was found."""
+
+    id: str
+    name: str
+
+
+@dataclass(frozen=True)
+class ItemsPage:
+    """All that the page Items shows. `slots` holds the id of each item that is on, or nothing for a free slot."""
+
+    tabs: tuple[ItemTab, ...]
+    cards: tuple[ItemCard, ...]
+    slots: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class FeatCard:
+    """One feat. `have` of `need` toward the next step, `reached` of `levels` steps done. `pays` is 0 after the last."""
+
+    name: str
+    art: str
+    text: str
+    have: int
+    need: int
+    reached: int
+    levels: int
+    sign: RewardKind
+    pays: int
+
+
+@dataclass(frozen=True)
+class GoalCard:
+    """One achievement. `tier` goes from 0, easy, to 3, extreme. `waits`: done, but no battle gives its buff yet."""
+
+    name: str
+    art: str
+    tier: int
+    text: str
+    buff: str
+    done: bool
+    waits: bool
+
+
+@dataclass(frozen=True)
+class FeatsPage:
+    """The feats of the open save, those of the civilisations, and the achievements that it can work on."""
+
+    feats: tuple[FeatCard, ...]
+    civs: tuple[FeatCard, ...]
+    achievements: tuple[GoalCard, ...]

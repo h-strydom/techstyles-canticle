@@ -19,10 +19,13 @@ def things() -> list[Thing]:
     """Return every campaign, the finished ones first."""
     published = {live.title for live in live_campaigns()}
     titles = dict.fromkeys(mission.campaign for mission in all_missions(KEPT))
-    found = [
-        Thing(title, screen_of(campaign_slug(title)).get("finished", False), title in published) for title in titles
-    ]
+    found = [_thing(title, title in published) for title in titles]
     return sorted(found, key=lambda thing: not thing.finished)
+
+
+def _thing(title: str, published: bool) -> Thing:
+    screen = screen_of(campaign_slug(title))
+    return Thing(title, screen.get("finished", False), published, screen.get("testing", False))
 
 
 def _state(mods: Path, thing: Thing, number: int | None) -> State:

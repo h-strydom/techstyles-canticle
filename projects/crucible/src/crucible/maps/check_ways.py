@@ -8,9 +8,10 @@ from crucible.maps.shapes import Tile
 from crucible.maps.walk import beside, reachable, way_to
 
 RING_WITHIN = 30  # tiles from a Town Center beyond which nobody gets who is shut in by a wall
+CHOKED_WITHIN = 42  # and the same where the walls stand across the ways of a closed map
 FRONT = 1.1  # a player whose enemy is at most this much further than anybody's has an enemy next door
 UNFAIR_ENEMY = 1.25  # times as long a way to the nearest enemy as another such player
-GATHERED = (Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.SHEEP, Kind.DEER, Kind.BOAR)
+GATHERED = (Kind.GOLD, Kind.STONE, Kind.BERRIES, Kind.SHEEP, Kind.DEER, Kind.BOAR, Kind.RELIC)
 MINED = (Kind.GOLD, Kind.STONE, Kind.BERRIES)  # gone once they are gathered, so a way leads through them
 
 
@@ -28,18 +29,23 @@ def _tiles(field: Field, kinds: tuple[Kind, ...] | frozenset[Kind], player: int 
     }
 
 
-def _holes(field: Field) -> Iterator[str]:
-    """Where one player is walled, all are, and no ring relies on forest or anything else to be shut."""
+def _holes(field: Field, *, closed: bool) -> Iterator[str]:
+    """Where one player is walled, all are, and no ring relies on forest or anything else to be shut.
+
+    On a `closed` map the walls stand only across the ways, and the forest shuts the rest.
+    """
     ring = _tiles(field, WALLS)
     if not ring:
         return
+    within = CHOKED_WITHIN if closed else RING_WITHIN
+    ring |= _tiles(field, (Kind.TREE,)) | field.water() if closed else set()
     for player in field.players():
         start = field.start(player)
         if not _tiles(field, WALLS, player):
             yield f"Player {player} has no wall, and others have one."
             continue
         inside = reachable(field.size, ring | set(start.tiles()), around(start))
-        if any(math.dist(tile, (start.x, start.y)) > RING_WITHIN for tile in inside):
+        if any(math.dist(tile, (start.x, start.y)) > within for tile in inside):
             yield f"The wall of player {player} has a hole."
 
 
@@ -50,14 +56,23 @@ def _behind(gate: Thing, start: Thing) -> list[Tile]:
     return [(x, y + (1 if gate.y > start.y else -1)) for x, y in gate.tiles()]
 
 
-def _shut_gates(field: Field, blocked: set[Tile]) -> Iterator[str]:
-    """Every gate must lead to the open land, which is the largest piece of land behind any gate."""
+def _shut_gates(field: Field, blocked: set[Tile], *, closed: bool) -> Iterator[str]:
+    """Every gate must lead to the open land, which is the largest piece of land behind any gate.
+
+    On a `closed` map the gates shut each way off at both ends, so each must lead to the gate of another player.
+    """
     gates = [(t, _behind(t, field.start(t.player))) for t in field.things if t.kind in GATES]
     pieces: list[set[Tile]] = []
     for _, behind in gates:
         if not any(set(behind) & piece for piece in pieces):
             pieces.append(reachable(field.size, blocked, behind))
     if not pieces:
+        return
+    if closed:
+        for gate, behind in gates:
+            piece = next((each for each in pieces if set(behind) & each), set[Tile]())
+            if all(other.player == gate.player or piece.isdisjoint(there) for other, there in gates):
+                yield f"A gate of player {gate.player} leads nowhere."
         return
     land = max(pieces, key=len)
     for gate, behind in gates:
@@ -103,9 +118,9 @@ def _far_enemies(field: Field, blocked: set[Tile]) -> Iterator[str]:
         yield f"The nearest enemy is {min(ways):.0f} tiles on foot for one player and {max(ways):.0f} for another."
 
 
-def walking_problems(field: Field, blocked: set[Tile]) -> Iterator[str]:
+def walking_problems(field: Field, blocked: set[Tile], *, closed: bool = False) -> Iterator[str]:
     """Return what is wrong with the walls and the ways of a map."""
-    yield from _holes(field)
-    yield from _shut_gates(field, blocked)
+    yield from _holes(field, closed=closed)
+    yield from _shut_gates(field, blocked, closed=closed)
     yield from _lost(field, blocked)
     yield from _far_enemies(field, blocked)

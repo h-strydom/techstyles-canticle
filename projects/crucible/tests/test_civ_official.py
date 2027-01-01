@@ -61,9 +61,9 @@ def catalogue(*effects: Mapping[str, object], slot: str = "bonus", technology: s
     piece = Piece("Franks", "one", slot, {"normal": read}, technology=technology)
     things = {"Knight": (KNIGHT,), "Archer": (ARCHER,), "Farmer": (FARMER,), "Stable": (STABLE,), "Gone": (999,)}
     groups = {
-        "all": Group("All", every="unit"),
-        "cloth": Group("Cloth", technologies=("Loom",)),
-        "monks": Group("Monks", things=("Knight",)),
+        "all": Group(("All",), every="unit"),
+        "cloth": Group(("Cloth",), technologies=("Loom",)),
+        "monks": Group(("Monks",), things=("Knight",)),
     }
     return Catalogue({piece.key: piece}, groups, things, {"Loom": (LOOM,), "Lost": (998,)}, {})
 
@@ -142,6 +142,6 @@ def test_the_command_lists_what_differs(
     assert command.main(["compare", "--tree", str(path)]) == 0
     assert "franks/one: other value" in capsys.readouterr().out
     assert command.main(["cards", "franks"]) == 0
-    assert "franks/one normal: Knight: hit points +50%" in capsys.readouterr().out
+    assert "franks/one normal: +50% hit points: Knight" in capsys.readouterr().out
     assert command.main(["ways"]) == 0
     assert "SCRIPT 1" in capsys.readouterr().out

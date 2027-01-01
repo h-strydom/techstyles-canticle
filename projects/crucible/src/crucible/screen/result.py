@@ -2,10 +2,16 @@
 
 from collections.abc import Sequence
 from dataclasses import replace
+from datetime import UTC, datetime
 
+from crucible.feats.pay import earned
+from crucible.field import YOU
+from crucible.melee import items, progress
+from crucible.melee.model import Enemy
 from crucible.melee.pay import Reward
 from crucible.melee.prices import DIFFICULTIES, Prices
 from crucible.melee.save import Save
+from crucible.report_numbers import KILLER
 from crucible.screen.board import art
 from crucible.screen.values import Fallen, Match, Paid, RewardKind, Wins
 from crucible.session import View
@@ -19,16 +25,34 @@ KINDS: dict[str, RewardKind] = {
 }
 
 
-# The runs have no page yet, so nothing says that there are any. They are counted and kept all the same.
-RUNS_SHOWN = False
-
-
-def wins(save: Save, prices: Prices, *, count: int | None = None) -> Wins:
-    """Say how far the next Crucible run is. `count` shows other marks than the save holds."""
+def wins(save: Save, prices: Prices) -> Wins:
+    """Say how far the next Crucible run is."""
     left = prices.wins_for_a_run - save.wins
     said = f"{left} more {'win opens' if left == 1 else 'wins open'} a Crucible run"
     tip = f"Every {prices.wins_for_a_run} wins open one. Runs never expire."
-    return Wins(save.wins if count is None else count, prices.wins_for_a_run, said, tip, save.runs)
+    opened = save.run is not None or save.runs > 0 or bool(save.prizes) or save.won >= prices.wins_for_a_run
+    return Wins(save.wins, prices.wins_for_a_run, said, tip, save.runs, opened)
+
+
+def counted(mark: int, won: bool, said: View) -> progress.Result:
+    """Give what is counted of a battle: all that the game said of it, and when it was seen."""
+    return progress.Result(
+        mark,
+        won,
+        said.defeated,
+        said.difficulty,
+        played=datetime.now(UTC).isoformat(),
+        report=said.version,
+        length=said.second if said.second > 0 else None,
+        players=said.players,
+    )
+
+
+def came(rewards: Sequence[Reward], *, sample: bool) -> Match:
+    """Say which items came that a battle had paid before there was a list of items."""
+    title = "Your item has come" if len(rewards) == 1 else "Your items have come"
+    lines = ("Paid to you before there was a list of items.",)
+    return Match("owed", sample, title, lines, paid=tuple(map(paid, rewards)))
 
 
 def waiting(difficulty: str, *, sample: bool) -> Match:
@@ -86,8 +110,8 @@ def _easier(before: Save, played: str) -> tuple[str, ...]:
 
 def _named(each: Reward) -> str:
     """Give the words behind the amount."""
-    if each.kind == "item":
-        return "An item"
+    if each.item and each.item.id:
+        return items.by_name(items.load())[each.item.id].name
     if each.kind == "glory":
         return "Glory"
     # "9 Teuton Shards": the name of each civilization that ends in s is the plural of its adjective.
@@ -96,26 +120,61 @@ def _named(each: Reward) -> str:
     return of + (many[:-1] if each.amount == 1 else many)
 
 
-def _paid(each: Reward) -> Paid:
+def paid(each: Reward) -> Paid:
     return Paid(KINDS[each.kind], each.amount, _named(each))
 
 
-def ended(  # noqa: PLR0913 what a result is told from, each named
-    before: Save, after: Save, rewards: Sequence[Reward], prices: Prices, *, sample: bool, played: str = ""
-) -> Match:
-    """Say how a battle ended and exactly what was paid. `played` is the difficulty that the game named."""
-    enemies = before.playing.enemies if before.playing else ()
+def _kings(before: Save, after: Save) -> tuple[str, ...]:
+    """Say who took whose King. The players of a battle are you, then your ally, then the enemies."""
+    fought, rolled = after.battles[-1], before.playing
+    if rolled is None:
+        return ()
+    ally = (f"The {rolled.ally}",) if rolled.ally else ()
+    names = ("You", *ally, *(f"The {each.civ}" for each in rolled.enemies))
+    said: list[str] = []
+    bonus = before.playing_as is not None and before.playing_as.king_draws > 0
+    for owner, tally in zip(names, fought.players, strict=False):
+        killer = tally.numbers.get(KILLER)
+        of = f"the King of {owner.replace('The ', 'the ', 1)}"
+        if killer:
+            said.append(f"{names[killer - YOU]} took {of}.")
+        elif killer == 0 and bonus:
+            said.append(f"Nobody is named for {of}, so nobody got its bonus.")
+    return tuple(said)
+
+
+def feats_said(before: Save, after: Save) -> tuple[str, ...]:
+    """Give each feat that this result reached a line of its own."""
+    return tuple(
+        f"{each.feat.name}: {each.feat.says(each.need)}. {each.pay.amount} {_named(each.pay)}."
+        for each in earned(before, after)
+    )
+
+
+def split(enemies: Sequence[Enemy], rewards: Sequence[Reward]) -> tuple[tuple[Fallen, ...], tuple[Paid, ...]]:
+    """Give what each fallen enemy paid, and what came on top of that."""
     fell = [(enemies[each.by].civ, each) for each in rewards if each.by is not None]
-    fallen = tuple(Fallen(civ, art(civ), _paid(each)) for civ, each in fell)
-    paid = tuple(_paid(each) for each in rewards if each.by is None)
+    fallen = tuple(Fallen(civ, art(civ), paid(each)) for civ, each in fell)
+    return fallen, tuple(paid(each) for each in rewards if each.by is None)
+
+
+def ended(  # noqa: PLR0913 what a result is told from, each named
+    before: Save, after: Save, rewards: Sequence[Reward], marks: Wins | None, *, sample: bool, played: str = ""
+) -> Match:
+    """Say how a battle ended and exactly what was paid. `played` is the difficulty that the game named.
+
+    `marks` say how far the next run is after it, and are none where nothing speaks of runs.
+    """
+    fallen, on_top = split(before.playing.enemies if before.playing else (), rewards)
+    reached = feats_said(before, after)
+    more = (*_kings(before, after), *reached)
     if after.won > before.won:
-        marks = wins(after, prices) if RUNS_SHOWN else None
         if marks and after.runs > before.runs:
             said = f"A Crucible run is open. {after.runs} waiting."
-            marks = replace(wins(after, prices, count=prices.wins_for_a_run), words=said)
-        return Match("won", sample, "Victory", _easier(before, played), fallen, paid, marks)
+            marks = replace(marks, count=marks.of, words=said)
+        return Match("won", sample, "Victory", (*_easier(before, played), *more), fallen, on_top, marks)
     if fallen:
         lines = ("What you brought down is yours all the same.", *_easier(before, played))
     else:
-        lines = ("No enemy fell, so nothing is paid.",)
-    return Match("lost", sample, "Defeat", lines, fallen, wins=wins(after, prices) if RUNS_SHOWN else None)
+        lines = ("No enemy fell." if reached else "No enemy fell, so nothing is paid.",)
+    return Match("lost", sample, "Defeat", (*lines, *more), fallen, wins=marks)

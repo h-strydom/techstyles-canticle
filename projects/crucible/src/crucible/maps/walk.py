@@ -15,12 +15,20 @@ def beside(tile: Tile) -> Iterable[Tile]:
     return ((x + dx, y + dy) for dx, dy in SIDES)
 
 
+def around_tile(tile: Tile) -> Iterable[Tile]:
+    """Give the eight tiles that touch this one, corners too."""
+    x, y = tile
+    return ((x + dx, y + dy) for dx, dy in (*SIDES, *CORNERS))
+
+
 def reachable(size: int, blocked: set[Tile], starts: Iterable[Tile]) -> set[Tile]:
     """Return the free tiles that a way leads to, without squeezing through corners."""
     found = {(x, y) for x, y in starts if 0 <= x < size and 0 <= y < size and (x, y) not in blocked}
     todo = list(found)
     while todo:
-        for tile in beside(todo.pop()):
+        x, y = todo.pop()
+        # Written out, as a map is walked many times and this is where it takes its time.
+        for tile in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
             if tile not in found and tile not in blocked and 0 <= tile[0] < size and 0 <= tile[1] < size:
                 found.add(tile)
                 todo.append(tile)

@@ -15,6 +15,11 @@ def _enemies(rolled: Rolled, prices: Prices) -> float:
     return each[0] + after * sum(each[1:])
 
 
+def percent(rolled: Rolled, prices: Prices) -> int:
+    """Say what a battle pays next to a duel on Hard with nothing for or against you, in steps of five percent."""
+    return max(5, 5 * round(worth(rolled, prices) / prices.enemy * 20))
+
+
 def worth(rolled: Rolled, prices: Prices) -> float:
     """Weigh a battle."""
     against = _enemies(rolled, prices) + sum(g.points for g in rolled.globals if g.points > 0)

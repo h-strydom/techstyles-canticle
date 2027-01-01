@@ -1,0 +1,226 @@
+// @vitest-environment happy-dom
+/* The Feats page: its entry of the menu, and what it shows of what the core gives. */
+import { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, test } from "vitest";
+import { App } from "../src/app.tsx";
+import type { Door } from "../src/door.ts";
+import type { FeatCard, FeatsPage, GoalCard, Match, Screen } from "../src/values.ts";
+import { button, press, until } from "./drive.ts";
+import { saveCalls } from "./home.ts";
+
+const card = (name: string, more: Partial<FeatCard> = {}): FeatCard => ({
+  name,
+  art: "",
+  text: `${name} text`,
+  have: 3,
+  need: 10,
+  reached: 1,
+  levels: 4,
+  sign: "glory",
+  pays: 7,
+  ...more,
+});
+
+const PAGE: FeatsPage = {
+  feats: [card("Victor", { reached: 2 }), card("Streak", { reached: 4, pays: 0 })],
+  civs: Array.from({ length: 30 }, (_, at) => card(`Civ ${at}`, { sign: "shard", reached: 0 })),
+  achievements: [],
+};
+
+const goal = (name: string, tier: number, done = false): GoalCard => ({
+  name,
+  art: "",
+  tier,
+  text: `${name} text`,
+  buff: "+1 thing",
+  done,
+  waits: false,
+});
+
+const screen = (feats: boolean): Screen => ({
+  sample: false,
+  notice: "",
+  difficulties: ["Easiest"],
+  difficulty: 0,
+  wins: { count: 0, of: 3, words: "3 more wins", tip: "tip", runs: 0, crucible: false },
+  own: {
+    name: "Britons",
+    art: "britons",
+    unit: "Longbowman",
+    items: "",
+    pieces: "Unchanged.",
+    change: false,
+    lock: "",
+  },
+  board: null,
+  empty: "Nothing to roll",
+  can_bring_back: false,
+  menu: feats ? [{ id: "feats", new: false }] : [],
+  fought: feats ? 1 : 0,
+});
+
+const NONE: Match = {
+  state: "none",
+  sample: false,
+  title: "",
+  lines: [],
+  fallen: [],
+  paid: [],
+  wins: null,
+  watch: false,
+};
+
+const never = (): Promise<never> => new Promise<never>(() => undefined);
+
+function doorWith(feats: boolean): Door {
+  const match = async (): Promise<Match> => NONE;
+  const shown = async (): Promise<Screen> => screen(feats);
+  return {
+    ...saveCalls(),
+    feats: async () => PAGE,
+    screen: shown,
+    roll: shown,
+    back: shown,
+    difficulty: shown,
+    opened: shown,
+    play: match,
+    match,
+    pretend: match,
+    seen: match,
+    drop: match,
+    again: match,
+    takeLoss: match,
+    history: never,
+    items: never,
+    wear: never,
+    improveItem: never,
+    yourCivs: never,
+    playAs: never,
+    chooseCiv: never,
+    options: never,
+    swap: never,
+    twice: never,
+    lostArt: never,
+    setAge: never,
+    setVersion: never,
+    improve: never,
+  };
+}
+
+let root: Root;
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+  root = createRoot(document.body);
+});
+afterEach(async () => {
+  await act(async () => root.unmount());
+});
+
+async function table(feats: boolean): Promise<void> {
+  await act(async () => root.render(<App door={doorWith(feats)} />));
+  await press(button("Continue"));
+  await until(() => document.body.textContent.includes("Nothing to roll") || document.querySelector(".melee") !== null);
+}
+
+const entry = (): boolean =>
+  [...document.querySelectorAll(".menu-entry")].some((each) => each.textContent.startsWith("Feats"));
+const cards = (): string[] => [...document.querySelectorAll(".feat b")].map((each) => each.textContent);
+const tabs = (): string[] => [...document.querySelectorAll('[role="tab"]')].map((each) => each.textContent);
+
+test("there is no entry before the first battle", async () => {
+  await table(false);
+  expect(entry()).toBe(false);
+});
+
+test("a card shows its levels as blocks, and no pay after the last", async () => {
+  await table(true);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  const [victor, streak] = [...document.querySelectorAll(".feat")];
+  expect(victor?.querySelectorAll(".block")).toHaveLength(4);
+  expect(victor?.querySelectorAll(".block.filled")).toHaveLength(2);
+  expect(victor?.querySelector(".feat-pay")?.textContent).toBe("7");
+  expect(streak?.querySelector(".reward-glory")).toBeNull();
+  expect(document.querySelector(".feat-total")?.textContent).toContain("6");
+});
+
+test("there are two tabs, and the civilisations go over pages", async () => {
+  await table(true);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  expect(tabs()).toHaveLength(2);
+  await press([...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')][1] ?? button("none"));
+  expect(cards()).toHaveLength(24);
+  await press(button("Next page"));
+  expect(cards()).toHaveLength(6);
+});
+
+test("the achievements stand in four tiers, each in its own column", async () => {
+  const achievements = [goal("Plain", 0, true), goal("Steep", 3), goal("Second", 0)];
+  const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(entry);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  expect(tabs()).toHaveLength(3);
+  await press(button("Achievements"));
+  const places = [...document.querySelectorAll(".goals > li")].map(
+    (each) => each.querySelector("b")?.textContent ?? "",
+  );
+  expect(places).toHaveLength(24);
+  expect([places[0], places[3], places[4]]).toEqual(["Plain", "Steep", "Second"]);
+  expect(document.querySelector(".feat-total")?.textContent).toBe("1 of 3 done");
+});
+
+test("a done achievement whose buff no match has shown says so only on its buff", async () => {
+  const achievements = [{ ...goal("Waiting", 0, true), waits: true }, goal("Plain", 0, true)];
+  const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(entry);
+  await press(button("Feats"));
+  await until(() => cards().length > 0);
+  await press(button("Achievements"));
+  const places = [...document.querySelectorAll(".goals > li")];
+  expect(places[0]?.querySelector(".goal-done")?.textContent).toBe(places[4]?.querySelector(".goal-done")?.textContent);
+  expect(places[0]?.querySelector('[role="tooltip"]')).not.toBeNull();
+  expect(places[4]?.querySelector('[role="tooltip"]')).toBeNull();
+});
+
+test("your civilisation on the table names what you wear", async () => {
+  const worn = async (): Promise<Screen> => {
+    const shown = screen(false);
+    return { ...shown, own: { ...shown.own, items: "You wear: Boots of the Scout" } };
+  };
+  await act(async () => root.render(<App door={{ ...doorWith(false), screen: worn, opened: worn }} />));
+  await press(button("Continue"));
+  await until(() => document.querySelector(".side-own") !== null);
+  expect(document.querySelector(".side-own")?.textContent).toContain("Boots of the Scout");
+});
+
+test("items that came since the last time are named, once, and answered", async () => {
+  const came: Match = {
+    ...NONE,
+    state: "owed",
+    title: "Your item has come",
+    paid: [{ kind: "item", amount: 1, name: "Boots of the Scout" }],
+  };
+  let seen = 0;
+  const door = {
+    ...doorWith(false),
+    match: async () => came,
+    seen: async () => {
+      seen += 1;
+      return NONE;
+    },
+  };
+  await act(async () => root.render(<App door={door} />));
+  await press(button("Continue"));
+  await until(() => document.querySelector("dialog") !== null);
+  expect(document.querySelector("dialog")?.textContent).toContain("Boots of the Scout");
+  await press([...document.querySelectorAll<HTMLElement>("dialog button")].at(-1) ?? document.body);
+  expect(seen).toBe(1);
+  expect(document.querySelector("dialog")).toBeNull();
+});

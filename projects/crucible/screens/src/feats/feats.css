@@ -1,0 +1,81 @@
+.feats {
+  flex: 1;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.feat-total {
+  font-size: var(--text-large);
+}
+.no-feat {
+  border: var(--line-strong) dashed var(--edge-tile);
+}
+.feat {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-columns: var(--feat-picture) minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-3);
+  align-items: start;
+  min-height: 0;
+  padding: var(--space-3);
+  line-height: 1.15;
+  background: var(--light);
+  border: var(--line-strong) solid var(--edge);
+}
+.feat-side {
+  grid-row: 1 / -1;
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.feat-picture {
+  display: grid;
+  width: var(--feat-picture);
+  height: var(--feat-picture);
+}
+/* By length and not by share: a picture that is not square would else stretch its row and hang over the blocks. */
+.feat-picture > * {
+  width: var(--feat-picture);
+  height: var(--feat-picture);
+  object-fit: cover;
+}
+.feat-pay {
+  justify-content: flex-end;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: bold;
+}
+.feat-pay i {
+  width: var(--reward-sign);
+  height: var(--reward-sign);
+}
+.feat-text,
+.feat-count {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.feat-levels.blocks {
+  width: 100%;
+  gap: var(--line);
+}
+.feat-text,
+.feat-bar,
+.feat-count {
+  grid-column: 2 / -1;
+}
+.feat-count {
+  text-align: right;
+}
+.feat-bar.meter {
+  width: 100%;
+}
+.feat-bar::-webkit-progress-value {
+  background: var(--glory);
+}

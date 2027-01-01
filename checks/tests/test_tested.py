@@ -41,6 +41,15 @@ def test_every_failing_file_is_reported_in_the_order_of_the_paths(repo: Repo) ->
     assert [problem.path for problem in _found(repo)] == [f"{TESTS}/test_a.py", f"{TESTS}/test_b.py"]
 
 
+def test_a_failing_test_is_reported_with_its_reason(repo: Repo) -> None:
+    wrong = (
+        "def test_wrong() -> None:\n    assert not 1\n\n\ndef test_gone() -> None:\n    raise OSError(22, 'a name')\n"
+    )
+    repo.write(f"{TESTS}/test_two.py", wrong)
+    texts = [problem.message for problem in _found(repo)]
+    assert ["assert not 1" in texts[0], "OSError: [Errno 22] a name" in texts[1]] == [True, True]
+
+
 def test_one_process_that_crashes_stops_the_check(repo: Repo) -> None:
     repo.write(f"{TESTS}/test_crash.py", "import os\n\n\ndef test_gone() -> None:\n    os._exit(3)\n")
     with pytest.raises(ToolFailedError, match="test_crash"):

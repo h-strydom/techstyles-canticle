@@ -7,6 +7,7 @@ import pytest
 from mixing_proofs import REAL, proven
 
 from crucible.civs.model import AGES
+from crucible.complexity.levels import Levels
 from crucible.give.model import Change
 from crucible.melee import save_file
 from crucible.melee.save import Save
@@ -19,9 +20,8 @@ from crucible.mixing.stock import Stock
 SHEPHERDS = "britons/shepherds"  # Work rate of shepherds times 1.25.
 ARCHERS = "britons/archer_range"
 EVERY = frozenset(piece.civ for piece in REAL.pieces.values())
-SLOTS = frozenset({"unit", "bonus", "technology"})
-NEW = Have(EVERY, places=SLOTS)  # one swap and borrowed pieces at Normal, with every place open
-ALL = Have(EVERY, places=SLOTS, swaps=3, finest="perfect", any_age=True)
+NEW = Have(EVERY, Levels(unique_techs=2, civ_bonuses=1))  # the first level of each kind of place
+ALL = Have(EVERY, Levels(unique_techs=5, civ_bonuses=3, team_bonus=3))
 FACTS = facts.load()
 
 
@@ -41,9 +41,9 @@ def open_to(made_up: Stock, save: Save, base: str, mine: Have = NEW) -> str:
     raise AssertionError("nothing fits")
 
 
-def given(made_up: Stock, save: Save, finest: str = "normal") -> list[Change]:
+def given(made_up: Stock, save: Save) -> list[Change]:
     mixing = save.mixing
-    found = gifts.gifts(made_up, mixing, mixing.of(mixing.civ), finest)
+    found = gifts.gifts(made_up, mixing, mixing.of(mixing.civ))
     return [each for each in found if isinstance(each, Change)]
 
 
@@ -58,7 +58,7 @@ def test_without_a_proof_nothing_can_be_locked_in(tmp_path: Path) -> None:
 
 
 def test_a_civilization_that_is_not_yours_cannot_give_or_be_chosen(made_up: Stock) -> None:
-    mine = Have(frozenset({"Britons"}), places=SLOTS)
+    mine = Have(frozenset({"Britons"}), NEW.levels)
 
     assert "Franks" in change.lock(made_up, mine, Mixing(), SHEPHERDS, "franks/foragers")
     with pytest.raises(ValueError, match="Franks"):
@@ -80,7 +80,7 @@ def test_the_swaps_run_out_and_a_piece_stands_only_once(made_up: Stock) -> None:
     save = change.swap(Save(), made_up, NEW, SHEPHERDS, new)
     other = "franks/mounted_hp"
 
-    assert change.lock(made_up, NEW, save.mixing, ARCHERS, other) == "No swaps left"
+    assert "Civ Bonuses level 2" in change.lock(made_up, NEW, save.mixing, ARCHERS, other)
     assert change.lock(made_up, ALL, save.mixing, ARCHERS, new) == "In use"
     # Another piece for a place that has a swap takes no further one.
     assert not change.lock(made_up, NEW, save.mixing, SHEPHERDS, open_to(made_up, save, SHEPHERDS))
@@ -110,20 +110,30 @@ def test_a_save_of_the_version_before_is_kept_aside(tmp_path: Path) -> None:
     assert list(tmp_path.glob("save.json.old-*"))
 
 
-def test_the_team_bonus_stays(made_up: Stock) -> None:
-    with pytest.raises(ValueError, match="fit"):
+def test_the_team_bonus_stays_until_its_removal_was_seen(made_up: Stock) -> None:
+    with pytest.raises(ValueError, match="keep their own"):
         _ = change.swap(Save(), made_up, ALL, "britons/range_work", "franks/knight_sight")
 
 
-def test_a_technology_keeps_to_its_age_without_out_of_time(made_up: Stock) -> None:
+def test_a_swapped_team_bonus_is_taken_from_the_allies_too_and_the_new_one_is_theirs() -> None:
+    every = stock.unproven(REAL)
+    swapped = change.swap(Save(), every, ALL, "britons/range_work", "franks/knight_sight")
+
+    found = given(every, swapped)
+
+    assert found
+    assert all(each.shared for each in found)
+
+
+def test_a_technology_keeps_to_its_age_below_the_exchange(made_up: Stock) -> None:
     castle, imperial = "britons/yeomen", "franks/chivalry"
 
-    assert "Out of Time" in change.lock(made_up, NEW, Mixing(), castle, imperial)
-    with pytest.raises(ValueError, match="Out of Time"):
+    assert "level 5" in change.lock(made_up, NEW, Mixing(), castle, imperial)
+    with pytest.raises(ValueError, match="level 4"):
         _ = change.set_age(Save(), made_up, NEW, castle, "imperial")
 
 
-def test_with_out_of_time_a_technology_comes_in_the_chosen_age(made_up: Stock) -> None:
+def test_at_the_last_level_a_technology_comes_in_the_chosen_age(made_up: Stock) -> None:
     moved = change.set_age(Save(), made_up, ALL, "britons/yeomen", "imperial")
 
     ages = {each.age for each in given(made_up, moved) if each.value > 0}
@@ -149,21 +159,10 @@ def test_improving_takes_a_beaten_enemy_and_shards_of_your_own_first(made_up: St
         _ = change.improve(after, made_up, NEW, FACTS, SHEPHERDS)
 
 
-def test_a_borrowed_piece_comes_at_normal_without_finer_pieces(made_up: Stock) -> None:
-    save = change.improve(rich(), made_up, NEW, FACTS, SHEPHERDS)
-    save = change.choose(save, ALL, "Franks")
-    save = change.swap(save, made_up, ALL, "franks/foragers", SHEPHERDS)
-
-    plain = given(made_up, save, "normal")
-
-    assert plain != given(made_up, save, "perfect")
-    assert "Finer Pieces" in change.improve_lock(save, made_up, NEW, FACTS, "franks/foragers")
-
-
 def test_a_new_player_has_one_swap_of_the_unique_unit_only(made_up: Stock) -> None:
     found = has.have(Mixing(), EVERY)
 
-    assert (found.swaps, found.finest, found.any_age, found.lost_arts) == (1, "normal", False, False)
+    assert (found.swaps, found.any_age, found.lost_arts) == (1, False, False)
     assert change.lock(made_up, found, Mixing(), SHEPHERDS, "franks/foragers") == change.NOT_OPEN
     with pytest.raises(ValueError, match=change.NOT_OPEN):
         _ = change.swap(Save(), made_up, found, SHEPHERDS, "franks/foragers")

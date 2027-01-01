@@ -7,12 +7,14 @@ from dataclasses import replace
 
 import pytest
 
-from crucible.field import DECORATION, WALLS, Field, Kind
+from crucible.field import DECORATION, GATES, WALLS, Field, Kind
 from crucible.maps import make, seats
 from crucible.maps.archetypes import ARCHETYPES
 from crucible.maps.canvas import Canvas
 from crucible.maps.check import problems
+from crucible.maps.check_ways import around
 from crucible.maps.dials import WAYS, words
+from crucible.maps.walk import around_tile, reachable
 
 ALL_KINDS = tuple(ARCHETYPES)
 
@@ -36,13 +38,48 @@ def test_a_map_follows_from_its_spec(kind: str) -> None:
 
 
 @pytest.mark.parametrize("start", ["palisade", "stone"])
-@pytest.mark.parametrize("kind", ALL_KINDS)
+@pytest.mark.parametrize("kind", ["arabia", "golden-pit"])
 def test_a_walled_start_has_walls_and_four_gates(kind: str, start: str) -> None:
     field = make.make(_spec(3, kind, start=start))
     for player in field.players():
         walls = [t for t in field.things if t.player == player and t.kind in WALLS]
         assert sum(len(list(t.tiles())) == 4 for t in walls) == 4
         assert len(walls) > 60
+
+
+@pytest.mark.parametrize("ways", list(WAYS.choices))
+@pytest.mark.parametrize("players", [2, 3])
+def test_the_walls_of_black_forest_stand_only_across_its_ways(players: int, ways: str) -> None:
+    field = make.make(_spec(3, "black-forest", players, start="stone", ways=ways))
+    for player in field.players():
+        walls = [t for t in field.things if t.player == player and t.kind in WALLS]
+        gates = [t for t in walls if t.kind in GATES]
+        # Two ways may be one where they leave the clearing. With more than two players there are two neighbours.
+        assert 1 <= len(gates) <= int(ways) * (1 if players == 2 else 2)
+        assert sum(len(list(t.tiles())) for t in walls) <= 24 * len(gates)
+        shut = {tile for t in field.things if t.kind in WALLS or t.kind is Kind.TREE for tile in t.tiles()}
+        home = reachable(field.size, shut, around(field.start(player)))
+        others = [field.start(other) for other in field.players() if other != player]
+        assert all(home.isdisjoint(around(other)) for other in others)
+
+
+def test_the_villagers_stand_two_and_one_and_the_sheep_further_out() -> None:
+    field = make.make(_spec(1, "arabia"))
+    for player in field.players():
+        start = field.start(player)
+        seen = [(t.x - start.x, t.y - start.y) for t in field.things if t.player == player and t.kind is Kind.VILLAGER]
+        assert sorted(sum(a * x + b * y > 0 for x, y in seen) for a, b in (seen[0], seen[2])) == [1, 2]
+        assert all(5 <= math.hypot(x, y) <= 7 for x, y in seen)
+        sheep = [math.dist((t.x, t.y), (start.x, start.y)) for t in field.things if t.kind is Kind.SHEEP]
+        assert min(sheep) > 7
+
+
+def test_lone_trees_and_rocks_stand_about_and_leave_a_way_around_them() -> None:
+    field = make.make(_spec(2, "black-forest"))
+    trees = {(int(t.x), int(t.y)) for t in field.things if t.kind is Kind.TREE}
+    lone = [t for t in trees if sum(near in trees for near in around_tile(t)) <= 2]
+    assert len(lone) > 20
+    assert any(t.kind is Kind.BOULDER for t in make.make(_spec(2, "arabia")).things)
 
 
 def _resources(field: Field, player: int, kind: Kind, within: float = 30) -> int:
@@ -156,7 +193,7 @@ def test_what_does_not_exist_is_refused() -> None:
 
 
 def test_a_seed_without_a_good_map_says_so(monkeypatch: pytest.MonkeyPatch) -> None:
-    def refused(_field: Field, *, woods: bool) -> list[str]:
+    def refused(_field: Field, *, woods: bool, closed: bool = False) -> list[str]:
         assert woods
         return ["never good"]
 

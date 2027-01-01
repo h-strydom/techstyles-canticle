@@ -24,7 +24,7 @@ class _Conquest(TypedDict):
 
 class _Damage(TypedDict):
     on: bool
-    damage: int  # What each arrow of the person does more to a building.
+    missions: dict[str, int]  # What each arrow of the person does more to a building there.
 
 
 _Settings = TypedDict(
@@ -39,7 +39,7 @@ class Comfort:
     population: int = 0
     keeps_population: dict[str, str] = field(default_factory=dict)
     conquest: dict[str, list[int]] = field(default_factory=dict)  # Whose defeat wins, for some missions.
-    against_buildings: int = 0  # See against_buildings.py.
+    against_buildings: dict[str, int] = field(default_factory=dict)  # For some missions, see against_buildings.py.
 
     def on_top_of(self, original: Original, mission: str) -> Original:
         """Return the mission with our comfort. The higher limit is for every player, as the owner decided."""
@@ -61,5 +61,5 @@ def switched_on() -> Comfort:
         population["limit"] if population["on"] else 0,
         population["exceptions"],
         conquest["missions"] if conquest["on"] else {},
-        damage["damage"] if damage["on"] else 0,
+        damage["missions"] if damage["on"] else {},
     )

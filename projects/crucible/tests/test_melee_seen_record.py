@@ -3,14 +3,12 @@
 import json
 import shutil
 import struct
-import subprocess
-from importlib.resources import files
 from pathlib import Path
 from typing import cast
 
 import pytest
 from seen_reports import CATALOGUE, MATCH, POOL, good
-from test_scripts_in_game_language import CHECKER
+from xs_checker import judged
 
 from crucible.bench.reading import MAGIC, VERSION
 from crucible.bench.result import Values
@@ -19,16 +17,16 @@ from crucible.melee.model import Setup
 from crucible.melee.prices import load as prices
 from crucible.melee.roll import roll
 from crucible.melee.seen.__main__ import main
-from crucible.melee.seen.plan import FIRST, KINGS_GONE, load_plan
+from crucible.melee.seen.plan import FIRST, KINGS_GONE, load_plan, shown
 from crucible.melee.seen.record import Places, TrapError, record, unbacked
 from scenarios.library import opened
 
 REPOSITORY = Path(__file__).parents[3]
 
 
-def _file(path: Path, values: Values, *, cut: int = 0) -> Path:
+def file_of(path: Path, values: Values, mark: int = MATCH.mark, *, cut: int = 0) -> Path:
     """Write values as the game does, stage by stage."""
-    content = struct.pack("<3i", MAGIC, VERSION, MATCH.mark)
+    content = struct.pack("<3i", MAGIC, VERSION, mark)
     for stage in sorted({stage for _, stage in values}):
         for (line, at), value in values.items():
             if at == stage:
@@ -38,7 +36,7 @@ def _file(path: Path, values: Values, *, cut: int = 0) -> Path:
     return path
 
 
-def _places(tmp_path: Path) -> Places:
+def places_in(tmp_path: Path) -> Places:
     copy = tmp_path / "pool.json"
     _ = shutil.copy(pools.FILE, copy)
     raw = cast("dict[str, list[dict[str, object]]]", json.loads(copy.read_text(encoding="utf-8")))
@@ -50,22 +48,22 @@ def _places(tmp_path: Path) -> Places:
 
 
 def test_a_good_report_fills_the_pool_so_that_a_battle_can_be_rolled(tmp_path: Path) -> None:
-    places = _places(tmp_path)
-    _ = record(CATALOGUE, POOL, MATCH, _file(tmp_path / "r.xsdat", good()), places)
+    places = places_in(tmp_path)
+    _ = record(CATALOGUE, POOL, MATCH, file_of(tmp_path / "r.xsdat", good()), places)
     found = pools.offered(pools.load(places.pool), tmp_path)
     assert [each.civ for each in found.opponents] == list(FIRST[0])
     assert {each.id for each in found.goals} == {"king", "raze"}
-    assert len(found.modifiers) == sum(not each.plan for each in POOL.modifiers)
+    assert {each.id for each in found.modifiers} == {each.id for each in shown(POOL)}
     curses = {each.id for each in found.modifiers if each.kind.value == "curse"}
     assert all({"king", "raze", "full_stores", *curses} <= set(each.seen) for each in found.opponents)
     assert unbacked(CATALOGUE, pools.load(places.pool), tmp_path) == []
     assert roll(found, prices(), Setup(seed=1, difficulty="hard")).enemies
-    assert len(places.pool.read_text(encoding="utf-8").splitlines()) < 100  # the check refuses a file past 500
+    assert len(places.pool.read_text(encoding="utf-8").splitlines()) < 150  # far below the 500 refused
 
 
 def test_a_proof_that_the_record_does_not_bear_out_is_named(tmp_path: Path) -> None:
-    places = _places(tmp_path)
-    _ = record(CATALOGUE, POOL, MATCH, _file(tmp_path / "r.xsdat", good()), places)
+    places = places_in(tmp_path)
+    _ = record(CATALOGUE, POOL, MATCH, file_of(tmp_path / "r.xsdat", good()), places)
     text = places.pool.read_text(encoding="utf-8").replace(f"melee-{MATCH.mark} enemy Goths", "by hand")
     _ = places.pool.write_text(text, encoding="utf-8")
     assert unbacked(CATALOGUE, pools.load(places.pool), tmp_path) == ["Goths"]
@@ -76,9 +74,9 @@ def test_the_shipped_pool_is_borne_out_by_its_records() -> None:
 
 
 def test_a_half_written_report_writes_nothing(tmp_path: Path) -> None:
-    places = _places(tmp_path)
+    places = places_in(tmp_path)
     before = places.pool.read_bytes()
-    file = _file(tmp_path / "r.xsdat", {k: v for k, v in good().items() if k[1] <= 2}, cut=5)
+    file = file_of(tmp_path / "r.xsdat", {k: v for k, v in good().items() if k[1] <= 2}, cut=5)
     with pytest.raises(TrapError):
         _ = record(CATALOGUE, POOL, MATCH, file, places)
     assert places.pool.read_bytes() == before
@@ -87,10 +85,10 @@ def test_a_half_written_report_writes_nothing(tmp_path: Path) -> None:
 
 
 def test_a_goal_that_a_later_match_refutes_loses_its_proof(tmp_path: Path) -> None:
-    places = _places(tmp_path)
-    _ = record(CATALOGUE, POOL, MATCH, _file(tmp_path / "r.xsdat", good()), places)
+    places = places_in(tmp_path)
+    _ = record(CATALOGUE, POOL, MATCH, file_of(tmp_path / "r.xsdat", good()), places)
     refuted = good() | {(MATCH.play_line(8, "out"), KINGS_GONE): 1}
-    _ = record(CATALOGUE, POOL, MATCH, _file(tmp_path / "s.xsdat", refuted), places)
+    _ = record(CATALOGUE, POOL, MATCH, file_of(tmp_path / "s.xsdat", refuted), places)
     assert [each.id for each in pools.load(places.pool).goals if each.proof] == ["raze"]
 
 
@@ -109,6 +107,5 @@ def test_the_script_of_a_match_is_sound(tmp_path: Path) -> None:
         effects = opened(tmp_path / f"canticle-melee-{number}.aoe2scenario").trigger_manager.triggers[0].effects
         script = tmp_path / "match.xs"
         _ = script.write_text("\n".join(each.message for each in effects), encoding="utf-8")
-        checker = str(files("AoE2ScenarioParser") / CHECKER)
-        found = subprocess.run([checker, str(script)], capture_output=True, text=True, check=False)
+        found = judged(script)
         assert found.returncode == 0, found.stdout

@@ -39,7 +39,7 @@ def test_your_version_is_shown_and_played(tmp_path: Path, made_up: Stock) -> Non
 
     scenario = opened(profile.scenario(SCENARIO))
     script = "\n".join(each.message for each in scenario.trigger_manager.triggers[0].effects)
-    given = gifts.gifts(made_up, save.mixing, save.mixing.of("Britons"), "normal")
+    given = gifts.gifts(made_up, save.mixing, save.mixing.of("Britons"))
     assert given
     changes = [each for each in given if isinstance(each, Change)]
     assert all(f"xsEffectAmount({c.effect}, {c.target}, {c.what}, {c.value:.6f}, 1);" in script for c in changes)

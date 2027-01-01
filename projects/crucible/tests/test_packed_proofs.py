@@ -11,7 +11,8 @@ from crucible import pack, packed_proofs
 from crucible.civs.load import load
 from crucible.civs.model import Proof
 from crucible.civs.offer import digest, offered
-from crucible.melee import glory
+from crucible.feats import book
+from crucible.melee import glory, items
 from crucible.melee import pool as pools
 from crucible.melee.pool import Aim, Opponent, Pool
 from crucible.screen import start
@@ -40,6 +41,12 @@ def repository(tmp_path: Path) -> Path:
         for part in (upgrade, upgrade.mastery):
             if part and part.seen:
                 _ = (findings / f"{part.seen}-made-up.md").write_text("", encoding="utf-8")
+    # The numbers of the game that are proven name their matches, and each packing checks them.
+    for number in book.proofs().values():
+        result = tmp_path / number.results
+        result.parent.mkdir(parents=True, exist_ok=True)
+        with result.open("a", encoding="utf-8") as file:
+            _ = file.write(f"{number.match}\n")
     return tmp_path
 
 
@@ -101,3 +108,27 @@ def test_an_upgrade_that_names_no_finding_stops_the_packing(repository: Path, mo
         _ = packed_proofs.checked(CATALOGUE, _pool(), repository)
     _ = (repository / "research" / "findings" / "F-0001-seen.md").write_text("", encoding="utf-8")
     assert packed_proofs.checked(CATALOGUE, _pool(), repository)
+
+
+@pytest.mark.parametrize("which", ["king_bonus", "kills"])
+def test_the_bonus_of_the_king_and_the_numbers_of_the_feats_go_into_the_list(
+    which: str, repository: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    proof = Proof("results.md", "match of the game", "")
+    held = replace(_pool(), king_proof=proof if which == "king_bonus" else None)
+    monkeypatch.setattr(book, "proofs", lambda: {"kills": proof} if which == "kills" else {})
+    with pytest.raises(packed_proofs.LapsedProofError, match=which):
+        _ = packed_proofs.checked(CATALOGUE, held, repository)
+    _ = (repository / "results.md").write_text("match one, match piece, match of the game\n", encoding="utf-8")
+    assert ("results.md", "match of the game") in packed_proofs.checked(CATALOGUE, held, repository)
+
+
+def test_a_proof_of_an_item_that_does_not_hold_stops_the_packing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    listed = items.load()
+    stave = items.by_name(listed)["stave"]
+    lapsed = replace(stave, proofs={"normal": Proof("nowhere.md", "no match", "")})
+    others = tuple(each for each in listed.items if each.id != stave.id)
+    monkeypatch.setattr(items, "load", lambda: replace(listed, items=(*others, lapsed)))
+    assert f"{lapsed.id} normal" in pack._list_proofs(tmp_path, start.results_folder())  # pyright: ignore[reportPrivateUsage] the step of the packing

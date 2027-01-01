@@ -13,18 +13,20 @@ from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
 from crucible.melee.fought_stored import StoredFought, StoredItem, StoredTaken, fought, item, taken
+from crucible.melee.items import RARITIES
 from crucible.melee.model import Rolled
 from crucible.melee.save import Save
 from crucible.melee.stored import StoredRolled, rolled
 from crucible.melee.unknown import carried, plain
-from crucible.mixing.model import FIRST
+from crucible.mixing.model import FIRST, Mixing
 from crucible.mixing.stored import StoredMixing, mixing
 from crucible.run.stored import StoredRun, run
 
 # 1 was the first form, 2 that of the Glory Store, with civilizations kept another way, and 3 that of the feats,
-# with civilizations as in 1. 4 joins them.
-VERSION = 4
-READABLE = (1, 2, 3, VERSION)
+# with civilizations as in 1. 4 joins them. 5 is 4 with a run open, which a build of 4 could not play: it says so.
+VERSION = 5
+_WITHOUT_RUN = 4
+READABLE = (1, 2, 3, _WITHOUT_RUN, VERSION)
 _FIRST_FORM = (1, 3)  # their civilizations are converted, and no screen could change them
 
 
@@ -38,7 +40,8 @@ class Loaded:
 
 def stored(save: Save, *, later: bool = True) -> dict[str, object]:
     """Give all that the file of a save holds. Without `later`, without what this build does not know."""
-    return {"version": VERSION, **cast("dict[str, object]", plain(save, later=later))}
+    version = VERSION if save.run else _WITHOUT_RUN
+    return {"version": version, **cast("dict[str, object]", plain(save, later=later))}
 
 
 def write(save: Save, path: Path) -> None:
@@ -73,20 +76,35 @@ class _Save(TypedDict):
     runs: int
     purse: dict[str, int]
     items: list[StoredItem]
+    owned: NotRequired[dict[str, str]]  # nor one from before there were items to own
+    worn: NotRequired[list[str]]
     mixing: StoredMixing
     run: StoredRun | None
+    prizes: NotRequired[list[StoredItem]]  # nor one from before the themes
     name: NotRequired[str]  # a save from before there were several saves has none
     dry: NotRequired[int]  # nor one from before an item was certain
     played: NotRequired[str]
     upgrades: NotRequired[dict[str, int]]  # nor one from before the Glory Store these two
     mastered: NotRequired[list[str]]
+    refunded: NotRequired[int]  # nor one from before the Crown Shop
     opened: NotRequired[list[str]]
     playing_as: NotRequired[StoredTaken | None]  # nor one from before the battles of the past were kept
     battles: NotRequired[list[StoredFought]]
+    feats_paid: NotRequired[dict[str, list[int]]]  # nor one from before the feats
+    runs_started: NotRequired[int]
+    runs_finished: NotRequired[int]
+    run_battles: NotRequired[list[StoredFought]]
+    achieved: NotRequired[list[str]]
 
 
 def _rolled(raw: StoredRolled | None) -> Rolled | None:
     return None if raw is None else rolled(raw)
+
+
+def _owned(raw: dict[str, str]) -> dict[str, str]:
+    if any(rarity not in RARITIES for rarity in raw.values()):
+        raise ValueError("No rarity of this game.")
+    return {str(name): str(rarity) for name, rarity in raw.items()}
 
 
 def _save(raw: _Save) -> Save:
@@ -104,14 +122,23 @@ def _save(raw: _Save) -> Save:
         runs=int(raw["runs"]),
         purse={str(key): int(value) for key, value in raw["purse"].items()},
         items=tuple(map(item, raw["items"])),
+        owned=_owned(raw.get("owned", {})),
+        worn=tuple(str(each) for each in raw.get("worn", [])),
         playing_as=taken(had) if (had := raw.get("playing_as")) else None,
         battles=tuple(map(fought, raw.get("battles", []))),
-        mixing=mixing(raw["mixing"]),
-        run=run(stored) if (stored := raw["run"]) else None,
+        feats_paid={str(key): tuple(map(int, steps)) for key, steps in raw.get("feats_paid", {}).items()},
+        runs_started=int(raw.get("runs_started", 0)),
+        runs_finished=int(raw.get("runs_finished", 0)),
+        run_battles=tuple(map(fought, raw.get("run_battles", []))),
+        achieved=tuple(str(each) for each in raw.get("achieved", ())),
+        prizes=tuple(map(item, raw.get("prizes", []))),
+        mixing=mixing(raw["mixing"]) if "mixing" in raw else Mixing(),
+        run=run(stored) if (stored := raw.get("run")) else None,
         name=str(raw.get("name", "")),
         played=str(raw.get("played", "")),
         upgrades={str(key): int(value) for key, value in raw.get("upgrades", {}).items()},
         mastered=tuple(str(each) for each in raw.get("mastered", ())),
+        refunded=int(raw.get("refunded", 0)),
         opened=tuple(str(each) for each in raw.get("opened", ())),
     )
 

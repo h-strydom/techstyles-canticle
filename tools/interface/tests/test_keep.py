@@ -4,14 +4,17 @@ from PIL import Image
 
 from interface_art.keep import PICTURES, main
 
+NOT_ON_WINDOWS = set('<>:"|?*')  # No file name there has one of them.
+
 
 def _installation(folder: Path) -> Path:
     for picture in PICTURES.values():
-        source = folder / picture.source
+        source = folder / picture.source.replace("*", "icon.DDS")
         source.parent.mkdir(parents=True, exist_ok=True)
         Image.new("RGBA", (picture.size * 2, picture.size), "red").save(source.with_suffix(".png"))
         if source.suffix != ".png":
             _ = source.with_suffix(".png").replace(source)
+    assert not [path.name for path in folder.rglob("*") if NOT_ON_WINDOWS & set(path.name)]
     return folder
 
 

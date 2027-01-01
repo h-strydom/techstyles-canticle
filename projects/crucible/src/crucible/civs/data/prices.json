@@ -1,0 +1,16 @@
+{
+ "stone": {
+  "Castle": 650
+ },
+ "wood": {
+  "Archery Range": 175,
+  "Barracks": 175,
+  "Blacksmith": 150,
+  "Fortified Church": 200,
+  "Market": 175,
+  "Monastery": 175,
+  "Siege Workshop": 200,
+  "Stable": 175,
+  "University": 200
+ }
+}

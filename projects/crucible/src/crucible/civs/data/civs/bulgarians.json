@@ -10,13 +10,16 @@
     {"id": "free_militia", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["@militia_line_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@militia_line_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@militia_line_upgrades"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@militia_line_upgrades"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades", "@melee_infantry_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@barracks_unit_upgrades", "@melee_infantry_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@militia_line_upgrades"], "value": 0}
       ]
      }},
     {"id": "smith_food", "slot": "bonus",

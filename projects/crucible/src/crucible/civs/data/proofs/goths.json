@@ -22,6 +22,15 @@
   }
  },
  "goths/huskarl": {
+  "normal": {
+   "date": "2026-12-31",
+   "delivered": "3cc133a11d075f86",
+   "effects": "1093dbe6f33baed9",
+   "game": "101.103.57257",
+   "match": "bench-536482995 goths/huskarl normal",
+   "results": "projects/crucible/proofs/bench-536482995.json",
+   "targets": "10ae4343b28bd186"
+  },
   "removed": {
    "date": "2026-12-31",
    "delivered": "cf4caa657c8c2211",

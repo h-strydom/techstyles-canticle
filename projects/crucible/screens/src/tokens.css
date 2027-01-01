@@ -65,15 +65,23 @@
   --side: 24em;
   --choose-side: 25em;
   --choose-picture: 6em;
-  --corner: 5em;
-  --corner-words: 8.5em;
-  --corner-lines: 2.4em;
+  /* The icons of the map card, and their medals. */
+  --roll: 4em;
+  /* On the map card: five and their four gaps fill the width of the card. */
+  --roll-of-map: 17cqi;
+  --roll-gap: 3.75cqi;
+  --bronze: #b8743c;
+  --silver: #cdd3dc;
+  --metal-gold: #f0bc1e;
   --strip-height: 2.4em;
   --odds-height: 0.7em;
   /* A line of what was paid. */
   --spoil-art: 2.6em;
   --spoil-what: 11em;
   --spoil-height: 3.2em;
+  --feat-picture: 4.6em;
+  --tier-count: 0.8em;
+  --goal-picture: 3.4em;
 
   /* Your Civs, after the old Crucible of the owner. Its sizes are those of a window of 1080, in em. */
   --yc-rule: #c9b07a;
@@ -117,6 +125,13 @@
   --yc-dot: 0.52em;
   --yc-pick-emblem: 6.8em;
   --yc-icon: 1.88em;
+  /* The room of a civilisation: the number used, its bar, and the cost at the end of a piece or version. */
+  --yc-used: 1.5em;
+  --yc-bar: 20em;
+  --yc-bar-height: 1.1em;
+  --yc-cost: 4em;
+  --yc-cost-wide: 5.5em;
+  --yc-version: 9.5em;
 
   /* The kinds of a piece */
   --tag-ink: #fff;
@@ -140,7 +155,20 @@
   --past-mark: 2.1em;
   --past-marks: 16.8em;
   --past-pay: 3.8em;
-  --past-items: 5em;
+  --past-items: 11em;
   /* A tile of the statistics keeps the line of its note, also without one, so that the figures line up. */
   --figure-note: 1.4em;
+
+  /* Items: the picture of the picked one, and of a worn one. */
+  --item-picture-large: 6em;
+  --slot-worn: 2.3em;
+  /* The page of a run. */
+  --run-held: 9em;
+  --run-always: 14em;
+  --run-art: 5em;
+  --run-shield: 3.4em;
+  --run-sign: 2.4em;
+  --run-tile: 2.6em;
+  --run-map: 5.8em;
+  --run-pick: 5em;
 }

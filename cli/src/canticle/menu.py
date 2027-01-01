@@ -37,9 +37,8 @@ def installable() -> list[Choice]:
     """
     things = [thing for part in registry.PARTS for thing in part.things()]
     choices: list[Choice] = []
-    for thing in sorted(things, key=lambda each: (not each.finished, each.published)):
-        note = "" if thing.finished else " (unfinished)"
-        note += " (on the mod site)" if thing.published else ""
+    for thing in sorted(things, key=lambda each: (not each.finished, not each.testing, each.published)):
+        note = thing.note + (" (on the mod site)" if thing.published else "")
         choices.append(Choice(thing.title, thing.name + note))
     return [*choices, Choice(ALL, "All finished campaigns")]
 

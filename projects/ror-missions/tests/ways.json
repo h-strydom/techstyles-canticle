@@ -107,8 +107,8 @@
   }
  },
  "yamato-8": {
-  "win: Revolt buildings destroyed, all 6": {
-   "named": "kinds of Fujiwara buildings destroyed"
+  "win: all 6 kinds are gone": {
+   "named": "six kinds of Fujiwara buildings"
   },
   "lose: holds a Wonder for 2000 years": {
    "reason": "The owner, 2026-12-29: no need to mention how a wonder victory works. The game's counter shows it."
@@ -135,9 +135,6 @@
  "the-rise-of-rome-3": {
   "lose: Archimedes of Syracuse (3) at (83, 39) is destroyed": {
    "named": "Do not kill Archimedes"
-  },
-  "win: Syracuse (2) is defeated; Syracuse (3) is defeated; Olympieum (4) is defeated": {
-   "named": "Alternatively, defeat all enemies."
   }
  },
  "the-rise-of-rome-4": {

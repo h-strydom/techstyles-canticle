@@ -7,7 +7,8 @@ from crucible.civs.delivery import VERBS, Way, of_version
 from crucible.civs.load import DATA, load, unknown_targets
 from crucible.civs.model import Piece
 from crucible.civs.offer import proof_fault
-from crucible.civs.words import SPECIAL, Words
+from crucible.civs.special import SPECIAL
+from crucible.civs.words import Words
 
 CATALOGUE = load()
 PIECES = list(CATALOGUE.pieces.values())

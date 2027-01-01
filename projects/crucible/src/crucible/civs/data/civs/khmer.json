@@ -70,6 +70,18 @@
         {"do": "add", "stat": "projectiles", "on": ["@scorpions", "Ballista Elephant", "Elite Ballista Elephant", "@siege_ships"], "value": 2},
         {"do": "add", "stat": "max_projectiles", "on": ["@scorpions", "Ballista Elephant", "Elite Ballista Elephant", "@siege_ships"], "value": 2}
       ]
+     }},
+    {"id": "no_building_requirements", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "no_building_requirements"}
+      ]
+     }},
+    {"id": "farm_dropoff", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "farm_dropoff"}
+      ]
      }}
   ]
 }

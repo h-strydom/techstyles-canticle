@@ -20,7 +20,16 @@ from test_opponents import has_no_mistake
 from ror_missions import layout
 from ror_missions.camps import BUILDINGS
 from ror_missions.comfort import switched_on
-from ror_missions.gives_up import GONE_GOAL, HELD, LAST, SIGNAL, around_the_last_attack, stays, told_as
+from ror_missions.gives_up import (
+    GONE_GOAL,
+    HELD,
+    LAST,
+    SIGNAL,
+    around_the_last_attack,
+    has_trading_ships,
+    stays,
+    told_as,
+)
 from ror_missions.goals import you
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name, wanted
@@ -201,9 +210,9 @@ def _town() -> _Player:
 TOWNSMAN = next(each for each in QUITTERS if each[0] == "glory-of-greece-8")
 
 
-def _gone_after(player: _Player, seconds: int = 1200) -> int | None:
+def _gone_after(player: _Player, seconds: int = 1200, of: tuple[str, int] = TOWNSMAN) -> int | None:
     """Play until minute 10 as he is now changed, and say how long after that he gives up."""
-    text = _script(*TOWNSMAN)
+    text = _script(*of)
     change: dict[str, object] = {
         name: getattr(player, name) for name in ("units", "buildings", "soldiers", "ships", "food", "can")
     }
@@ -503,9 +512,9 @@ def test_the_town_that_you_convert_sends_no_wave() -> None:
     assert "set-goal gl-quit-gone -2" not in _script("voices-of-babylon-1", 3)
 
 
-def _beaten(**left: object) -> tuple[_Player, str]:
+def _beaten(of: tuple[str, int] = TOWNSMAN, **left: object) -> tuple[_Player, str]:
     """Play a town to minute 10, then take everything but `left`."""
-    played, text = _town(), _script(*TOWNSMAN)
+    played, text = _town(), _script(*of)
     played.run(text, 600)
     gone: dict[str, object] = {"soldiers": 0, "food": 0, "can": False, "units": {}}
     for name, value in (gone | left).items():
@@ -732,3 +741,51 @@ def test_a_last_attack_ends_ten_minutes_after_it_left_whatever_happens(changes: 
     played.run(text, 1500)
     assert played.gone_at is not None
     assert 600 <= played.gone_at - 600 <= 610
+
+
+FISHING_BOAT = str(rome_id("Fishing Boat"))
+DOCKS = (45, 47, 51, 133)  # One for each age.
+TRAINS_BOATS = ("glory-of-greece-5", 3)  # Fishing Boat stands among those whom his script trains.
+
+
+# The owner: "fishing ships shouldn't keep them in the game if there's no dock". Who has a villager stays for him.
+def test_without_a_dock_his_fishing_ships_are_nobody() -> None:
+    after = _gone_after(_lost(buildings=TOWN_AND_BARRACKS, units={FISHING_BOAT: 3}), of=TRAINS_BOATS)
+    assert after is not None
+    assert after <= AT_ONCE
+
+
+@pytest.mark.parametrize("dock", DOCKS)
+def test_with_a_dock_of_any_age_they_keep_him(dock: int) -> None:
+    buildings = TOWN_AND_BARRACKS | {str(dock): 1}
+    assert _gone_after(_lost(buildings=buildings, units={FISHING_BOAT: 3}), of=TRAINS_BOATS) is None
+
+
+def test_who_trains_fishing_ships_is_not_held_to_have_soldiers_in_them() -> None:
+    played = _Player(units={FISHING_BOAT: 3})
+    played.run(_script(*TRAINS_BOATS), 900)
+    assert played.gone_at is not None
+
+
+@pytest.mark.parametrize("dock", [{}, {str(rome_id("Dock")): 1}])
+def test_a_last_attack_does_not_wait_for_trading_ships(dock: dict[str, int]) -> None:
+    """With its men fallen it is over, whatever fishing and trade ships he still has and whether a Dock stands."""
+    boats = {FISHING_BOAT: 3, str(rome_id("Trade Boat")): 2}
+    played, text = _beaten(("yamato-8", 2), soldiers=12, buildings=BARRACKS_ONLY)  # He walks, and has fishing ships.
+    played.near = 3  # They fight in your town.
+    played.run(text, 700)
+    assert played.group == 12
+    assert played.gone_at is None
+    played.soldiers, played.group, played.units, played.buildings = 0, 0, boats, BARRACKS_ONLY | dock
+    played.run(text, 1400)
+    if not dock:
+        assert played.gone_at is not None
+        assert played.gone_at - 700 <= AT_ONCE
+    else:
+        assert played.group == 0  # No ship was picked to go on.
+
+
+def test_every_opponent_can_be_asked_for_trading_ships() -> None:
+    """Some things of an original have no number in Return of Rome, and the question stumbled over them."""
+    with_ships = [each for each in OPPONENTS if has_trading_ships(MISSIONS[each[0]], *each)]
+    assert TRAINS_BOATS in with_ships

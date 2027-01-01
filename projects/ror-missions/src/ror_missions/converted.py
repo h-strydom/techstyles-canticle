@@ -40,8 +40,8 @@ def compared(mission: Mission, folder: Path, comfort: Comfort, texts: dict[int, 
         )
         if differs
     ]
-    if comfort.against_buildings:
-        lines.append(f"comfort: your mounted and composite archers do {comfort.against_buildings} more to buildings")
+    if damage := comfort.against_buildings.get(name, 0):
+        lines.append(f"comfort: your mounted and composite archers do {damage} more to buildings")
     if name in comfort.conquest:
         lines.append(f"comfort: the defeat of the players {comfort.conquest[name]} wins")
     _ = path.with_suffix(".differences.txt").write_text("\n".join([*lines, *found.wrong, ""]), encoding="utf-8")

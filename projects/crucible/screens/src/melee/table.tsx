@@ -1,9 +1,9 @@
 /* The places around the table, and the map between them. */
 import type { ReactNode } from "react";
 import { Hint } from "interface";
-import { CornerSign, EmptyPlace, MapPicture, Modifier, PlaceCard, Strip } from "../parts/index.ts";
-import type { Modifier as Card, Screen, Seat } from "../values.ts";
-import { civArt, mapArt, signArt } from "./art.ts";
+import { EmptyPlace, MapPicture, Modifier, PlaceCard, RollSign, Strip } from "../parts/index.ts";
+import type { Screen, Seat } from "../values.ts";
+import { civArt, mapArt, rollArt } from "./art.ts";
 
 /* The places row by row, left then right. Yours is the lowest on the left, and your ally sits above you. */
 const PLACES = [0, 1, 2, 3, 4, 5, 6, 7] as const;
@@ -13,23 +13,6 @@ const ALLY = 4;
 const ENEMIES = [0, 1, 2, 3, ALLY, 5, 7] as const;
 /* A place has room for three modifiers. Of more, two are shown and the others are counted. */
 const ROOM = 3;
-const CORNERS = ["top-left", "top-right", "bottom-left", "bottom-right"] as const;
-
-function Chip({ card, on }: { card: Card; on: string }): ReactNode {
-  const { name, text, much } = card;
-  return <Modifier kind="curse" name={name} text={text} on={on} {...(much === "" ? {} : { raises: much })} />;
-}
-
-function Boon({ card }: { card: Card }): ReactNode {
-  const { name, text, much } = card;
-  return <Modifier kind="boon" name={name} text={text} {...(much === "" ? {} : { lowers: much })} />;
-}
-
-function Global({ card }: { card: Card }): ReactNode {
-  const { name, text, much, lowers } = card;
-  const moves = much === "" ? {} : lowers ? { lowers: much } : { raises: much };
-  return <Modifier kind="global" name={name} text={text} {...moves} />;
-}
 
 function Curses({ seat }: { seat: Seat }): ReactNode {
   const all = seat.curses;
@@ -42,7 +25,7 @@ function Curses({ seat }: { seat: Seat }): ReactNode {
   return (
     <>
       {shown.map((curse) => (
-        <Chip key={curse.name} card={curse} on={seat.civ} />
+        <Modifier key={curse.name} kind="curse" name={curse.name} text={curse.text} />
       ))}
       {rest.length === 0 ? null : (
         <Hint
@@ -71,7 +54,7 @@ function You({ screen }: { screen: Screen }): ReactNode {
     <PlaceCard name={screen.own.name} note="You" art={civArt(screen.own.art)} mine={true}>
       {boons.length === 0 ? <p className="quiet-words">No boon</p> : null}
       {boons.map((boon) => (
-        <Boon key={boon.name} card={boon} />
+        <Modifier key={boon.name} kind="boon" name={boon.name} text={boon.text} />
       ))}
     </PlaceCard>
   );
@@ -111,26 +94,22 @@ export function MapCard({ screen }: { screen: Screen }): ReactNode {
   return (
     <section className="melee-map" aria-label="The map">
       <h2 title={board.map}>{board.map}</h2>
-      <div className="map-round">
+      <div className="map-shown">
         <MapPicture name={board.map} art={mapArt(board.map_art)} />
-        {board.corners.map((corner, index) => (
-          <CornerSign
-            key={corner.title}
-            title={corner.title}
-            name={corner.name}
-            more={corner.more}
-            lines={corner.lines}
-            art={signArt(corner.art)}
-            at={CORNERS[index] ?? "top-left"}
-          />
-        ))}
       </div>
+      <ul className="map-rolls" aria-label="What this map rolled">
+        {board.signs.map(({ art, words, medal, row }, at) => (
+          <li key={words} className={board.signs[at - 1]?.row === row ? undefined : "roll-first"}>
+            <RollSign words={words} medal={medal} art={rollArt(art)} />
+          </li>
+        ))}
+      </ul>
       <div className="map-everyone">
         <h3>For everyone</h3>
         <Strip label="For everyone">
           {board.globals.map((card) => (
             <li key={card.name}>
-              <Global card={card} />
+              <Modifier kind="global" name={card.name} text={card.text} />
             </li>
           ))}
           {board.globals.length === 0 ? <li className="quiet-words">Nothing this time</li> : null}

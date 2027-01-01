@@ -47,6 +47,9 @@ class RefusedError(ValueError):
     """The text cannot be taken. The message says why."""
 
 
+LAPSED = "Its Crucible run was of a theme that is gone, so it is left out and a new one is due."
+
+
 def _written(save: Save) -> str:
     return json.dumps(save_file.stored(save), separators=(",", ":"))
 
@@ -158,7 +161,7 @@ def _battle(rolled: Rolled) -> bool:
 def _possible(save: Save) -> bool:
     """Say whether the numbers that the program counts with are those of a game."""
     run = save.run
-    past = (each.rolled for each in save.battles)
+    past = (each.rolled for each in (*save.battles, *save.run_battles))
     battles = [
         each for each in (save.current, save.previous, save.playing, *(run.battles if run else ()), *past) if each
     ]
@@ -166,8 +169,12 @@ def _possible(save: Save) -> bool:
     return (
         0 <= save.potential_max <= MAX_POTENTIAL
         and all(map(_battle, battles))
-        and _modifiers(tuple(card.boon for card in cards if card.boon), 0)
-        and all(0 <= level <= MAX_UPGRADE_LEVEL for level in save.upgrades.values())
+        and _modifiers(cards, 0)
+        and (run is None or 0 <= run.extra_boons <= MAX_UPGRADE_LEVEL)
+        and all(
+            0 <= level <= MAX_UPGRADE_LEVEL
+            for level in (*save.upgrades.values(), *(run.upgrades.values() if run else ()))
+        )
     )
 
 
@@ -177,12 +184,20 @@ def _bounded(battle: Fought) -> bool:
     return len(battle.players) <= MAX_PLAYERS and all(len(values) <= MINUTES for values in courses)
 
 
-def _checked(content: bytes) -> Save:
+def _lapsed(raw: object, save: Save) -> bool:
+    """Say whether the run of the text was left out, as one of a theme that is gone is when a file is read."""
+    return save.run is None and isinstance(cast("dict[str, object]", raw).get("run"), dict)
+
+
+def _checked(content: bytes) -> tuple[Save, bool]:
     try:
         raw = cast("object", json.loads(content))
         refused = _refusal(raw)
         save = None if refused else save_file.parse(content)
         given = save_file.in_todays_form(cast("dict[str, object]", raw)) if save else {}
+        lapsed = save is not None and _lapsed(given, save)
+        if lapsed:
+            given |= {"run": None}
         # A later build may hold anything where this one knows nothing, so only what is known is held to its form.
         if save and not (
             _sane(save_file.stored(save, later=False)) and _same(given, cast("object", json.loads(_written(save))))
@@ -192,9 +207,9 @@ def _checked(content: bytes) -> Save:
         raise RefusedError(DAMAGED) from error
     if save is None or refused:
         raise RefusedError(refused)
-    if not _possible(save) or not all(map(_bounded, save.battles)):
+    if not _possible(save) or not all(map(_bounded, (*save.battles, *save.run_battles))):
         raise RefusedError(DAMAGED)
-    return save
+    return save, lapsed
 
 
 def read(text: str) -> Save:
@@ -203,6 +218,15 @@ def read(text: str) -> Save:
     Raises:
         RefusedError: the text is no save that can be taken.
     """
-    save = _checked(_unpacked(_body(text)))
+    return taken(text)[0]
+
+
+def taken(text: str) -> tuple[Save, str]:
+    """Give the save of a text as `read` does, and what of it was left out, if anything.
+
+    Raises:
+        RefusedError: the text is no save that can be taken.
+    """
+    save, lapsed = _checked(_unpacked(_body(text)))
     run = replace(save.run, mark=0) if save.run else None
-    return replace(save, playing=None, playing_as=None, mark=0, run=run)
+    return replace(save, playing=None, playing_as=None, mark=0, run=run), LAPSED if lapsed else ""

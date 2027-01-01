@@ -15,6 +15,7 @@ from crucible.civs.model import Effect, Proof
 from crucible.civs.offer import fault
 from crucible.give.able import why_not
 from crucible.goals import GOALS
+from crucible.king import KingBonus
 from crucible.melee.model import Kind
 
 FILE = Path(__file__).parent / "data" / "pool.json"
@@ -33,6 +34,12 @@ class Modifier:
     effects: tuple[Effect, ...] = ()
     proof: Proof | None = None
     plan: str = ""  # of a rule that takes a possibility, for the Crucible only: the other plan that it asks for
+    weakens: tuple[str, ...] = ()  # of a Curse: the kinds of answer to a theme that it blunts
+    wild: bool = False  # of a Boon: it turns a run round, is only in its picks, and seldom
+    gives: str = ""  # of a wild Boon, whose name is only its title: what you get
+    costs: str = ""  # and what it takes from you
+    needs: tuple[str, ...] = ()  # offered only to who can train one of these, "@name" being a list
+    spoils: tuple[str, ...] = ()  # Boons that it takes the sense from, for an achievement; all are offered together
 
 
 @dataclass(frozen=True)
@@ -60,6 +67,8 @@ class Pool:
     modifiers: tuple[Modifier, ...] = ()
     test: bool = False
     goals: tuple[Aim, ...] = ()  # besides Conquer, which every battle can have
+    king_bonus: KingBonus | None = None  # for who kills a King, in a free for all for the King
+    king_proof: Proof | None = None
 
 
 class _Modifier(TypedDict):
@@ -71,6 +80,12 @@ class _Modifier(TypedDict):
     effects: NotRequired[list[dict[str, object]]]
     proof: NotRequired[dict[str, str]]
     plan: NotRequired[str]
+    weakens: NotRequired[list[str]]
+    rarity: NotRequired[str]  # of a Boon: "common" or "wild"
+    gives: NotRequired[str]
+    costs: NotRequired[str]
+    needs: NotRequired[list[str]]
+    spoils: NotRequired[list[str]]
 
 
 class _Opponent(TypedDict):
@@ -84,11 +99,21 @@ class _Aim(TypedDict):
     proof: NotRequired[dict[str, str]]
 
 
+class _KingBonus(TypedDict):
+    stock: bool
+    trickle: int
+    room: int
+    line: bool
+    draws: int
+    proof: NotRequired[dict[str, str]]
+
+
 class _Pool(TypedDict):
     test: bool
     goals: NotRequired[list[_Aim]]
     enemies: list[_Opponent]
     modifiers: list[_Modifier]
+    king_bonus: NotRequired[_KingBonus]
 
 
 def _proof(raw: Mapping[str, str]) -> Proof | None:
@@ -108,8 +133,19 @@ def _modifier(raw: _Modifier) -> Modifier:
         effects=tuple(effect(each) for each in raw.get("effects", [])),
         proof=_proof(raw.get("proof", {})),
         plan=raw.get("plan", ""),
+        weakens=tuple(raw.get("weakens", [])),
+        wild=raw.get("rarity", "common") == "wild",
+        gives=raw.get("gives", ""),
+        costs=raw.get("costs", ""),
+        needs=tuple(raw.get("needs", [])),
+        spoils=tuple(raw.get("spoils", [])),
     )
-    takes = any(each.do in _TAKES for each in found.effects) and found.kind is not Kind.CURSE
+    if raw.get("rarity", "common") not in ("common", "wild") or (found.wild and found.kind is not Kind.BOON):
+        raise BadDataError(f"{found.id}: a Boon is common or wild, and nothing else has a rarity.")
+    if found.wild and not (found.gives and found.costs):
+        raise BadDataError(f"{found.id}: a wild Boon says what you get and what it takes.")
+    # What a wild one takes is its price.
+    takes = not found.wild and found.kind is not Kind.CURSE and any(each.do in _TAKES for each in found.effects)
     if (takes and not found.plan) or (found.plan and (found.kind is not Kind.GLOBAL or not takes)):
         raise BadDataError(f"{found.id}: what takes a possibility is a Global, and names the plan that it asks for.")
     if found.kind is not Kind.GLOBAL and found.points <= 0:
@@ -140,7 +176,11 @@ def load(path: Path = FILE) -> Pool:
     goals = tuple(Aim(each["id"], _proof(each.get("proof", {}))) for each in raw.get("goals", []))
     if unknown := [each.id for each in goals if each.id not in GOALS]:
         raise BadDataError(f"There is no goal {unknown[0]}.")
-    return Pool(opponents, modifiers, raw["test"], goals)
+    bonus, proof = None, None
+    if found := raw.get("king_bonus"):
+        bonus = KingBonus(found["stock"], found["trickle"], found["room"], found["line"], found["draws"])
+        proof = _proof(found.get("proof", {}))
+    return Pool(opponents, modifiers, raw["test"], goals, bonus, proof)
 
 
 def _up_to_seen(modifier: Modifier, proof: Proof) -> Modifier:
@@ -173,4 +213,5 @@ def offered(pool: Pool, repository: Path) -> Pool:
         for each in pool.opponents
         if not fault(each.proof, None, repository)
     )
-    return Pool(opponents, modifiers, goals=goals)
+    bonus = None if fault(pool.king_proof, None, repository) else pool.king_bonus
+    return Pool(opponents, modifiers, goals=goals, king_bonus=bonus, king_proof=pool.king_proof)

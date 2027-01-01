@@ -1,13 +1,17 @@
-/* One place of your civilisation: the piece in it, to improve or to move to the other age, and every
+/* One place of your civilisation: the piece in it, to choose its version, to improve or to move to
+   the other age, and every
    civilisation's pieces that could take its place. Locking one in goes back. */
 import { Choice } from "interface";
 import { type ReactNode, useEffect, useState } from "react";
 import { techArt } from "../melee/art.ts";
 import { Emblem } from "../parts/index.ts";
 import type { YourCiv, Option, Place, YourCivs } from "../values.ts";
+import { Cost, Room, spoken } from "./complexity.tsx";
 import { CivGrid, PickInfo } from "./civ-grid.tsx";
-import { LEVELS, Pips, Purse, Swaps, Tag } from "./parts.tsx";
+import { LEVELS, Pips, Purse, Tag } from "./parts.tsx";
 import type { Civs } from "./use-civs.ts";
+
+const SHORT = "Complexity: ";
 
 /* Above this much to read, only the chosen piece is shown in full. */
 const LONG = 400;
@@ -17,7 +21,7 @@ const AGES = [
 ] as const;
 
 function Ages({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civs }): ReactNode {
-  const why = place.shut ? "Not open yet" : "Either age: needs Out of Time";
+  const why = place.shut ? "Not open yet" : "Either age: needs Unique Techs level 4";
   const off = place.shut || !yours.any_age;
   return (
     <div className="yc-ages">
@@ -38,6 +42,54 @@ function Ages({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civ
   );
 }
 
+function Versions({ place, civs }: { place: Place; civs: Civs }): ReactNode {
+  if (place.owned.length === 0) {
+    return null;
+  }
+  return (
+    <div className="yc-ages">
+      Stands as
+      {place.owned.map(({ level, lock, cost }) => (
+        <Choice
+          key={level}
+          look={level === place.level ? "yc-age yc-version on" : "yc-age yc-version"}
+          chosen={level === place.level}
+          off={lock !== ""}
+          tip={lock === "" ? undefined : { title: lock }}
+          onPick={() => civs.setVersion(place.key, level)}
+        >
+          {LEVELS[level]}
+          <small>{spoken(cost)}</small>
+        </Choice>
+      ))}
+      {place.owned.map(({ level, lock }) =>
+        lock.startsWith(SHORT) ? (
+          <Cost key={level} cost={0} short={`${LEVELS[level]} ${lock.slice(SHORT.length).replace(", ", ",\u00a0")}`} />
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+/* Twice Blessed: one bonus counts twice. */
+function Twice({ place, civs }: { place: Place; civs: Civs }): ReactNode {
+  if (place.double === "") {
+    return null;
+  }
+  return (
+    <div className="yc-ages">
+      <Choice
+        look="yc-age"
+        off={place.double_lock !== ""}
+        tip={place.double_lock === "" ? undefined : { title: place.double_lock }}
+        onPick={() => civs.twice(place.key)}
+      >
+        {place.double}
+      </Choice>
+    </div>
+  );
+}
+
 function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civs }): ReactNode {
   const { next } = place;
   return (
@@ -47,6 +99,8 @@ function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: 
         {place.name === "" ? null : <b>{place.name}</b>} {place.text}
       </p>
       <Pips tiers={place.tiers} level={place.level} />
+      <Twice place={place} civs={civs} />
+      <Versions place={place} civs={civs} />
       {next === null ? null : (
         <>
           <p>
@@ -95,12 +149,13 @@ function Piece({
         {option.name === "" ? null : <b>{option.name}</b>} {option.text}
       </span>
       {option.current || taken ? <small>{option.current ? "In place" : "In use"}</small> : null}
+      <Cost cost={option.cost} short={option.lock.startsWith(SHORT) ? option.lock.slice(SHORT.length) : ""} />
     </Choice>
   );
 }
 
 /* What the button says: why the piece cannot go in, or what a press does. */
-function lockWords(option: Option | undefined): [boolean, string] {
+function lockWords(option: Option | undefined, added: boolean): [boolean, string] {
   if (option === undefined) {
     return [true, "Nothing that fits"];
   }
@@ -108,15 +163,23 @@ function lockWords(option: Option | undefined): [boolean, string] {
     return [true, "In place"];
   }
   if (option.lock !== "") {
-    return [true, option.lock];
+    return [true, option.lock.replace(SHORT, "")];
   }
-  return [false, option.own ? "Put the civ's own back" : "Lock in"];
+  const back = added ? "Take it out" : "Put the civ's own back";
+  return [false, option.own ? back : "Lock in"];
 }
 
-type SwapProps = { place: Place; yours: YourCivs; options: readonly Option[]; civs: Civs; onBack: () => void };
+type SwapProps = {
+  place: Place;
+  yours: YourCivs;
+  options: readonly Option[];
+  civs: Civs;
+  onBack: () => void;
+  onLook: (price: number) => void;
+};
 
 /* The grid, the chosen civilisation's pieces that fit under its pick box, and what locks one in. */
-function Swap({ place, yours, options, civs, onBack }: SwapProps): ReactNode {
+function Swap({ place, yours, options, civs, onBack, onLook }: SwapProps): ReactNode {
   const [seen, setSeen] = useState(place.civ);
   const [picked, setPicked] = useState("");
   const civ: YourCiv | undefined = yours.civs.find((each) => each.name === seen);
@@ -129,7 +192,7 @@ function Swap({ place, yours, options, civs, onBack }: SwapProps): ReactNode {
     mine.find((each) => each.current) ??
     mine.find((each) => each.lock === "") ??
     mine[0];
-  const [off, words] = lockWords(current);
+  const [off, words] = lockWords(current, place.added);
   const long = mine.reduce((sum, each) => sum + each.text.length, 0) > LONG;
   const lockIn = (): void => {
     if (current !== undefined) {
@@ -145,6 +208,7 @@ function Swap({ place, yours, options, civs, onBack }: SwapProps): ReactNode {
         onChoose={(next) => {
           setSeen(next.name);
           setPicked("");
+          onLook(0);
         }}
         marks={marks}
       />
@@ -160,7 +224,16 @@ function Swap({ place, yours, options, civs, onBack }: SwapProps): ReactNode {
           </p>
         ) : null}
         {mine.map((each) => (
-          <Piece key={each.key} option={each} on={each === current} long={long} onPick={() => setPicked(each.key)} />
+          <Piece
+            key={each.key}
+            option={each}
+            on={each === current}
+            long={long}
+            onPick={() => {
+              setPicked(each.key);
+              onLook(each.current ? 0 : each.cost);
+            }}
+          />
         ))}
       </div>
     </div>
@@ -184,6 +257,7 @@ export function Picker({
   onBack: () => void;
 }): ReactNode {
   const options = civs.options(place.key);
+  const [look, setLook] = useState(0);
   useEffect(() => {
     const escape = (event: KeyboardEvent): void => {
       if (event.key === "Escape" && !event.defaultPrevented) {
@@ -197,7 +271,7 @@ export function Picker({
     <div className="yc yc-picking">
       <div className="yc-head">
         <h2>{place.label}</h2>
-        <Swaps yours={yours} />
+        <Room yours={yours} at={place.key} next={look} />
         <Purse yours={yours} />
         <Choice look="yc-lockin yc-back" onPick={onBack}>
           Back
@@ -206,7 +280,7 @@ export function Picker({
       <InPlace place={place} yours={yours} civs={civs} />
       {place.fixed ? <Fixed shut={place.shut} /> : null}
       {!place.fixed && options !== null ? (
-        <Swap place={place} yours={yours} options={options} civs={civs} onBack={onBack} />
+        <Swap place={place} yours={yours} options={options} civs={civs} onBack={onBack} onLook={setLook} />
       ) : null}
     </div>
   );

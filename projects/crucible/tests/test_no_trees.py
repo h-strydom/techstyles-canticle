@@ -1,7 +1,7 @@
 from dataclasses import replace
 
 import pytest
-from run_rules import RULES, able
+from run_rules import only
 
 from crucible.battle import RESOURCES
 from crucible.field import Kind
@@ -13,7 +13,9 @@ from crucible.run.deal import deal
 from crucible.scenario_players import set_up
 from scenarios.library import blank
 
-ABLE = able(RULES)
+_HORDE = only("horde")
+# No theme takes the trees today, so the Horde does here.
+ABLE = replace(_HORDE, themes=tuple(replace(each, holds=(*each.holds, "no_trees")) for each in _HORDE.themes))
 
 
 def rule(name: str) -> Chosen:
@@ -23,7 +25,7 @@ def rule(name: str) -> Chosen:
 def dealt(limit: int) -> list[Rolled]:
     found: list[Rolled] = []
     for seed in range(200):
-        found += [b for b in deal(ABLE, seed)[0] if any(g.id == "no_trees" for g in b.globals)]
+        found += [b for b in deal(ABLE, seed)[1] if any(g.id == "no_trees" for g in b.globals)]
         if len(found) >= limit:
             break
     assert len(found) >= limit

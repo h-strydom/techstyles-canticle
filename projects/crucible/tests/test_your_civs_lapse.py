@@ -5,7 +5,9 @@ from dataclasses import replace
 import pytest
 from mixing_proofs import proven
 
-from crucible.give.commands import UndeliverableError, commands
+from crucible.complexity.levels import Levels
+from crucible.give.commands import commands
+from crucible.give.model import Change
 from crucible.give.take import effects_of
 from crucible.melee.save import Save
 from crucible.mixing import change
@@ -15,7 +17,7 @@ from crucible.mixing.places import standing
 from crucible.mixing.stock import Stock
 
 SHEPHERDS, ARCHERS = "britons/shepherds", "britons/archer_range"
-HAVE = Have(frozenset({"Britons", "Franks"}), places=frozenset({"bonus"}), swaps=2)
+HAVE = Have(frozenset({"Britons", "Franks"}), Levels(civ_bonuses=2))
 
 
 @pytest.fixture(scope="module")
@@ -55,6 +57,10 @@ def test_what_the_bench_refuses_has_no_made_up_proof(made_up: Stock) -> None:
 
 
 @pytest.mark.parametrize("key", ["berbers/kasbah", "mapuche/butalmapu"])
-def test_what_is_for_the_whole_team_is_not_given_to_one(made_up: Stock, key: str) -> None:
-    with pytest.raises(UndeliverableError):
-        _ = [commands(made_up.catalogue, each) for each in effects_of(made_up.catalogue.piece(key), "normal")]
+def test_what_is_for_the_whole_team_is_given_as_shared(made_up: Stock, key: str) -> None:
+    effects = effects_of(made_up.catalogue.piece(key), "normal")
+
+    found = [command for each in effects for command in commands(made_up.catalogue, each)]
+
+    assert found
+    assert all(isinstance(command, Change) and command.shared for command in found)

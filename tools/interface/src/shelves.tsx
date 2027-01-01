@@ -15,6 +15,7 @@ export function Ware({
   foot,
   picked,
   dim = false,
+  tone = "",
   onPick,
 }: {
   art: string;
@@ -25,14 +26,23 @@ export function Ware({
   picked: boolean;
   /** Out of reach for now. It can still be looked at. */
   dim?: boolean;
+  /** A class of the app, such as for a rarity, that colours the name and the picture. */
+  tone?: string;
   onPick: () => void;
 }): ReactNode {
   return (
-    <button type="button" className={dim ? "ware dim" : "ware"} aria-pressed={picked} onClick={onPick}>
+    <button
+      type="button"
+      className={["ware", dim ? "dim" : "", tone].filter(Boolean).join(" ")}
+      aria-pressed={picked}
+      onClick={onPick}
+    >
       <img src={art} alt="" />
       <b>{name}</b>
       <span className="ware-corner">{corner}</span>
-      <span className="ware-line">{line}</span>
+      <span className="ware-line" title={line}>
+        {line}
+      </span>
       <span className="ware-foot">{foot}</span>
     </button>
   );

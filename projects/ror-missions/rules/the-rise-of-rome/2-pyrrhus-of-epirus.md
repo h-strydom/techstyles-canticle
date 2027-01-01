@@ -87,7 +87,7 @@ Status: proposed
 - **Does** (assumed): Moves slowly, always with elephants and Centurions.
 - **Does** (described, Full guide and Wiki excerpt): Comes by land and by sea. Triremes and Catapult Triremes begin after a few minutes. Heavy Transports land strong soldiers, and one ship full of them can cost you a town.
 - **You** (shown): Defend first and grow. Attack from two sides, so that the slow army walks to the wrong one.
-- **Settings** (assumed): first attack minute 10 by land, warships from minute 6 and a transport from minute 9; size 2 to 5 ships, 4 to 12 soldiers, 8 to a transport; target the nearer Town Center, then the other; never leaves its slow units behind.
+- **Settings** (assumed): first attack minute 10 by land, warships from minute 6 and a transport from minute 14; size 2 to 5 ships, 4 to 12 soldiers, 8 to a transport; target the nearer Town Center, then the other; never leaves its slow units behind.
 
 **Watch in the original:** which Town Center it attacks first, in which minute the first transport lands, and how many soldiers it brings.
 
@@ -98,3 +98,4 @@ Status: proposed
 - His waves by land aim only at what they reach on foot. The build lands on the free beach nearest to your largest town, 8 men at a time on Moderate. How many a Heavy Transport holds in Return of Rome, and whether a script unloads it, is to be seen.
 - **Since 2026-12-27 it knows where you are from the start.** A trigger gives it an unseen spot of 4 tiles where its ships go ([how](../../design.md#who-comes-over-the-sea)), and it goes when it has no soldier, no villager and no Dock left. Not seen in the game ([try 31](../../tries.md#the-suite)).
 - Pyrrhus builds a lost Barracks, Stable or Dock again. When all his transports are sunk he builds a new one, and while he has none, a warship is trained only with 300 wood (our choice, so that the transport gets its wood).
+- **The first landing** comes at minute 14 on Moderate and not at minute 9 (our choice, 4394): you start in the Tool Age, and the owner had landings too early in Yamato.

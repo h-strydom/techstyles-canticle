@@ -12,7 +12,7 @@ from crucible.melee.model import Setup
 from crucible.melee.pool import Aim, Opponent, Pool
 from crucible.melee.roll import roll
 from crucible.melee.save import Save
-from crucible.melee.worth import worth
+from crucible.melee.worth import percent, worth
 from crucible.screen import result
 
 
@@ -47,6 +47,13 @@ def test_a_goal_that_ends_sooner_pays_less(goal: str) -> None:
     assert worth(easier, PRICES) < worth(battle(), PRICES)
 
 
+def test_a_hundred_percent_is_a_duel_on_hard() -> None:
+    plain = battle()
+    duel = replace(plain, enemies=(replace(plain.enemies[0], curses=()),), globals=(), boons=(), ally=None)
+    assert percent(replace(duel, difficulty="hard", goal="conquer"), PRICES) == 100
+    assert percent(replace(duel, difficulty="moderate", goal="conquer"), PRICES) < 100
+
+
 def test_the_save_keeps_the_goal(tmp_path: Path) -> None:
     held = Save(rolls=1, current=replace(battle(), goal="raze"))
     save_file.write(held, tmp_path / "save.json")
@@ -65,5 +72,5 @@ def test_the_pay_follows_the_difficulty_that_was_played(played: str, opens: int)
 def test_a_result_says_why_it_pays_less_than_the_card(played: str, said: bool) -> None:
     held = progress.start(Save(rolls=1, current=battle(difficulty="hard")))
     after, rewards = progress.settle(held, progress.Result(held.mark, True, difficulty=played), PRICES)
-    end = result.ended(held, after, rewards, PRICES, sample=False, played=played)
+    end = result.ended(held, after, rewards, None, sample=False, played=played)
     assert any("Easiest" in line and "Hard" in line for line in end.lines) is said

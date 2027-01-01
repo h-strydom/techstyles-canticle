@@ -18,12 +18,13 @@ from crucible.melee.model import Enemy, Item
 from crucible.melee.pay import Reward
 from crucible.melee.save import Save
 from crucible.mixing.model import Mix, Mixing, Moved, Swap
+from crucible.mixing.model import Taken as Version
 from crucible.report import Tally
-from crucible.run.model import Card, Run
+from crucible.run.model import Run
 from crucible.saves import transfer
 
 # Under these names stands a mapping of the save and not a record.
-MAPS = ("purse", "upgrades", "raised", "beaten", "numbers", "course")
+MAPS = ("purse", "feats_paid", "owned", "upgrades", "raised", "beaten", "numbers", "course")
 
 
 def full() -> Save:
@@ -32,16 +33,18 @@ def full() -> Save:
     reward = Reward("item", 1, item=Item(1, "moderate", 0))
     taken = Taken("Goths", (Swapped("a", "b", "normal"),) * 2)
     fought = Fought(rolled, taken, True, defeated=(True, True), paid=(reward, reward), players=(Tally(), Tally()))
-    mix = Mix("Goths", (Swap("a", "b"),) * 2, (Moved("c", "imperial"),) * 2)
+    mix = Mix("Goths", (Swap("a", "b"),) * 2, (Moved("c", "imperial"),) * 2, (Version("a", "improved"),) * 2)
     mixing = Mixing(mixes=(mix, replace(mix, civ="Franks")))
-    card = Card(curse(), "a", "normal", "b")
-    run = Run(1, "horde_king", (rolled, rolled), mixing=replace(mixing), cards=(card, card), picks=(card, card))
+    cards = (curse(), curse())
+    worn = (("a", "normal"),) * 2
+    run = Run(1, "horde", (rolled, rolled), mixing=replace(mixing), cards=cards, picks=cards, worn=worn)
     return Save(
         current=rolled,
         previous=rolled,
         items=(Item(1, "moderate", 0),) * 2,
         mixing=mixing,
         run=run,
+        prizes=(Item(1, "moderate", 0),) * 2,
         playing=rolled,
         playing_as=taken,
         battles=(fought, fought),

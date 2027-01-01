@@ -74,6 +74,7 @@
     ]
   },
   "the-rise-of-rome": {
+    "testing": true,
     "map": 1,
     "colour": "purple",
     "missions": [
@@ -86,6 +87,7 @@
     ]
   },
   "ave-caesar": {
+    "testing": true,
     "map": 4,
     "colour": "purple",
     "missions": [
@@ -96,6 +98,7 @@
     ]
   },
   "imperium-romanum": {
+    "testing": true,
     "map": 2,
     "colour": "blue",
     "missions": [
@@ -107,6 +110,7 @@
     ]
   },
   "enemies-of-rome": {
+    "testing": true,
     "map": 4,
     "colour": "cyan",
     "missions": [
@@ -117,6 +121,7 @@
     ]
   },
   "the-first-punic-war": {
+    "testing": true,
     "map": 1,
     "colour": "orange",
     "missions": [

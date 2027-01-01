@@ -58,6 +58,7 @@ Part 3 of a document always tells what the file says, because a command writes i
 | [The Assassins](yamato/1-the-assassins.md) | You lose at once when Xu Fu dies |
 | [The Mountain Temple](yamato/4-the-mountain-temple.md) | To defeat all enemies does not win: only your Temple in the place of that of Izumo does |
 | [The Birth of Rome](the-rise-of-rome/1-the-birth-of-rome.md) | To defeat all enemies does not win: only the twelve Sentry Towers do |
+| [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md) | To defeat all enemies does not win: that takes the death of Archimedes, so only the ten Legions do |
 | [The Battle of Zama](the-rise-of-rome/5-the-battle-of-zama.md) | You lose at once when Scipio dies |
 | [The Battle of Tunis](the-first-punic-war/3-the-battle-of-tunis.md) | You win with both Wonder goals, also when Romans still live |
 
@@ -87,7 +88,7 @@ Where a document says "General opponent", nothing in the mission asks for more t
 
 Two abilities belong to every general opponent, and no document repeats them. Both are planned and not proven:
 
-- An army before a closed wall or gate is meant to break through it. Where a wave has a wall within 5 tiles that is in its way and, for one order of 6 seconds (two without a tower there), nobody of it gets nearer to where it goes and nobody fights, who fights by hand attacks one piece together, a damaged one first, who shoots takes a tower or who is behind, and through the wall the towers come first. A piece is in the way only if it is nearer to the wave than the target is, so that a wave which hits a House or a tower stays on it. Soldiers near them are answered first, unless they are behind the wall; after two minutes without headway it goes home ([breach.per](../src/ror_missions/scripts/general/breach.per); the breach was seen to work with Hoplites and Bowmen ([tries 112 and 121](../tries.md))). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall: on Hard they come on top of a wave, below Hard they take places, one at most for each three men ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
+- An army before a closed wall or gate is meant to break through it. Where a wave has a wall within 5 tiles that is in its way and, for one order of 6 seconds (two without a tower there or with the target 2 tiles away), nobody of it gets nearer to where it goes and nobody fights, who fights by hand attacks one piece together, a damaged one first, who shoots takes a tower or who is behind, and through the wall the towers come first. A piece is in the way only if it is nearer to the wave than the target is, so that a wave which hits a House or a tower stays on it, and a wave that has broken one piece breaks no second one beside it. Soldiers near them are answered first, unless they are behind the wall; after two minutes without headway it goes home ([breach.per](../src/ror_missions/scripts/general/breach.per) and [breach-strike.per](../src/ror_missions/scripts/general/breach-strike.per); the breach was seen to work with Hoplites and Bowmen ([tries 112 and 121](../tries.md))). Who may have Stone Throwers in his mission trains two once a wave of his has seen a wall: on Hard they come on top of a wave, below Hard they take places, one at most for each three men ([siege.py](../src/ror_missions/siege.py)); an approved mission gets none ([approved.json](../src/ror_missions/approved.json)). Scripts with calls have no breach.
 - Villagers who are hit by towers or archers leave. They do not walk back into the same fire one after the other, and work elsewhere until it is safe.
 
 #### Giving up
@@ -124,6 +125,8 @@ Where this is less than one might expect:
 - With fewer than 3 left he goes, also while a wave of his stands at your gate.
 
 **A town whose buildings you must destroy gives up too.** What he leaves stands, so the goal stays to be done, and nobody hunts his Houses. Where his defeat is the goal or part of it, his giving up counts as that. A Wonder of his that stands keeps him until it is gone.
+
+**Ships without a Dock** (the owner, 2026-12-31: "fishing ships shouldn't keep them in the game if there's no dock"): a fishing ship keeps a beaten opponent who gives up in the game only while he has a Dock, and a trade ship never does. Whoever could still build one has a villager, who keeps him anyway. Warships and Transports count as soldiers as before. An opponent who never gives up and whose defeat you need loses those ships to a trigger, once nothing else of his is left but Houses, walls and towers (a War Chest that he still holds stops it too), so that the game holds him defeated ([last_ships.py](../src/ror_missions/last_ships.py)): such as the two who hold a War Chest in [The Battle of Kadesh](reign-of-the-hittites/3-the-battle-of-kadesh.md). Not where you do not need his defeat. The Tribesmen of Enemies of Rome 1 lose theirs only once the other three enemies are defeated: their victory over you when Hannibal dies is theirs alone and might not end the match once they are out. Warships and Transports are never taken. Not seen in the game.
 
 **Who never gives up:**
 
@@ -396,9 +399,7 @@ The table shows who could build one by the file. The Fujiwara (2) never do, as t
 
 The original limits every player in every mission to a population of 50. The owner wants some comfort, such as a limit of 200. That is one list for all missions, [comfort.md](../comfort.md). A document names an item of it only where the item would break that mission.
 
-**Your mounted and composite archers hurt buildings.** Horse Archers and Composite Bowmen of yours do 5 more damage to buildings, walls and towers, in every mission. No opponent gets it, and no document names it.
-
-**Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere, as in [The Siege of Syracuse](the-rise-of-rome/3-the-siege-of-syracuse.md), are no building.
+**Who has to build something does not win by conquest.** The owner, 2026-12-27: "a mission that you are required to build something, or build something specifically somewhere shouldn't be winnable by conquest". So where a goal is a building of yours, only the goals win, also when the file counts the defeat of all enemies. Those missions stand in the table under [The form](#the-form). Soldiers whom you must have somewhere are no building.
 
 **Who can never build wins only by the goals.** The owner, 2026-12-29, of The Caravan: "The caravan is a no build mission so defeating all enemies isn't an alternative". So where you have no villager and no Town Center, and find none that belongs to nobody, the defeat of all others does not win, also when the file counts it. A Priest who could convert a villager of an enemy does not count. A goal to defeat somebody stays, as in [Skirmish](ascent-of-egypt/5-skirmish.md).
 

@@ -9,37 +9,24 @@ import type { Board, Match, Modifier, Screen } from "../src/values.ts";
 import { saveCalls } from "./home.ts";
 import { button, dialog, press } from "./drive.ts";
 
-const curse = (name: string, much: Modifier["much"] = "plainly"): Modifier => ({
-  name,
-  text: `${name} text`,
-  much,
-  lowers: false,
-});
-
-const corner = (title: string, art = ""): Board["corners"][number] => ({
-  title,
-  name: `${title} word`,
-  more: "",
-  lines: [`${title} word`],
-  art,
-});
+const noItems = async () => ({ tabs: [], cards: [], slots: [] });
+const curse = (name: string): Modifier => ({ name, text: `${name} text` });
 
 const BOARD: Board = {
   number: 1,
   map: "Nowhere",
   map_art: "nowhere",
-  corners: [corner("Goal", "nothing"), corner("Layout"), corner("Resources"), corner("Landmark")],
-  goal: { name: "Conquer", text: "Defeat every enemy" },
-  side: "You have an ally",
-  globals: [curse("Dear", "a lot"), { ...curse("Cheap", ""), lowers: true }],
-  boons: [curse("Head start", "")],
+  signs: [{ art: "gold", words: "Normal gold", medal: 2, row: "resources" }],
+  goal: { name: "Conquest", text: "Defeat every enemy", line: "Conquest: 2v2, 160%" },
+  globals: [curse("Dear"), curse("Cheap")],
+  boons: [curse("Head start")],
   seats: [
     { civ: "Britons", art: "britons", ally: true, curses: [] },
     {
       civ: "Franks",
       art: "franks",
       ally: false,
-      curses: [curse("One"), curse("Two", ""), curse("Three"), curse("Four")],
+      curses: [curse("One"), curse("Two"), curse("Three"), curse("Four")],
     },
     { civ: "Goths", art: "goths", ally: false, curses: [] },
   ],
@@ -56,8 +43,16 @@ const SCREEN: Screen = {
   notice: "",
   difficulties: ["Easiest", "Hard"],
   difficulty: 0,
-  wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2 },
-  own: { name: "Britons", art: "britons", unit: "Longbowman", pieces: "Unchanged.", change: false, lock: "" },
+  wins: { count: 1, of: 3, words: "2 more wins", tip: "tip", runs: 2, crucible: false },
+  own: {
+    name: "Britons",
+    art: "britons",
+    unit: "Longbowman",
+    items: "",
+    pieces: "Unchanged.",
+    change: false,
+    lock: "",
+  },
   board: BOARD,
   empty: "",
   can_bring_back: false,
@@ -90,12 +85,14 @@ function fake(more: Partial<Door> = {}): Door {
   return {
     ...saveCalls(),
     history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
+    items: noItems,
+    wear: noItems,
+    improveItem: noItems,
     ...calls,
     play: none,
     match: none,
     pretend: none,
     seen: none,
-    replay: none,
     drop: none,
     again: none,
     opened: screen,
@@ -105,7 +102,10 @@ function fake(more: Partial<Door> = {}): Door {
     chooseCiv: never,
     options: never,
     swap: never,
+    twice: never,
+    lostArt: never,
     setAge: never,
+    setVersion: never,
     improve: never,
     ...more,
   };
@@ -351,8 +351,15 @@ test("another of your civilisations is picked on the grid, and the table comes b
     { ...one, name: "Britons" },
     { ...one, name: "Goths" },
   ];
-  const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, limit: 1, crowns: 0, shards: 0 };
-  const yourCivs = async () => ({ ...nothing, civ: "Britons", civs, any_age: false, places: [], lost_art: "" });
+  const nothing = { sample: false, notice: "", art: "", changes: [], used: 0, room: 64, crowns: 0, shards: 0 };
+  const yourCivs = async () => ({
+    ...nothing,
+    civ: "Britons",
+    civs,
+    any_age: false,
+    places: [],
+    lost_art: { why: "", picked: "", choices: [] },
+  });
   const mine = { ...SCREEN.own, change: true };
   const playAs = vi.fn<Door["playAs"]>(async () => ({ ...SCREEN, own: { ...mine, name: "Goths" } }));
   const screen = async (): Promise<Screen> => ({ ...SCREEN, own: mine });
@@ -363,4 +370,22 @@ test("another of your civilisations is picked on the grid, and the table comes b
   await press(button("Play the Goths"));
   expect(playAs).toHaveBeenCalledWith("Goths");
   expect(document.querySelector(".melee")).not.toBeNull();
+});
+
+test("back at the table, what was changed on another page is read", async () => {
+  const screen = vi.fn<Door["screen"]>(async () => ({ ...SCREEN, menu: [{ id: "items", new: false }], fought: 1 }));
+  await open(fake({ screen }));
+  await press(button("Items"));
+  const before = screen.mock.calls.length;
+  await press(button("Grand Melee"));
+  expect(screen.mock.calls.length).toBeGreaterThan(before);
+});
+
+test("The Crucible is in the menu once a run has opened", async () => {
+  expect(await open(fake())).not.toContain("The Crucible");
+  const wins = { count: 0, of: 3, words: "3 more", tip: "tip", runs: 0, crucible: true };
+  await open(fake({ screen: async () => ({ ...SCREEN, wins }) }));
+  await press(button("The Crucible"));
+  await wait(10);
+  expect(document.body.textContent).toContain("Start the run");
 });

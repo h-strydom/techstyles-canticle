@@ -101,13 +101,22 @@
     {"id": "inquisition", "slot": "technology", "technology": "Inquisition", "age": "castle",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "range", "on": ["Missionary"], "value": 1}
+        {"do": "add", "stat": "range", "on": ["Missionary"], "value": 1},
+        {"do": "as_game", "stat": "faster_conversion"}
       ],
       "improved": [
-        {"do": "add", "stat": "range", "on": ["@monks"], "value": 1}
+        {"do": "add", "stat": "range", "on": ["@monks"], "value": 1},
+        {"do": "as_game", "stat": "faster_conversion"}
       ],
       "perfect": [
-        {"do": "add", "stat": "range", "on": ["@monks"], "value": 2}
+        {"do": "add", "stat": "range", "on": ["@monks"], "value": 2},
+        {"do": "as_game", "stat": "faster_conversion"}
+      ]
+     }},
+    {"id": "tech_gold", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "tech_gold"}
       ]
      }}
   ]

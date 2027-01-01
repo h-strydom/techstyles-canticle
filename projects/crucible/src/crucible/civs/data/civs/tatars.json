@@ -30,13 +30,16 @@
     {"id": "free_thumb_ring", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics"], "value": 0},
+        {"do": "techs_time", "technologies": ["Thumb Ring", "Parthian Tactics"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics", "Bloodlines"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics", "Bloodlines"], "value": 0},
+        {"do": "techs_time", "technologies": ["Thumb Ring", "Parthian Tactics"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics", "@archer_armor_upgrades", "Bloodlines"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Thumb Ring", "Parthian Tactics", "@archer_armor_upgrades", "Bloodlines"], "value": 0},
+        {"do": "techs_time", "technologies": ["Thumb Ring", "Parthian Tactics"], "value": 0}
       ]
      }},
     {"id": "town_center_sheep", "slot": "bonus",
@@ -81,13 +84,22 @@
     {"id": "timurid_siegecraft", "slot": "technology", "technology": "Timurid Siegecraft", "age": "imperial",
      "versions": {
       "normal": [
-        {"do": "add", "stat": "range", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2}
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2},
+        {"do": "train", "on": ["Flaming Camel"]}
       ],
       "improved": [
-        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2}
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 2},
+        {"do": "train", "on": ["Flaming Camel"]}
       ],
       "perfect": [
-        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 3}
+        {"do": "add", "stat": "range", "on": ["@trebuchets", "@long_range_siege", "Mounted Trebuchet", "Traction Trebuchet"], "value": 3},
+        {"do": "train", "on": ["Flaming Camel"]}
+      ]
+     }},
+    {"id": "high_ground", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "high_ground"}
       ]
      }}
   ]

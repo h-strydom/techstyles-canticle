@@ -5,7 +5,7 @@ from dataclasses import replace
 
 import pytest
 
-from crucible.field import GATES, NOBODY, WALLS, Field, Kind, Thing
+from crucible.field import DECORATION, GATES, NOBODY, WALLS, Field, Kind, Thing
 from crucible.maps import make
 from crucible.maps.check import problems
 
@@ -102,7 +102,7 @@ def test_a_map_without_towns_is_refused() -> None:
 
 
 def _free_tiles(field: Field, tiles: list[tuple[int, int]]) -> tuple[Thing, ...]:
-    taken = {tile for thing in field.things for tile in thing.tiles()}
+    taken = {tile for thing in field.things if thing.kind not in DECORATION for tile in thing.tiles()}
     return tuple(Thing(Kind.TREE, x + 0.5, y + 0.5) for x, y in tiles if (x, y) not in taken)
 
 

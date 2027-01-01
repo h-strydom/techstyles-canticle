@@ -8,6 +8,7 @@ import type { Home, Match, Screen } from "../src/values.ts";
 import { button, dialog, press, show } from "./drive.ts";
 import { CHOICE, HOME, SAVE, saveCalls } from "./home.ts";
 
+const noItems = async () => ({ tabs: [], cards: [], slots: [] });
 const NO_MATCH: Match = {
   state: "none",
   sample: false,
@@ -24,8 +25,8 @@ const SCREEN: Screen = {
   notice: "",
   difficulties: ["Easiest"],
   difficulty: 0,
-  wins: { count: 0, of: 3, words: "3 more", tip: "tip", runs: 0 },
-  own: { name: "Britons", art: "britons", unit: "", pieces: "", change: false, lock: "" },
+  wins: { count: 0, of: 3, words: "3 more", tip: "tip", runs: 0, crucible: false },
+  own: { name: "Britons", art: "britons", unit: "", items: "", pieces: "", change: false, lock: "" },
   board: null,
   empty: "Nobody to fight.",
   can_bring_back: false,
@@ -41,6 +42,9 @@ function fake(more: Partial<Door> = {}): Door {
   return {
     ...saveCalls(),
     history: async () => ({ won: "0 of 0 won", kept: "", battles: [], statistics: [] }),
+    items: noItems,
+    wear: noItems,
+    improveItem: noItems,
     screen,
     roll: screen,
     back: screen,
@@ -49,7 +53,6 @@ function fake(more: Partial<Door> = {}): Door {
     match,
     pretend: match,
     seen: match,
-    replay: match,
     drop: match,
     again: match,
     opened: screen,
@@ -59,7 +62,10 @@ function fake(more: Partial<Door> = {}): Door {
     chooseCiv: never,
     options: never,
     swap: never,
+    twice: never,
+    lostArt: never,
     setAge: never,
+    setVersion: never,
     improve: never,
     ...more,
   };

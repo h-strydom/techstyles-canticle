@@ -1,0 +1,21 @@
+{
+  "what": "Test matches of crucible.achievement_match of 2bb0e907 and later, played on Easiest on 2026-12-31 without a crash or a script error. The numbers are those of the report file, yours and then the Franks'.",
+  "game": "101.103.57257",
+  "matches": {
+    "canticle-crucible-relic-outside": {
+      "report_sha256": "6834e98b25aa06b82115e5981de59ded754b921898635473be3a264ce8044f4c",
+      "seen": "No Monk before a Monastery stood. One was finished at 1:42 and the Monk with a Relic stood beside it at once, with the line in the middle of the screen. He went in by a right-click, the flag flew and it paid gold. A second and a third Monastery, built after both were deleted, got no Monk.",
+      "numbers": {"relics_on_map": [1, null], "relics": [0, 0], "most_relics": [1, 0], "relic_gold": [80, 0]}
+    },
+    "canticle-crucible-relic-count": {
+      "report_sha256": "7dc857a3d08c6869e31fae2d54aca047217648f19e838e38f13666cf71840397",
+      "seen": "Two Relics lay free and two Monks carried one each: held 0, free 2, carried 2, counted as nobody's 2. After one Monk went into a Monastery: held 1, free 2, carried 1, counted as nobody's 3.",
+      "numbers": {"relics_on_map": [4, null], "relics": [1, 0], "most_relics": [1, 0], "relic_gold": [18, 0]}
+    },
+    "canticle-crucible-relic-shore": {
+      "report_sha256": "f20958c4c16c81486f8f6c72150f270d8332a1e7108403022b2e30a8e4261a35",
+      "seen": "Played with the build of 4be5ca1e. A Monastery with water on one side and a tree on another: the Monk stood on dry land, his Relic went in and paid gold. A wood and the player's own palisades against a Monastery were tried too: five of five places were good, as the player reported.",
+      "numbers": {"relics_on_map": [1, null], "most_relics": [1, 0], "relic_gold": [10, 0]}
+    }
+  }
+}

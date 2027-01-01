@@ -11,10 +11,12 @@ from pathlib import Path
 from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect, Proof
 from crucible.civs.offer import fault, proof_fault
+from crucible.feats import book
 from crucible.melee import glory
 from crucible.melee.pool import Pool
+from crucible.results import LIST
 
-FILE_NAME = "packed_proofs.json"
+FILE_NAME = LIST
 
 
 class LapsedProofError(Exception):
@@ -47,6 +49,14 @@ def _of_store(repository: Path) -> Iterator[str]:
                 yield f"{name} names {part.seen}, which is no finding"
 
 
+def _of_game(pool: Pool) -> Iterator[tuple[str, Proof, None]]:
+    """Give the proofs of what the game itself has to do: the King's bonus and the numbers that feats count."""
+    if pool.king_proof:
+        yield "king_bonus", pool.king_proof, None
+    for name, proof in book.proofs().items():
+        yield name, proof, None
+
+
 def checked(catalogue: Catalogue, pool: Pool, repository: Path) -> list[tuple[str, str]]:
     """Give the result file and match of every proof, when all of them hold.
 
@@ -55,7 +65,7 @@ def checked(catalogue: Catalogue, pool: Pool, repository: Path) -> list[tuple[st
     """
     found: set[tuple[str, str]] = set()
     lapsed = list(_of_store(repository))
-    for name, proof, effects in _of_pool(pool):
+    for name, proof, effects in (*_of_pool(pool), *_of_game(pool)):
         lapsed += [f"{name} {said}"] if (said := fault(proof, effects, repository)) else []
         found.add((proof.results, proof.match))
     for piece in catalogue.pieces.values():

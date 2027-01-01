@@ -2,9 +2,11 @@
 
 from typing import NotRequired, TypedDict
 
-from crucible.melee.fought import Fought, Swapped, Taken
+from crucible.melee.fought import Fought, Swapped, Taken, Worn
+from crucible.melee.items import RARITIES
 from crucible.melee.model import Item
 from crucible.melee.pay import Reward
+from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.stored import StoredRolled, rolled
 from crucible.report import Tally
 
@@ -15,6 +17,8 @@ class StoredItem(TypedDict):
     seed: int
     difficulty: str
     potential: int
+    id: NotRequired[str]  # nor one from before there was a list
+    rarity: NotRequired[str]
 
 
 class _Reward(TypedDict):
@@ -23,6 +27,7 @@ class _Reward(TypedDict):
     civ: str
     item: StoredItem | None
     by: int | None
+    sure: NotRequired[bool]  # nor one from before the sure draw was marked
 
 
 class _Swapped(TypedDict):
@@ -31,12 +36,20 @@ class _Swapped(TypedDict):
     version: str
 
 
+class _Worn(TypedDict):
+    item: str
+    rarity: str
+
+
 class StoredTaken(TypedDict):
     """What a battle had besides its roll."""
 
     civ: str
     swaps: list[_Swapped]
     map: str
+    king_draws: NotRequired[int]
+    worn: NotRequired[list[_Worn]]  # nor one from before there were items
+    lost: NotRequired[str]  # nor one from before the Crown Shop
 
 
 class _Tally(TypedDict):
@@ -56,17 +69,25 @@ class StoredFought(TypedDict):
     report: int
     length: NotRequired[int | None]
     players: list[_Tally]
+    run: NotRequired[int]
+    cleared: NotRequired[bool]
+    easiest: NotRequired[str]
+    played_on: NotRequired[str]
 
 
 def item(raw: StoredItem) -> Item:
     """Convert an item."""
-    return Item(int(raw["seed"]), str(raw["difficulty"]), int(raw["potential"]))
+    name, rarity = str(raw.get("id", "")), str(raw.get("rarity", ""))
+    if rarity and rarity not in RARITIES:
+        raise ValueError(f"No rarity {rarity}.")
+    return Item(int(raw["seed"]), str(raw["difficulty"]), int(raw["potential"]), name, rarity)
 
 
 def taken(raw: StoredTaken) -> Taken:
     """Convert what a battle had besides its roll."""
     swaps = tuple(Swapped(str(s["base"]), str(s["piece"]), str(s["version"])) for s in raw["swaps"])
-    return Taken(str(raw["civ"]), swaps, str(raw["map"]))
+    worn = tuple(Worn(str(w["item"]), str(w["rarity"])) for w in raw.get("worn", []))
+    return Taken(str(raw["civ"]), swaps, str(raw["map"]), int(raw.get("king_draws", 0)), worn, str(raw.get("lost", "")))
 
 
 def _reward(raw: _Reward) -> Reward:
@@ -77,6 +98,7 @@ def _reward(raw: _Reward) -> Reward:
         str(raw["civ"]),
         item(found) if found else None,
         None if by is None else int(by),
+        bool(raw.get("sure", False)),
     )
 
 
@@ -88,6 +110,12 @@ def _tally(raw: _Tally) -> Tally:
             for name, values in raw["course"].items()
         },
     )
+
+
+def _difficulty(raw: str) -> str:
+    if raw not in ("", *DIFFICULTIES):
+        raise ValueError(f"No difficulty {raw}.")
+    return raw
 
 
 def fought(raw: StoredFought) -> Fought:
@@ -103,4 +131,8 @@ def fought(raw: StoredFought) -> Fought:
         report=int(raw["report"]),
         length=None if length is None else int(length),
         players=tuple(_tally(each) for each in raw["players"]),
+        run=int(raw.get("run", 0)),
+        cleared=bool(raw.get("cleared", False)),
+        easiest=_difficulty(raw.get("easiest", "")),
+        played_on=_difficulty(raw.get("played_on", "")),
     )

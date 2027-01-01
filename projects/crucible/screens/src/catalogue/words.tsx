@@ -10,13 +10,13 @@ export const WORDS: Entry[] = [
     wide: true,
     use: "Global is for everyone, a Boon is yours, a Curse sits on one enemy and makes it stronger.",
     states: {
-      global: <Modifier kind="global" name="High resources" text="Everyone starts with full stores" lowers="plainly" />,
+      global: <Modifier kind="global" name="High resources" text="Everyone starts with full stores" />,
       "global with no effect on the reward": <Modifier kind="global" name="No trees" text="Wood is what you have" />,
-      boon: <Modifier kind="boon" name="Head start" text="You start with three more Villagers" lowers="a lot" />,
-      curse: <Modifier kind="curse" name="Horde" text="Its army costs 40% less" on="Goths" raises="a lot" />,
+      boon: <Modifier kind="boon" name="Head start" text="You start with three more Villagers" />,
+      curse: <Modifier kind="curse" name="Horde" text="Its army costs 40% less" />,
       "a long name": (
         <span className="sample-narrow">
-          <Modifier kind="curse" name={LONG} text={LONG} on="Goths" />
+          <Modifier kind="curse" name={LONG} text={LONG} />
         </span>
       ),
     },

@@ -61,6 +61,8 @@ VERBS: dict[str, Delivery] = {
     **dict.fromkeys(("techs_cost", "techs_time", "techs_cost_all", "gold_to_food"), _TECHNOLOGY),
     **dict.fromkeys(("train", "buildings_available", "units_available", "train_at", "genitour_at_range"), _ENABLE),
     "villagers_to_units": _script("xsEffectAmount with cUpgradeUnit turns one unit into another"),
+    "research_opens": _trigger("a rule counts the Villagers and moves the research to the Town Center, open"),
+    "research_again": _trigger("a rule sets the research to stack once it is done, then turns the Villagers again"),
     "start_techs": _trigger("a trigger or xsResearchTechnology researches it at the start"),
     "start_units": _START,
     "start_relics": _START,
@@ -101,6 +103,7 @@ _NEW_CLASS = _trigger("a unit without this attack class needs attribute 161 set 
 
 
 VERBS.update(
+    as_game=_script("the commands of the game's own data, sent as they are; no match has shown one"),
     build_bonus=_script("the same attribute commands as the game's own bonus"),
     lasts_longer=_script("a multiplier on a resource of the player"),
     also_gathers=_script("a resource of the player that the game's own bonus sets"),
@@ -108,6 +111,10 @@ VERBS.update(
     strong_together=_unsure("the game does it inside an effect function that nothing is known to set"),
     lingering_damage=_unsure("the game sets attributes that no test has tried from a script"),
 )
+
+
+# Verbs that set a number to a value. No civilization has one: only items do.
+_SETTING = {"set": _ATTRIBUTE, "techs_set_time": _TECHNOLOGY}
 
 
 def of_effect(effect: Effect) -> Delivery:
@@ -119,7 +126,11 @@ def of_effect(effect: Effect) -> Delivery:
     if effect.do == "also_gathers":
         known = all((who, what) in ALSO_GATHERED for who in effect.on for what in effect.resources)
         return VERBS[effect.do] if known else _SIDE_UNKNOWN
-    found = _POPULATION if effect.stat == "population" and effect.do == "times" else VERBS[effect.do]
+    found = (
+        _POPULATION
+        if effect.stat == "population" and effect.do == "times"
+        else VERBS.get(effect.do) or _SETTING[effect.do]
+    )
     if effect.stat == "attack" and effect.damage_class not in ("", "melee", "pierce"):
         found = _NEW_CLASS
     if effect.team:

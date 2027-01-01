@@ -16,6 +16,9 @@ const CALLS = [
   "screen",
   "opened",
   "history",
+  "items",
+  "wear",
+  "improve_item",
   "roll",
   "back",
   "difficulty",
@@ -23,7 +26,6 @@ const CALLS = [
   "match",
   "pretend",
   "seen",
-  "replay",
   "drop",
   "again",
   "take_loss",
@@ -33,6 +35,8 @@ const CALLS = [
   "options",
   "swap",
   "set_age",
+  "set_version",
+  "set_version",
   "improve",
 ];
 const POOL = "projects/crucible/tests/data/melee_pool.json";
@@ -108,7 +112,11 @@ test("roll, look, and see the kinds of reward without a figure", async () => {
   expect(document.querySelectorAll(".seat")).toHaveLength(8);
   const menu = (): string => document.querySelector("nav.menu")?.textContent ?? "";
   expect(menu()).not.toContain("History"); // nothing is finished yet
-  expect(document.querySelectorAll(".corner-sign")).toHaveLength(4);
+  const rolled = [...document.querySelectorAll(".map-rolls .roll-sign")];
+  expect(rolled.map((each) => each.getAttribute("aria-label"))).toContainEqual(
+    expect.stringMatching(/gold \((Bronze|Silver|Gold)\)$/u),
+  );
+  expect(rolled.every((each) => each.querySelector("img") !== null)).toBe(true);
   expect(reward()).not.toBe("");
   expect(reward()).not.toMatch(/\d/);
   const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
@@ -134,21 +142,16 @@ test("a lost battle pays for the fallen enemy, and giving up pays nothing", asyn
   await next();
   expect(await play("You gave up at once", "Defeat")).not.toBe("");
   expect(document.querySelector(".payouts")).toBeNull(); // nobody fell, so a sentence stands in its place
-  expect(button("Try it again")).toBeDefined();
   await next();
 });
 
-test("a result starts on the next map, and can be played again as it was", async () => {
+test("a result starts on the next map, which is a new one", async () => {
   const map = (): string => document.querySelector(".melee-map")?.textContent ?? "";
   const fought = map();
   await play("You won", "Victory");
   expect(document.activeElement).toBe(button("Next map"));
-  await press(button("Play it again"));
-  await until(() => dialog()?.querySelector("h2")?.textContent === "Waiting for the game");
-  expect(map()).toBe(fought);
-  await press(button("You won"));
-  await until(() => dialog()?.querySelector("h2")?.textContent === "Victory");
   await next();
+  await until(() => map() !== fought);
 });
 
 test("a match without a result leaves the battle on the table", async () => {
@@ -204,4 +207,24 @@ test("History lists the finished battles, and the table is where it was left", a
   expect(document.querySelectorAll(".past").length + document.querySelectorAll(".no-past").length).toBe(8);
   await press(button("Grand Melee"));
   expect(document.querySelector(".melee")).not.toBeNull();
+});
+
+test("Your Civs shows what the core says of the room: your own pieces are free, a borrowed one takes its cost", async () => {
+  const said = (): string => document.querySelector(".yc-room-said")?.textContent ?? "";
+  await press(button("Your Civs"));
+  await until(() => document.querySelector(".yc-civbox") !== null);
+  expect(said()).toMatch(/^0 of \d+ complexity$/u);
+  expect([...document.querySelectorAll(".yc-cost")].every((each) => each.textContent === "free")).toBe(true);
+  await press(document.querySelector<HTMLElement>(".yc-tile.unit") ?? document.body);
+  await until(() => document.querySelector(".yc-pickinfo button") !== null);
+  await press(tile("Franks"));
+  const piece = document.querySelector<HTMLElement>(".yc-piece") ?? document.body;
+  const cost = piece.querySelector(".yc-cost")?.textContent ?? "";
+  expect(cost).toMatch(/^[1-9]\d*$/u);
+  await press(piece);
+  expect(document.querySelector(".yc-adds")).not.toBeNull();
+  await press(document.querySelector<HTMLElement>(".yc-pickinfo button") ?? document.body);
+  await until(() => document.querySelector(".yc-civbox") !== null);
+  expect(said().startsWith(`${cost} of `)).toBe(true);
+  expect(document.querySelectorAll(".yc-part")).toHaveLength(1);
 });

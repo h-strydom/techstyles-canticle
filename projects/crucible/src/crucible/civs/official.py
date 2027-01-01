@@ -66,6 +66,14 @@ PLAYER_RESOURCES = {
     "population_cap": 32,
     "farm_food": 36,
     "relic_gold_rate": 191,
+    "monk_heal": 89,  # how fast Monks heal; the Byzantine team bonus sets it
+    # How much the sources of each resource hold, as a factor. The Mayan bonus multiplies these five.
+    "gold_yield": 47,
+    "stone_yield": 79,
+    "wood_yield": 189,
+    "food_yield": 190,
+    "livestock_yield": 216,
+    "market_fee": 78,  # cAttributeTradeVigRate
 }
 DAMAGE_CLASSES = {
     "pierce": 3,
@@ -468,8 +476,19 @@ def _reading(effect: Effect) -> str:
     return ""
 
 
+def _borrowed(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
+    found = official.catalogue.borrowed[effect.stat]
+    dropped = [line for line in found.expects if line not in found.commands]
+    if not dropped:
+        yield Difference(piece.key, SAME, f"{effect.stat}: the commands are the data's own")
+    for _age, how, target, what, value in dropped:
+        yield Difference(piece.key, UNSAID, f"{effect.stat} leaves out {how} {target} {what} {value:g}")
+
+
 def _effect(official: Official, piece: Piece, effect: Effect) -> Iterator[Difference]:
-    if (reading := _reading(effect)) in PLAIN:
+    if effect.do == "as_game":
+        yield from _borrowed(official, piece, effect)
+    elif (reading := _reading(effect)) in PLAIN:
         yield from _plain(official, piece, replace(effect, do=reading))
     elif effect.do in ("times", "add", "faster"):
         yield from _attribute(official, piece, effect)

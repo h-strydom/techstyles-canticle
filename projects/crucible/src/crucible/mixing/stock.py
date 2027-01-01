@@ -9,6 +9,8 @@ from crucible.civs.ladder import Key, strengths
 from crucible.civs.load import Catalogue
 from crucible.civs.model import SLOTS, Effect, Piece
 from crucible.civs.offer import offered, removal_fault
+from crucible.complexity.load import Prices
+from crucible.complexity.load import load as load_prices
 from crucible.give.commands import UndeliverableError
 from crucible.give.sent import sent
 from crucible.give.take import REMOVED, effects_of
@@ -21,6 +23,7 @@ class Stock:
     catalogue: Catalogue
     offered: frozenset[tuple[str, str]]  # key and version
     removable: frozenset[str]
+    prices: Prices = field(default_factory=load_prices, compare=False)
     _known: dict[tuple[Effect, ...], dict[Key, float]] = field(default_factory=dict, compare=False)
 
     def strengths(self, effects: tuple[Effect, ...]) -> dict[Key, float]:

@@ -47,11 +47,16 @@ class Enemy(Record):
 
 @dataclass(frozen=True)
 class Item(Record):
-    """An item that was found. There are no items yet, so it keeps what one will follow from."""
+    """An item that was drawn: what it followed from, and which one it turned out to be.
+
+    One from before there was a list of items has no `id`.
+    """
 
     seed: int
     difficulty: str
     potential: int
+    id: str = ""
+    rarity: str = ""
 
 
 @dataclass(frozen=True)
@@ -79,3 +84,4 @@ class Rolled(Record):
     globals: tuple[Chosen, ...] = ()
     boons: tuple[Chosen, ...] = ()
     goal: str = CONQUER.id
+    dials: tuple[tuple[str, str], ...] = ()  # of its map, where not left to the seed

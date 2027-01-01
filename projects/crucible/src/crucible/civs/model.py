@@ -34,6 +34,7 @@ class Effect:
     total: bool = False
     equal_ground: bool = False
     team: bool = False
+    uncapped: bool = False  # No cap cuts it: what it says is what it gives.
 
 
 @dataclass(frozen=True)
@@ -50,6 +51,17 @@ class Proof:
 
 
 @dataclass(frozen=True)
+class AllySeen:
+    """A person's yes for the part that an ally gets, which no match of the bench can give."""
+
+    match: str
+    saw: str
+    given: str  # The digest of what the ally was given.
+    game: str
+    date: str
+
+
+@dataclass(frozen=True)
 class Elite:
     """What the data of the game says about a unit with an Elite form. All are numbers of the game."""
 
@@ -59,6 +71,17 @@ class Elite:
     at: int  # The building where it is researched, and the unit trained.
     places: tuple[tuple[int, int], ...]  # Each form that is trained there, and which of its places to be trained it is.
     does: tuple[tuple[int, int, int, int, float], ...]  # The effects of the research, as the game stores them.
+
+
+@dataclass(frozen=True)
+class Borrowed:
+    """Commands of the game's own data, and the parts that a card says for them."""
+
+    says: tuple[tuple[str, str, str], ...]  # Change, what and who.
+    # Age (0 is the Dark Age), command of XS, its target, what of it, and the value.
+    commands: tuple[tuple[int, str, int, str, float], ...]
+    # The same from the data alone: also what `commands` drops and no other effect of the piece says.
+    expects: tuple[tuple[int, str, int, str, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -94,7 +117,7 @@ class Piece:
 class Group:
     """A list of ours, so that an effect can name many things at once."""
 
-    name: str
+    names: tuple[str, ...]  # What a card says for it: one word for all, or the words that make it up.
     things: tuple[str, ...] = ()
     technologies: tuple[str, ...] = ()
     every: str = ""  # "building" or "unit": all of them.

@@ -1,0 +1,159 @@
+{
+ "made_up": "The items of the owner's old Crucible, worded anew. The numbers and odds are guesses. An item is offered to a player only with a proof for every rarity, and only if the script can give all that it does.",
+ "slots": 1,
+ "owed_from": 20,
+ "owed_from_why": "An item that 1214 paid is drawn only once this many are offered. Its draw is a sure one, so with few on offer the draws would pile onto them: 2 offered and 10 owed make two Legendaries every time, against 0.12 with ordinary draws, and 0.24 at 28 offered.",
+ "odds": {"easiest": [60, 30, 9, 1, 0, 0], "standard": [45, 37, 15, 3, 0, 0], "moderate": [30, 38, 24, 7, 1, 0], "hard": [15, 33, 33, 15, 3, 1], "hardest": [5, 23, 36, 25, 8, 3], "extreme": [0, 12, 33, 33, 15, 7]},
+ "potential_odds": {"each": 3, "most": 30},
+ "duplicate": {"normal": 2, "magic": 4, "rare": 8, "epic": 15, "legendary": 30, "unique": 40},
+ "improve": {"magic": 4, "rare": 8, "epic": 17, "legendary": 32},
+ "types": {
+  "Archers": {
+   "move": {"says": "+{}% speed: Foot Archers", "values": [3, 5, 7, 10], "effects": [{"do": "times", "stat": "speed", "on": ["@foot_archers"], "by": "more"}]},
+   "train": {"says": "+{}% training speed: Foot Archers", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@foot_archers"], "by": "more"}]},
+   "pierce": {"says": "+{} pierce armour: Foot Archers", "values": [1, 1, 1, 2], "effects": [{"do": "add", "stat": "armor", "damage_class": "pierce", "on": ["@foot_archers"], "by": "plus"}]},
+   "sight": {"says": "+{} line of sight: Foot Archers", "values": [1, 2, 3, 4], "effects": [{"do": "add", "stat": "line_of_sight", "on": ["@foot_archers"], "by": "plus"}]},
+   "skirmishers": {"says": "+{}% HP: Skirmishers", "values": [8, 12, 18, 25], "effects": [{"do": "times", "stat": "hit_points", "on": ["@skirmishers"], "by": "more"}]},
+   "range": {"says": "+{} range: Foot Archers", "values": [0, 0, 1, 1], "effects": [{"do": "add", "stat": "range", "on": ["@foot_archers"], "by": "plus"}, {"do": "add", "stat": "line_of_sight", "on": ["@foot_archers"], "by": "plus"}]}
+  },
+  "Infantry": {
+   "train": {"says": "+{}% training speed: Infantry", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@infantry"], "by": "more"}]},
+   "cost": {"says": "-{}% cost: Infantry", "values": [3, 5, 8, 12], "effects": [{"do": "times", "stat": "food_cost", "on": ["@infantry"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@infantry"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@infantry"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@infantry"], "by": "less"}]},
+   "pierce": {"says": "+{} pierce armour: Infantry", "values": [1, 1, 2, 2], "effects": [{"do": "add", "stat": "armor", "damage_class": "pierce", "on": ["@infantry"], "by": "plus"}]},
+   "heal": {"says": "+{} HP a minute: Infantry", "values": [5, 10, 15, 20], "effects": [{"do": "add", "stat": "regeneration", "on": ["@infantry"], "by": "plus"}]},
+   "buildings": {"says": "+{} attack against buildings: Infantry", "values": [1, 2, 3, 5], "effects": [{"do": "add", "stat": "attack", "damage_class": "standard buildings", "on": ["@infantry"], "by": "plus"}]},
+   "spearmen": {"says": "+{}% HP: Spear-line", "values": [8, 12, 18, 25], "effects": [{"do": "times", "stat": "hit_points", "on": ["@spear_line"], "by": "more"}]}
+  },
+  "Cavalry": {
+   "train": {"says": "+{}% training speed: Cavalry", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@cavalry"], "by": "more"}]},
+   "cost": {"says": "-{}% cost: Cavalry", "values": [3, 5, 7, 10], "effects": [{"do": "times", "stat": "food_cost", "on": ["@cavalry"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@cavalry"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@cavalry"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@cavalry"], "by": "less"}]},
+   "melee": {"says": "+{} melee armour: Cavalry", "values": [1, 1, 1, 2], "effects": [{"do": "add", "stat": "armor", "damage_class": "melee", "on": ["@cavalry"], "by": "plus"}]},
+   "heal": {"says": "+{} HP a minute: Cavalry", "values": [5, 10, 15, 20], "effects": [{"do": "add", "stat": "regeneration", "on": ["@cavalry"], "by": "plus"}]},
+   "bonus": {"says": "-{}% bonus damage taken: Cavalry", "values": [8, 12, 18, 25], "effects": [{"do": "add", "stat": "bonus_damage_resistance", "on": ["@cavalry"], "by": "share"}]},
+   "sight": {"says": "+{} line of sight: Scout-line", "values": [1, 2, 3, 4], "effects": [{"do": "add", "stat": "line_of_sight", "on": ["@scout_line"], "by": "plus"}]}
+  },
+  "Cavalry archers": {
+   "train": {"says": "+{}% training speed: Mounted Archers", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@mounted_archers"], "by": "more"}]},
+   "hp": {"says": "+{}% HP: Mounted Archers", "values": [5, 8, 12, 16], "effects": [{"do": "times", "stat": "hit_points", "on": ["@mounted_archers"], "by": "more"}]},
+   "move": {"says": "+{}% speed: Mounted Archers", "values": [3, 4, 6, 8], "effects": [{"do": "times", "stat": "speed", "on": ["@mounted_archers"], "by": "more"}]},
+   "pierce": {"says": "+{} pierce armour: Mounted Archers", "values": [1, 1, 1, 2], "effects": [{"do": "add", "stat": "armor", "damage_class": "pierce", "on": ["@mounted_archers"], "by": "plus"}]},
+   "bonus": {"says": "-{}% bonus damage taken: Mounted Archers", "values": [8, 12, 18, 25], "effects": [{"do": "add", "stat": "bonus_damage_resistance", "on": ["@mounted_archers"], "by": "share"}]},
+   "range": {"says": "+{} range: Mounted Archers", "values": [0, 0, 1, 1], "effects": [{"do": "add", "stat": "range", "on": ["@mounted_archers"], "by": "plus"}, {"do": "add", "stat": "line_of_sight", "on": ["@mounted_archers"], "by": "plus"}]}
+  },
+  "Siege": {
+   "move": {"says": "+{}% speed: Siege Weapons", "values": [5, 8, 12, 16], "effects": [{"do": "times", "stat": "speed", "on": ["@siege"], "by": "more"}]},
+   "train": {"says": "+{}% training speed: Siege Weapons", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@siege"], "by": "more"}]},
+   "cost": {"says": "-{}% cost: Siege Weapons", "values": [4, 7, 10, 15], "effects": [{"do": "times", "stat": "food_cost", "on": ["@siege"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@siege"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@siege"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@siege"], "by": "less"}]},
+   "rams": {"says": "+{} melee armour: Ram-line", "values": [1, 2, 3, 4], "effects": [{"do": "add", "stat": "armor", "damage_class": "melee", "on": ["@ram_line"], "by": "plus"}]},
+   "pack": {"says": "+{}% packing speed: Trebuchet", "values": [10, 20, 35, 50], "effects": [{"do": "times", "stat": "work_rate", "on": ["Trebuchet"], "by": "more"}]},
+   "range": {"says": "+{} range: Siege Weapons, except Ram-line, Petard, Siege Tower, Flaming Camel and packed Trebuchet", "values": [0, 0, 1, 1], "effects": [{"do": "add", "stat": "range", "on": ["@siege"], "but": ["@ram_line", "Petard", "Siege Tower", "Flaming Camel", "Trebuchet (Packed)"], "by": "plus"}, {"do": "add", "stat": "line_of_sight", "on": ["@siege"], "but": ["@ram_line", "Petard", "Siege Tower", "Flaming Camel", "Trebuchet (Packed)"], "by": "plus"}]}
+  },
+  "Monks": {
+   "move": {"says": "+{}% speed: Monks", "values": [5, 8, 12, 18], "effects": [{"do": "times", "stat": "speed", "on": ["@monks"], "by": "more"}]},
+   "hp": {"says": "+{}% HP: Monks", "values": [15, 25, 40, 60], "effects": [{"do": "times", "stat": "hit_points", "on": ["@monks"], "by": "more"}]},
+   "heal": {"says": "+{}% healing speed: Monks", "values": [20, 40, 60, 100], "effects": [{"do": "player_times", "stat": "monk_heal", "by": "more"}]},
+   "train": {"says": "+{}% training speed: Monks", "values": [10, 15, 25, 35], "effects": [{"do": "faster", "stat": "train_time", "on": ["@monks"], "by": "more"}]},
+   "rest": {"says": "+{}% rest speed: Monks", "values": [8, 12, 18, 25], "effects": [{"do": "times", "stat": "reload_time", "on": [], "by": "more"}]},
+   "relics": {"says": "+{}% gold: Relics", "values": [10, 20, 35, 50], "effects": [{"do": "player_times", "stat": "relic_gold_rate", "by": "more"}]},
+   "relic_food": {"says": "+{} food a minute: Relics", "values": [5, 10, 15, 20], "effects": [{"do": "unwritten", "by": "plus"}]},
+   "relic_stone": {"says": "+{} stone a minute: Relics", "values": [2, 4, 6, 10], "effects": [{"do": "unwritten", "by": "plus"}]}
+  },
+  "Economy": {
+   "move": {"says": "+{}% speed: Villagers", "values": [3, 5, 7, 10], "effects": [{"do": "times", "stat": "speed", "on": ["@villagers"], "by": "more"}]},
+   "hp": {"says": "+{}% HP: Villagers", "values": [10, 20, 30, 50], "effects": [{"do": "times", "stat": "hit_points", "on": ["@villagers"], "by": "more"}]},
+   "farms": {"says": "+{}% food: Farms", "values": [10, 20, 35, 50], "effects": [{"do": "player_times", "stat": "farm_food", "by": "more"}]},
+   "last": {"says": "+{}% amount: wood, food, gold, stone and livestock sources", "values": [3, 5, 8, 12], "effects": [{"do": "player_times", "stat": "wood_yield", "by": "more"}, {"do": "player_times", "stat": "food_yield", "by": "more"}, {"do": "player_times", "stat": "gold_yield", "by": "more"}, {"do": "player_times", "stat": "stone_yield", "by": "more"}, {"do": "player_times", "stat": "livestock_yield", "by": "more"}]},
+   "wood": {"says": "+{} starting wood", "values": [50, 75, 100, 150], "effects": [{"do": "give", "stat": "wood", "by": "plus"}]},
+   "lumber": {"says": "+{}% work rate: Lumberjacks", "values": [3, 5, 7, 10], "effects": [{"do": "times", "stat": "work_rate", "on": ["@lumberjacks"], "by": "more"}]}
+  },
+  "Town": {
+   "build": {"says": "+{}% building speed: Buildings", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@listed_buildings"], "by": "more"}]},
+   "walls": {"says": "-{}% cost: Walls", "values": [10, 15, 25, 35], "effects": [{"do": "times", "stat": "food_cost", "on": ["@walls"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@walls"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@walls"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@walls"], "by": "less"}]},
+   "range": {"says": "+{} range: Town Center", "values": [0, 1, 1, 2], "effects": [{"do": "add", "stat": "range", "on": ["Town Center"], "by": "plus"}, {"do": "add", "stat": "line_of_sight", "on": ["Town Center"], "by": "plus"}]},
+   "fire": {"says": "+{}% attack speed: Towers and Castles", "values": [5, 8, 12, 16], "effects": [{"do": "faster", "stat": "reload_time", "on": ["@towers", "@castles"], "by": "more"}]},
+   "houses": {"says": "+{} population room: House", "values": [1, 2, 3, 5], "effects": [{"do": "add", "stat": "first_storage", "on": ["House", "number 712", "number 713", "number 714", "number 715", "number 716", "number 717", "number 718", "number 719", "Settlement"], "by": "plus"}]},
+   "drop_sites": {"says": "+{} population room: Drop sites, except Mule Cart and Settlement", "values": [1, 2, 3, 5], "effects": [{"do": "add", "stat": "first_storage", "on": ["@drop_sites"], "but": ["Mule Cart", "Settlement"], "by": "plus"}]},
+   "castles": {"says": "-{}% cost: Castles", "values": [3, 5, 8, 12], "effects": [{"do": "times", "stat": "food_cost", "on": ["@castles"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@castles"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@castles"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@castles"], "by": "less"}]}
+  },
+  "Realm": {
+   "research": {"says": "+{}% research speed: Technologies, except Age advances", "values": [8, 12, 18, 25], "effects": [{"do": "techs_time", "technologies": ["@technologies"], "by": "faster"}]},
+   "ages": {"says": "+{}% research speed: Age advances", "values": [5, 8, 12, 18], "effects": [{"do": "techs_time", "technologies": ["@age_ups"], "by": "faster"}]},
+   "population": {"says": "+{} population limit", "values": [5, 10, 15, 25], "effects": [{"do": "give", "stat": "population_cap", "by": "plus"}]},
+   "gold": {"says": "+{} starting gold", "values": [25, 50, 75, 125], "effects": [{"do": "give", "stat": "gold", "by": "plus"}]},
+   "food": {"says": "+{} starting food", "values": [50, 75, 100, 150], "effects": [{"do": "give", "stat": "food", "by": "plus"}]},
+   "trade": {"says": "+{}% gold: Trade", "values": [5, 10, 15, 25], "effects": [{"do": "times", "stat": "work_rate", "on": ["Trade Cog", "Trade Cart", "number 2149"], "by": "more"}, {"do": "unwritten", "by": "plus"}]},
+   "each_age": {"says": "+{} of every resource at each new age", "values": [25, 50, 75, 125], "effects": [{"do": "unwritten", "by": "plus"}]}
+  },
+  "Unique units": {
+   "train": {"says": "+{}% training speed: Unique Castle units", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@unique_castle_units"], "by": "more"}]},
+   "move": {"says": "+{}% speed: Unique Castle units", "values": [3, 4, 6, 8], "effects": [{"do": "times", "stat": "speed", "on": ["@unique_castle_units"], "by": "more"}]},
+   "fire": {"says": "+{}% attack speed: Unique Castle units", "values": [3, 5, 8, 12], "effects": [{"do": "faster", "stat": "reload_time", "on": ["@unique_castle_units"], "by": "more"}]},
+   "pierce": {"says": "+{} pierce armour: Unique Castle units", "values": [1, 1, 1, 2], "effects": [{"do": "add", "stat": "armor", "damage_class": "pierce", "on": ["@unique_castle_units"], "by": "plus"}]},
+   "heal": {"says": "+{} HP a minute: Unique Castle units", "values": [5, 10, 15, 20], "effects": [{"do": "add", "stat": "regeneration", "on": ["@unique_castle_units"], "by": "plus"}]},
+   "elite": {"says": "-{}% cost: Elite upgrades of Unique Castle units", "values": [10, 20, 35, 50], "effects": [{"do": "techs_cost", "technologies": ["@age_ups"], "by": "less"}]}
+  },
+  "Gunpowder": {
+   "train": {"says": "+{}% training speed: Gunpowder Units", "values": [8, 12, 18, 25], "effects": [{"do": "faster", "stat": "train_time", "on": ["@gunpowder"], "by": "more"}]},
+   "cost": {"says": "-{}% cost: Gunpowder Units", "values": [3, 5, 8, 12], "effects": [{"do": "times", "stat": "food_cost", "on": ["@gunpowder"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@gunpowder"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@gunpowder"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@gunpowder"], "by": "less"}]},
+   "hp": {"says": "+{}% HP: Gunpowder Units", "values": [5, 10, 15, 20], "effects": [{"do": "times", "stat": "hit_points", "on": ["@gunpowder"], "by": "more"}]},
+   "move": {"says": "+{}% speed: Gunpowder Units", "values": [3, 5, 8, 12], "effects": [{"do": "times", "stat": "speed", "on": ["@gunpowder"], "by": "more"}]},
+   "pierce": {"says": "+{} pierce armour: Gunpowder Units", "values": [1, 1, 1, 2], "effects": [{"do": "add", "stat": "armor", "damage_class": "pierce", "on": ["@gunpowder"], "by": "plus"}]},
+   "range": {"says": "+{} range: Gunpowder Units", "values": [0, 0, 1, 1], "effects": [{"do": "add", "stat": "range", "on": ["@gunpowder"], "by": "plus"}, {"do": "add", "stat": "line_of_sight", "on": ["@gunpowder"], "by": "plus"}]}
+  }
+ },
+ "items": [
+  {"id": "quiver", "name": "Fletcher's Quiver", "group": "army", "type": "Archers", "says": "+{}% attack speed: Foot Archers", "values": [4, 6, 9, 12, 16], "effects": [{"do": "faster", "stat": "reload_time", "on": ["@foot_archers"], "by": "more"}], "lines": ["train", "pierce", "move", "sight"]},
+  {"id": "jerkin", "name": "Padded Jerkin", "group": "army", "type": "Archers", "says": "+{}% HP: Foot Archers", "values": [5, 10, 15, 20, 30], "effects": [{"do": "times", "stat": "hit_points", "on": ["@foot_archers"], "by": "more"}], "lines": ["move", "train", "pierce", "sight"]},
+  {"id": "stave", "name": "Yew Stave", "group": "army", "type": "Archers", "says": "-{}% cost: Foot Archers", "values": [3, 5, 8, 12, 16], "effects": [{"do": "times", "stat": "food_cost", "on": ["@foot_archers"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@foot_archers"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@foot_archers"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@foot_archers"], "by": "less"}], "lines": ["move", "sight", "skirmishers", "train"]},
+  {"id": "axe", "name": "Raider's Axe", "group": "army", "type": "Infantry", "says": "+{} attack: Infantry", "values": [1, 1, 2, 3, 4], "effects": [{"do": "add", "stat": "attack", "damage_class": "melee", "on": ["@infantry"], "by": "plus"}], "lines": ["train", "cost", "pierce", "heal"]},
+  {"id": "round", "name": "Shieldwall Boss", "group": "army", "type": "Infantry", "says": "+{}% HP: Infantry", "values": [5, 10, 15, 20, 30], "effects": [{"do": "times", "stat": "hit_points", "on": ["@infantry"], "by": "more"}], "lines": ["train", "cost", "pierce", "heal"]},
+  {"id": "boots", "name": "Marching Boots", "group": "army", "type": "Infantry", "says": "+{}% speed: Infantry", "values": [3, 5, 7, 10, 14], "effects": [{"do": "times", "stat": "speed", "on": ["@infantry"], "by": "more"}], "lines": ["cost", "train", "pierce", "heal"]},
+  {"id": "spurs", "name": "Golden Spurs", "group": "army", "type": "Cavalry", "says": "+{}% HP: Cavalry", "values": [5, 8, 12, 16, 24], "effects": [{"do": "times", "stat": "hit_points", "on": ["@cavalry"], "by": "more"}], "lines": ["train", "cost", "melee", "heal"]},
+  {"id": "lance", "name": "Tournament Lance", "group": "army", "type": "Cavalry", "says": "+{} attack: Cavalry", "values": [1, 1, 2, 3, 4], "effects": [{"do": "add", "stat": "attack", "damage_class": "melee", "on": ["@cavalry"], "but": ["@ranged_cavalry"], "by": "plus"}, {"do": "add", "stat": "attack", "damage_class": "pierce", "on": ["@ranged_cavalry"], "by": "plus"}], "lines": ["train", "cost", "melee", "heal"]},
+  {"id": "bridle", "name": "Wind Bridle", "group": "army", "type": "Cavalry", "says": "+{}% speed: Cavalry", "values": [2, 3, 5, 7, 10], "effects": [{"do": "times", "stat": "speed", "on": ["@cavalry"], "by": "more"}], "lines": ["train", "cost", "melee", "heal"]},
+  {"id": "bow", "name": "Steppe Bow", "group": "army", "type": "Cavalry archers", "says": "+{}% attack speed: Mounted Archers", "values": [4, 6, 9, 12, 16], "effects": [{"do": "faster", "stat": "reload_time", "on": ["@mounted_archers"], "by": "more"}], "lines": ["train", "hp", "move", "pierce"]},
+  {"id": "saddle", "name": "Nomad's Saddle", "group": "army", "type": "Cavalry archers", "says": "-{}% cost: Mounted Archers", "values": [3, 5, 8, 12, 16], "effects": [{"do": "times", "stat": "food_cost", "on": ["@mounted_archers"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@mounted_archers"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@mounted_archers"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@mounted_archers"], "by": "less"}], "lines": ["pierce", "bonus", "move", "train"]},
+  {"id": "compass", "name": "Engineer's Compass", "group": "army", "type": "Siege", "says": "+{}% HP: Siege Weapons", "values": [10, 15, 20, 30, 40], "effects": [{"do": "times", "stat": "hit_points", "on": ["@siege"], "by": "more"}], "lines": ["move", "range", "pack", "train"]},
+  {"id": "powder", "name": "Powder Keg", "group": "army", "type": "Siege", "says": "+{}% attack speed: Siege Weapons", "values": [4, 6, 9, 12, 16], "effects": [{"do": "faster", "stat": "reload_time", "on": ["@siege"], "by": "more"}], "lines": ["move", "train", "cost", "rams"]},
+  {"id": "book", "name": "Pilgrim's Book", "group": "army", "type": "Monks", "says": "-{}% cost: Monks", "values": [10, 15, 25, 35, 50], "effects": [{"do": "times", "stat": "food_cost", "on": ["@monks"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@monks"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@monks"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@monks"], "by": "less"}], "lines": ["move", "hp", "heal", "train"]},
+  {"id": "beads", "name": "Saint's Beads", "group": "army", "type": "Monks", "says": "+{} range: Monks", "values": [1, 1, 2, 3, 4], "effects": [{"do": "add", "stat": "range", "on": ["@monks"], "by": "plus"}, {"do": "add", "stat": "line_of_sight", "on": ["@monks"], "by": "plus"}], "lines": ["move", "hp", "heal", "train"]},
+  {"id": "barrow", "name": "Endless Barrow", "group": "realm", "type": "Economy", "says": "+{} carry capacity: Villagers", "values": [2, 4, 6, 9, 12], "effects": [{"do": "add", "stat": "carry_capacity", "on": ["@villagers"], "by": "plus"}], "lines": ["move", "hp", "farms", "last"]},
+  {"id": "pick", "name": "Miner's Pick", "group": "realm", "type": "Economy", "says": "+{}% work rate: Miners", "values": [4, 7, 10, 15, 20], "effects": [{"do": "times", "stat": "work_rate", "on": ["@miners"], "by": "more"}], "lines": ["move", "hp", "farms", "last"]},
+  {"id": "sickle", "name": "Harvest Sickle", "group": "realm", "type": "Economy", "says": "+{}% work rate: Farmers", "values": [3, 5, 8, 12, 16], "effects": [{"do": "times", "stat": "work_rate", "on": ["@farmers"], "by": "more"}], "lines": ["move", "hp", "farms", "last"]},
+  {"id": "crook", "name": "Shepherd's Crook", "group": "realm", "type": "Economy", "says": "+{} starting Sheep", "values": [2, 3, 4, 6, 8], "effects": [{"do": "start_units", "on": ["Sheep"], "by": "plus"}], "lines": ["move", "hp", "farms", "last"]},
+  {"id": "trowel", "name": "Mason's Trowel", "group": "realm", "type": "Town", "says": "+{}% HP: Buildings", "values": [10, 15, 25, 35, 50], "effects": [{"do": "times", "stat": "hit_points", "on": ["@listed_buildings"], "by": "more"}], "lines": ["build", "walls", "range", "fire"]},
+  {"id": "horn", "name": "Watchman's Horn", "group": "realm", "type": "Town", "says": "+{}% HP: Towers and Town Center", "values": [10, 20, 30, 45, 60], "effects": [{"do": "times", "stat": "hit_points", "on": ["@towers", "Town Center"], "by": "more"}], "lines": ["build", "walls", "range", "fire"]},
+  {"id": "mask", "name": "Warlord's Mask", "group": "realm", "type": "Realm", "says": "+{}% training speed: Military Units", "values": [5, 10, 15, 22, 30], "effects": [{"do": "faster", "stat": "train_time", "on": ["@all_military"], "by": "more"}], "lines": ["research", "ages", "population", "gold"]},
+  {"id": "seal", "name": "Royal Seal", "group": "realm", "type": "Realm", "says": "-{}% cost: Age advances", "values": [4, 7, 10, 15, 20], "effects": [{"do": "techs_cost", "technologies": ["@age_ups"], "by": "less"}], "lines": ["research", "ages", "population", "gold"]},
+  {"id": "abacus", "name": "Scholar's Abacus", "group": "realm", "type": "Realm", "says": "-{}% cost: Technologies, except Age advances", "values": [4, 7, 10, 15, 20], "effects": [{"do": "techs_cost", "technologies": ["@technologies"], "by": "less"}], "lines": ["research", "ages", "population", "gold"]},
+  {"id": "medal", "name": "Medal of Valour", "group": "army", "type": "Unique units", "says": "+{}% HP: Unique Castle units", "values": [5, 8, 12, 18, 25], "effects": [{"do": "times", "stat": "hit_points", "on": ["@unique_castle_units"], "by": "more"}], "lines": ["move", "train", "fire", "pierce"]},
+  {"id": "helm", "name": "Gilded Helm", "group": "army", "type": "Unique units", "says": "-{}% cost: Unique Castle units", "values": [3, 5, 8, 12, 16], "effects": [{"do": "times", "stat": "food_cost", "on": ["@unique_castle_units"], "by": "less"}, {"do": "times", "stat": "wood_cost", "on": ["@unique_castle_units"], "by": "less"}, {"do": "times", "stat": "gold_cost", "on": ["@unique_castle_units"], "by": "less"}, {"do": "times", "stat": "stone_cost", "on": ["@unique_castle_units"], "by": "less"}], "lines": ["train", "move", "fire", "pierce"]},
+  {"id": "flask", "name": "Alchemist's Flask", "group": "army", "type": "Gunpowder", "says": "+{}% attack speed: Gunpowder Units", "values": [4, 6, 9, 12, 16], "effects": [{"do": "faster", "stat": "reload_time", "on": ["@gunpowder"], "by": "more"}], "lines": ["pierce", "hp", "train", "cost"]},
+  {"id": "cannon", "name": "Gunner's Bore", "group": "army", "type": "Gunpowder", "says": "+{} attack against buildings: Gunpowder Units, except Fire Lancers and Grenadiers", "values": [1, 2, 3, 5, 8], "effects": [{"do": "add", "stat": "attack", "damage_class": "all buildings", "on": ["@gunpowder"], "but": ["Grenadier", "Fire Lancer", "Elite Fire Lancer"], "by": "plus"}], "lines": ["train", "cost", "hp", "move"]}
+ ],
+ "uniques": [
+  {"id": "cradle", "name": "Cradle of Plenty", "gives": "-80% cost: Villagers", "costs": "50 seconds training time: Villagers", "effects": [{"do": "times", "stat": "food_cost", "on": ["@villagers"], "value": 0.2}, {"do": "set", "stat": "train_time", "on": ["@villagers"], "value": 50}]},
+  {"id": "longarm", "name": "The Long Arm", "gives": "+1 range: Barracks units", "costs": "-4 range: Foot Archers", "effects": [{"do": "add", "stat": "range", "on": ["@barracks_units"], "value": 1}, {"do": "add", "stat": "range", "on": ["@foot_archers"], "value": -4}]},
+  {"id": "guild", "name": "Guild Charter", "gives": "Every Economic upgrade of your civ at the start", "costs": "+100% cost on the base price: Technologies, except Age advances", "effects": []},
+  {"id": "patient", "name": "The Patient Crown", "gives": "-80% cost: Age advances", "costs": "6:30, 8:00 and 9:30 research time: Age advances", "effects": [{"do": "techs_cost", "technologies": ["@age_ups"], "value": 0.2}, {"do": "techs_set_time", "technologies": ["Feudal Age"], "value": 390}, {"do": "techs_set_time", "technologies": ["Castle Age"], "value": 480}, {"do": "techs_set_time", "technologies": ["Imperial Age"], "value": 570}]},
+  {"id": "steppe", "name": "Wind of the Steppe", "gives": "-100% bonus damage taken: Mounted Archers", "costs": "-50% HP: Military Units, except Mounted Archers", "effects": []},
+  {"id": "glass", "name": "Crown of Glass", "gives": "+100% base attack: all units", "costs": "-50% HP: all units", "effects": []},
+  {"id": "harvest", "name": "Iron Harvest", "gives": "70 HP and +10 attack: Villagers", "costs": "No training at the Barracks, Archery Range and Stable", "effects": []},
+  {"id": "ledger", "name": "Ashen Ledger", "gives": "100% of its cost back for every building that you raze", "costs": "-30% work rate: Villagers, after every other bonus", "effects": []},
+  {"id": "shepherd", "name": "The Shepherd King", "gives": "+2 Sheep a minute from every Town Center", "costs": "No Farm and no Pasture", "effects": []},
+  {"id": "evergreen", "name": "Evergreen Seed", "gives": "30,000 food: Farm and Fish Trap", "costs": "60 wood, 30 gold, 30 stone cost: Farm. 100 wood, 30 gold, 30 stone cost: Fish Trap", "effects": []},
+  {"id": "almanac", "name": "Fisherman's Almanac", "gives": "+12% wood, +8% gold and +4% stone of each catch: Fishing Ship", "costs": "No Farm, no Pasture and no farm upgrades", "effects": []},
+  {"id": "cities", "name": "First Cities", "gives": "Town Center from the Dark Age", "costs": "No Barracks, Archery Range or Stable until the Castle Age", "effects": []},
+  {"id": "wheel", "name": "Wanderer's Wheel", "gives": "+12 starting Villagers. 140 wood, 50 stone cost: Town Center", "costs": "0 Town Centers at the start", "effects": []},
+  {"id": "arrowslit", "name": "The Crowded Tower", "gives": "+3 arrows: Towers, garrisoned or not", "costs": "0 attacks: Castles", "effects": []},
+  {"id": "midas", "name": "Hand of Midas", "gives": "All your units cost food instead of gold", "costs": "0 gold mined: Villagers", "effects": []},
+  {"id": "twin", "name": "Twin Reins", "gives": "2 units for the price of 1: Scout-line", "costs": "525 wood cost and +100% building time: Stable", "effects": []},
+  {"id": "vow", "name": "Hermit's Vow", "gives": "30 gold cost, 3 times the conversion speed, converts buildings and siege: Monks", "costs": "No army on land but Monks and Siege Weapons", "effects": []},
+  {"id": "reliquary", "name": "The Reliquary", "gives": "10 Relics in your first Monastery", "costs": "No training of Monks and Trade units", "effects": []},
+  {"id": "bones", "name": "Saint's Bones", "gives": "+10 HP a minute for each Relic you hold: Military Units", "costs": "0 gold from your Relics", "effects": []},
+  {"id": "own", "name": "The King's Own", "gives": "Your Castle's unique unit also from the Feudal Age, at the Barracks, Archery Range or Stable", "costs": "That building trains nothing else", "effects": []},
+  {"id": "muster", "name": "The Endless Muster", "gives": "0 cost: your unique unit, made by Castles in twice its training time, while you have room", "costs": "+200 stone cost: Castle", "effects": []},
+  {"id": "strongholds", "name": "Three Strongholds", "gives": "+50% HP, +10 building armour and +2 attack against siege: Castle", "costs": "No Towers and no Stone Wall. At most 3 Castles", "effects": []},
+  {"id": "grave", "name": "The Grave Banner", "gives": "Enemy soldiers that you kill rise as yours with 50% HP, while you have room", "costs": "No training of units that cost gold, except Ram-line, Armored Elephant and Trebuchet", "effects": []}
+ ]
+}

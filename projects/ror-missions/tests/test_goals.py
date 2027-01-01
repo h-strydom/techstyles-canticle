@@ -6,7 +6,7 @@ from functools import cache
 
 import pytest
 
-from ror_missions import forage, loading, raids, two_shores
+from ror_missions import forage, forage_search, loading, raids, two_shores
 from ror_missions.cursor import UnreadableError
 from ror_missions.kept import KEPT, all_missions, load
 from ror_missions.layout import short_name
@@ -54,7 +54,7 @@ def test_a_goal_of_one_part_is_not_that_of_another() -> None:
 
 def _alternatives(names: set[str]) -> bool:
     """Say whether these are one goal of a landing and one of raids or foraging, which never stand in one script."""
-    if len(names) == 2 and len(names & set(two_shores.GOALS)) == 1 and len(names & set(forage.GOALS)) == 1:
+    if len(names) == 2 and len(names & set(two_shores.GOALS)) == 1 and len(names & set(forage_search.GOALS)) == 1:
         return True
     # Siege weapons for a wall come to nobody with calls either (siege.py).
     breach = {each for each in names if each.startswith(("gl-breach-", "gl-throwers", "gl-siege-top"))}

@@ -82,6 +82,18 @@
         {"do": "add", "stat": "range", "on": ["@monks"], "value": 2},
         {"do": "faster", "stat": "train_time", "on": ["@monks"], "value": 1.66}
       ]
+     }},
+    {"id": "cheap_foot_soldiers", "slot": "bonus",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "cheap_foot_soldiers"}
+      ]
+     }},
+    {"id": "shield_wall", "slot": "technology", "technology": "Shield Wall", "age": "imperial",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "shield_wall"}
+      ]
      }}
   ]
 }

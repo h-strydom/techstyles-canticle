@@ -17,7 +17,7 @@ from functools import cache
 from importlib.resources import files
 from typing import NotRequired, TypedDict, cast
 
-from ror_missions.ending import EQUAL, Reader
+from ror_missions.ending import EQUAL, Reader, first_of
 from ror_missions.goals import label, you
 from ror_missions.opposite import turn_around
 from ror_missions.originals import Condition, Original
@@ -51,7 +51,8 @@ _Goal = TypedDict(
         "count": NotRequired[list[str]],  # One name: one counter over them.
         "each": NotRequired[list[str | None]],  # A counter for each condition.
         "fallen": NotRequired[list[int]],
-        "for good": NotRequired[bool],  # What was gone once stays counted, and the full counter wins.
+        # A line for each of the kinds that must go, named here. What was gone once stays counted, and all of them win.
+        "each gone": NotRequired[list[str]],
         "or no wonders": NotRequired[bool],  # Of those who are to fall: it is also met while none of them has one.
         "owns": NotRequired[str],
         "kinds": NotRequired[list[str]],
@@ -260,22 +261,46 @@ class _Writer:
             self.follow(part, variable, f"{name} counted")
         return f"<{name}>/{sum(part.weight for part in parts)}"
 
-    def for_good(self, name: str, parts: list[Part]) -> Part:
-        """Count each part once, for good, and let the person win when all have been true, not only all at one time."""
-        variable = self.variable(name)
-        for part in parts:
-            (form,) = part.forms
-            once = new_trigger(self.scenario, f"{name} counted: once and for good")
-            _ = form(once)
-            _ = once.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
+    def gone(self, condition: Condition, says: str) -> tuple[int, int]:
+        """Count for good what a player has lost of a kind, and give the variable and how many there are.
 
-        def all_counted(trigger: Trigger) -> None:
-            _ = trigger.new_condition.variable_value(quantity=len(parts), variable=variable, comparison=AT_LEAST)
+        All buildings of a player have one id at a time, so each id is looked at by itself, beside none of the others.
+        """
+        owner = self.original.players[condition.player - 1]
+        there = sum(thing.kind == condition.object_kind for thing in owner.objects)
+        forms = first_of(condition.object_kind)
+        variable = self.variable(says)
+        for left in reversed(range(there)):
+            counting: list[Trigger] = []
+            for form in forms if left else forms[:1]:  # For none left, all ids ask the same.
+                once = new_trigger(self.scenario, f"{says}: {left} of {there} left")
+                for other in forms:
+                    _ = once.new_condition.own_fewer_objects(
+                        quantity=left if other == form else 0, object_list=other, source_player=condition.player
+                    )
+                _ = once.new_effect.change_variable(quantity=1, operation=ADD, variable=variable)
+                counting.append(once)
+            for once in counting:
+                self.switch(once, off=[other for other in counting if other is not once])
+        return variable, there
 
-        won = new_trigger(self.scenario, f"{label(you(self.original))} wins: {name}, all {len(parts)}")
-        all_counted(won)
+    def each_gone(self, goal: _Goal, line: str) -> None:
+        """Add a header that says which kinds must go, a line for each, and the victory once all are gone."""
+        kinds = goal.get("each gone", [])
+        says = "\n".join([goal.get("says", ""), _words(line), goal.get("full", "")])
+        _ = self.line(says, goal.get("says", ""), header=True).new_condition.timer(timer=FOREVER)
+        counted: list[tuple[int, int]] = []
+        for number, kind in zip(goal.get("conditions", []), kinds, strict=True):
+            variable_name = f"{kind} destroyed"
+            variable, there = self.gone(self.conditions[number], variable_name)
+            shown = f"{NEEDED}<{variable_name}>/{there} {kind} destroyed"
+            made = self.line(shown, shown)
+            _ = made.new_condition.variable_value(quantity=there, variable=variable, comparison=AT_LEAST)
+            counted.append((variable, there))
+        won = new_trigger(self.scenario, f"{label(you(self.original))} wins: all {len(kinds)} kinds are gone")
+        for variable, there in counted:
+            _ = won.new_condition.variable_value(quantity=there, variable=variable, comparison=AT_LEAST)
         _ = won.new_effect.declare_victory(source_player=self.person, enabled=1)
-        return Part((all_counted,))
 
     def goal(self, goal: _Goal) -> tuple[list[Part], int, list[str]]:
         """Give what the game must see for a goal, how much of it, and its counters."""
@@ -283,9 +308,6 @@ class _Writer:
         fallen = goal.get("fallen", [])
         parts = [self.part(condition) for condition in conditions]
         parts += [Part((self.reader.beaten(number),)) for number in fallen]
-        if goal.get("for good"):
-            (name,) = goal.get("count", [])
-            return [self.for_good(name, parts)], 1, [f"<{name}>/{len(parts)}"]
         counted = [self.conditions[number] for number in goal.get("counted", goal.get("conditions", []))]
         counters = [self.counter(name, counted, fallen) for name in goal.get("count", [])]
         counters += [
@@ -333,6 +355,9 @@ def write(scenario: Scenario, reader: Reader, original: Original, mission: str, 
         _ = writer.line(says, shown, header=True).new_condition.timer(timer=FOREVER)
     for goal in known["goals"]:
         line = lines[goal["line"]]
+        if "each gone" in goal:
+            writer.each_gone(goal, line)
+            continue
         keep = goal.get("keep", False)
         parts, needed, counters = ([], 0, []) if keep else writer.goal(goal)
         mark = goal.get("mark", NOT_NEEDED if keep else NEEDED)

@@ -9,7 +9,7 @@ from melee_battles import LIVE, POOL, PRICES
 from crucible import __main__, only_one, window
 from crucible.civs.model import Proof
 from crucible.civs.offer import digest, fault
-from crucible.melee import progress, save_file
+from crucible.melee import items, progress, save_file
 from crucible.melee.model import Setup, Side
 from crucible.melee.pool import Opponent, Pool, offered
 from crucible.melee.roll import NothingToOfferError, roll
@@ -133,10 +133,11 @@ def test_players_that_cannot_be_had_are_refused(players: int) -> None:
 
 
 def test_a_found_item_is_saved_with_what_it_is(tmp_path: Path) -> None:
-    save = Save()
+    save, every = Save(), items.all_of(items.load())
     for seed in range(40):
         save = progress.start(progress.roll_next(save, LIVE, PRICES, Setup(seed, "extreme")))
-        save, _ = progress.settle(save, progress.Result(save.mark, won=True), PRICES)
+        save, _ = progress.settle(save, progress.Result(save.mark, won=True), PRICES, every)
+    assert save.owned
     assert save.items
     assert {each.difficulty for each in save.items} == {"extreme"}
     assert "item" not in save.purse

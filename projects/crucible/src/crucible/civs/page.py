@@ -7,6 +7,7 @@ from typing import cast
 
 from crucible.civs.load import DATA, Catalogue
 from crucible.civs.model import VERSIONS, Piece
+from crucible.civs.parts import TEAM
 from crucible.civs.words import Words
 
 _SLOTS = {"unit": "unique unit", "bonus": "bonus", "team": "team bonus", "technology": "unique technology"}
@@ -68,7 +69,8 @@ def _row(words: Words, piece: Piece) -> str:
             cells.append('<td class="none">none</td>')
             continue
         # The row already says whose the piece is, so the card need not.
-        said = words.card(piece, version).removeprefix("You and your allies: ").split(" Age). ")[-1]
+        said = words.card(piece, version).split(" Age). ")[-1]
+        said = said.replace(TEAM, "") if piece.slot == "team" else said
         cells.append(f"<td>{escape(said)}</td>")
     return f"<tr>{''.join(cells)}</tr>"
 

@@ -90,6 +90,7 @@
   --name-width: 16em;
   --meter: 0.35em;
   --blocks: 0.5em;
+  --tile-columns: 8;
   --shelves-side: 25em;
   --ware-picture: 5em;
   --ware-price: 4em;

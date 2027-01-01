@@ -1,19 +1,26 @@
 {
-  "guess": "First guesses, none from a played match. A run has five battles that rise, the second and the fourth take a possibility, and the last holds the boss. From the played save of the owner's old Crucible, two battles of one against four were lost, so no battle has more than four players. A won battle of a run pays half of what it would pay in the Grand Melee, which stays the main source of resources. Only a cleared run pays Crowns, as many as the old Crucible did for the difficulty.",
+  "guess": "First guesses, none from a played match. A run has one theme (themes.json) and five battles that rise, and the last holds the theme's boss. From the played save of the owner's old Crucible, two battles of one against four were lost, so no battle has more than four players. A won battle of a run pays half of what it would pay in the Grand Melee, which stays the main source of resources. Only a cleared run pays Crowns, as many as the old Crucible did for the difficulty.",
   "rungs": [
     {"players": [2], "potential": 0},
-    {"players": [3], "potential": 0, "rule": true},
+    {"players": [3], "potential": 0},
     {"players": [3, 4], "potential": 0},
-    {"players": [4], "potential": 1, "rule": true},
+    {"players": [4], "potential": 1},
     {"players": [3, 4], "potential": 1, "boss": true}
   ],
   "rise": 1.1,
-  "tries": 300,
+  "tries": 100,
   "pay_percent": 50,
-  "cards": 3,
-  "losses_to_end": 1,
+  "wild_percent": 50,
   "crowns": {"easiest": 1, "standard": 1, "moderate": 2, "hard": 3, "hardest": 4, "extreme": 5},
-  "bosses": [
-    {"id": "horde_king", "name": "The Horde King", "goal": "king", "curse": "horde"}
-  ]
+  "upgrades": {
+    "lives": [0, 1, 2],
+    "swaps": [0, 1, 2, 5],
+    "retheme": [0, 1],
+    "strikes": [0, 1, 2],
+    "boons_offered": [3, 4, 5],
+    "first_boon": [0, 1],
+    "bans": [0, 1, 2, 3],
+    "items": [1, 2, 3],
+    "all_in": [0, 1]
+  }
 }

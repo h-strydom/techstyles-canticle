@@ -6,10 +6,12 @@ import type { Door } from "../door.ts";
 import { civArt, techArt } from "../melee/art.ts";
 import { Emblem } from "../parts/index.ts";
 import type { Place, YourCivs } from "../values.ts";
+import { Cost, Room } from "./complexity.tsx";
 import { CivPick } from "./civ-pick.tsx";
+import { LostArt } from "./lost-art.tsx";
 import { Picker } from "./picker.tsx";
-import { Pips, Purse, Swaps, Tag } from "./parts.tsx";
-import { type Held, useCivs } from "./use-civs.ts";
+import { Pips, Purse, Tag } from "./parts.tsx";
+import { type Civs, type Held, useCivs } from "./use-civs.ts";
 import "./your-civs.css";
 import "./civ-grid.css";
 
@@ -39,6 +41,9 @@ function SwapMark({ place }: { place: Place }): ReactNode {
   );
 }
 
+/* A place beside the own ones that nothing stands in yet has no cost to show. */
+const empty = (place: Place): boolean => place.added && !place.swapped;
+
 function classes(place: Place, ...more: string[]): string {
   return [...more, place.swapped ? "swapped" : "", place.fixed || place.shut ? "fixed" : ""].join(" ").trim();
 }
@@ -53,12 +58,13 @@ function Tile({ place, onOpen }: { place: Place; onOpen: () => void }): ReactNod
         onPick={onOpen}
       >
         <span className="yc-tile-art">
-          <Emblem name={place.name} art={techArt(place.picture)} />
+          <Emblem name={place.name || place.label} art={techArt(place.picture)} />
         </span>
-        <span className="yc-tile-name">{place.name}</span>
+        <span className="yc-tile-name">{place.name || place.text}</span>
         {place.shut ? null : <SwapMark place={place} />}
       </Choice>
       <Pips tiers={place.tiers} level={place.level} />
+      {place.shut || empty(place) ? null : <Cost cost={place.cost} />}
       <From place={place} />
       {place.shut ? <span className="yc-shut">{SHUT}</span> : null}
     </div>
@@ -72,27 +78,11 @@ function Row({ place, onOpen }: { place: Place; onOpen: () => void }): ReactNode
       <span className="yc-txt">{place.text}</span>
       <From place={place} />
       <Pips tiers={place.tiers} level={place.level} />
+      {empty(place) ? <span /> : <Cost cost={place.cost} />}
       <span className="yc-mark">
         <SwapMark place={place} />
       </span>
     </Choice>
-  );
-}
-
-/* The Lost Art is a tile of its own. The game cannot be given one yet. */
-function LostArt({ why }: { why: string }): ReactNode {
-  return (
-    <div className="yc-u">
-      <small>Lost Art</small>
-      <Choice look="yc-tile tech empty" off tip={{ title: "Lost Art", lines: [why] }} onPick={() => undefined}>
-        <span className="yc-tile-art">
-          <Emblem name="Art" />
-        </span>
-        <span className="yc-tile-name">Pick one</span>
-      </Choice>
-      <span className="yc-pips" />
-      <span className="yc-shut">{SHUT}</span>
-    </div>
   );
 }
 
@@ -117,10 +107,12 @@ function CivBox({ yours, onOpen }: { yours: YourCivs; onOpen: () => void }): Rea
 
 function Overview({
   yours,
+  civs,
   onPlace,
   onCivs,
 }: {
   yours: YourCivs;
+  civs: Civs;
   onPlace: (key: string) => void;
   onCivs: () => void;
 }): ReactNode {
@@ -136,7 +128,7 @@ function Overview({
     <div className="yc">
       <div className="yc-head">
         <CivBox yours={yours} onOpen={onCivs} />
-        <Swaps yours={yours} />
+        <Room yours={yours} />
         <Purse yours={yours} />
       </div>
       <h3 className="yc-sec">Uniques</h3>
@@ -144,7 +136,7 @@ function Overview({
         {of("uu", "ut").map((each) => (
           <Tile key={each.key} place={each} onOpen={() => onPlace(each.key)} />
         ))}
-        {yours.lost_art === "" ? null : <LostArt why={yours.lost_art} />}
+        <LostArt found={yours.lost_art} civs={civs} />
       </div>
       <h3 className="yc-sec">Civ bonuses</h3>
       {rows("bonus")}
@@ -175,7 +167,7 @@ export function YourCivsScreen({ door }: { door: Door }): ReactNode {
     return <Told held={held} />;
   }
   const place = yours.places.find((each) => each.key === open);
-  let shown = <Overview yours={yours} onPlace={setOpen} onCivs={() => setPicking(true)} />;
+  let shown = <Overview yours={yours} civs={held.civs} onPlace={setOpen} onCivs={() => setPicking(true)} />;
   if (place !== undefined) {
     shown = <Picker key={place.key} place={place} yours={yours} civs={civs} onBack={back} />;
   } else if (picking) {

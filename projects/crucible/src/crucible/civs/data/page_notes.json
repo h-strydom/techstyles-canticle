@@ -5,21 +5,7 @@
     ["Perfect for the Jurchens means that their own shots never hurt their own side. Keep it?", "Yes."]
   ],
   "left_out": {
-    "Jurchens": ["Meat of hunted and herded animals does not rot", "Thunderclap Bombs (units that explode when they die)"],
-    "Khitans": ["Pastures in place of Farms, with their three researches", "Lamellar Armor (sends damage back)", "Ordo Cavalry (heals while fighting)"],
-    "Khmer": ["No buildings needed for the next age or other buildings", "Farmers need no drop-off"],
-    "Lithuanians": ["Relics raise the attack of Knights and Leitis"],
-    "Mapuche": ["Gold for each unit that a mounted unit defeats"],
-    "Mongols": ["Nomads (lost Houses keep their room)"],
-    "Muisca": ["Monks regain faith faster"],
-    "Portuguese": ["Team research is faster", "Circumnavigation also shows the whole map"],
-    "Romans": ["Team Scorpions can shoot closer", "Comitatenses also gives a charged first blow"],
-    "Saracens": ["Bimaristan (Monks heal several at once)"],
-    "Saxons": ["Soldiers cost less for each Town Center and Castle", "Shield Wall"],
-    "Spanish": ["Gold for each research", "Inquisition also converts faster"],
-    "Tatars": ["More damage from higher ground", "Timurid Siegecraft also brings the Flaming Camel"],
-    "Teutons": ["Soldiers inside a Castle shoot arrows"],
-    "Tupi": ["Fallen units give back part of their cost"],
-    "Varangians": ["Gothikon (guards throw axes)", "Varangian Guards earn gold"]
+    "Varangians": ["Varangian Guards earn gold: the game only raises a number that the Varangians start with and we do not know, so a borrower might get nothing"],
+    "Lithuanians": ["Relics raise the attack of Knights and Leitis: the game counts them for its own civilization only, so it needs a script that counts, which we have not built"]
   }
 }

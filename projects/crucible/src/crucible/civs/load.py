@@ -7,7 +7,7 @@ from functools import cache
 from pathlib import Path
 from typing import NotRequired, TypedDict, cast
 
-from crucible.civs.model import AGES, SLOTS, VERSIONS, Effect, Elite, Group, Piece, Proof, Trained
+from crucible.civs.model import AGES, SLOTS, VERSIONS, AllySeen, Borrowed, Effect, Elite, Group, Piece, Proof, Trained
 
 DATA = Path(__file__).parent / "data"
 CLASS = "class:"
@@ -30,6 +30,14 @@ class Catalogue:
 
     costs: Mapping[str, Mapping[str, list[str]]] = field(default_factory=dict[str, "Mapping[str, list[str]]"])
 
+    # What the things cost that a fixed discount names, by resource: `data/prices.json`.
+    prices: Mapping[str, Mapping[str, int]] = field(default_factory=dict[str, "Mapping[str, int]"])
+
+    # What everything costs, by kind, resource and number: `data/bases.json`.
+    bases: Mapping[str, Mapping[str, Mapping[int, int]]] = field(
+        default_factory=dict[str, "Mapping[str, Mapping[int, int]]"]
+    )
+
     # Numbers of units without a class, by "attribute:class". The game reads -1 for those, and also for a real -1.
     lacks: Mapping[str, list[int]] = field(default_factory=dict[str, list[int]])
     lacks_game: str = ""  # The version of the game whose data `lacks` comes from.
@@ -39,13 +47,17 @@ class Catalogue:
     trained: Mapping[str, Trained] = field(default_factory=dict[str, Trained])  # By the first unit the piece names.
     trained_game: str = ""  # The version of the game whose data `trained` comes from.
 
-    def trained_of(self, units: tuple[str, ...]) -> Trained | None:
-        """Find where the units that an effect names are trained, if they have no Elite form."""
-        return next((self.trained[name] for name in units if name in self.trained), None)
-
     # What a version did when a match used it as a trap, by "key:version", so that the match can still be judged.
     retired: Mapping[str, tuple[Effect, ...]] = field(default_factory=dict[str, tuple[Effect, ...]])
     then: bool = False  # Set where an earlier match is judged, for which a trap is given as it was then.
+
+    borrowed: Mapping[str, Borrowed] = field(default_factory=dict[str, Borrowed])  # By the `stat` of `as_game`.
+
+    allies: Mapping[str, AllySeen] = field(default_factory=dict[str, AllySeen])  # By "key:version".
+
+    def trained_of(self, units: tuple[str, ...]) -> Trained | None:
+        """Find where the units that an effect names are trained, if they have no Elite form."""
+        return next((self.trained[name] for name in units if name in self.trained), None)
 
     def elite_of(self, units: tuple[str, ...]) -> Elite | None:
         """Find the Elite form of the units that an effect names, if the game has one."""
@@ -79,7 +91,7 @@ class _Civ(TypedDict):
 
 
 class _Group(TypedDict):
-    name: str
+    name: str | list[str]  # A list where one name would leave open what is in the group.
     things: NotRequired[list[str]]
     technologies: NotRequired[list[str]]
     every: NotRequired[str]
@@ -163,6 +175,20 @@ def _costs(folder: Path) -> dict[str, dict[str, list[str]]]:
     return cast("dict[str, dict[str, list[str]]]", _read(path)) if path.exists() else {}
 
 
+def _bases(folder: Path) -> dict[str, dict[str, dict[int, int]]]:
+    path = folder / "bases.json"
+    read = cast("dict[str, dict[str, dict[str, int]]]", _read(path)) if path.exists() else {}
+    return {
+        kind: {resource: {int(n): price for n, price in found.items()} for resource, found in of.items()}
+        for kind, of in read.items()
+    }
+
+
+def _prices(folder: Path) -> dict[str, dict[str, int]]:
+    path = folder / "prices.json"
+    return cast("dict[str, dict[str, int]]", _read(path)) if path.exists() else {}
+
+
 class _Lacks(TypedDict):
     version: str
     units: dict[str, list[int]]
@@ -233,6 +259,37 @@ def _retired(folder: Path) -> dict[str, tuple[Effect, ...]]:
     return {name: tuple(effect(each) for each in effects) for name, effects in found.items()}
 
 
+def ally_records(folder: Path) -> dict[str, AllySeen]:
+    """Read what persons saw an ally get. No reading of the bench writes it."""
+    path = folder / "allies.json"
+    found = cast("dict[str, dict[str, str]]", _read(path)) if path.exists() else {}
+    return {
+        name: AllySeen(each["match"], each["saw"], each["given"], each["game"], each["date"])
+        for name, each in found.items()
+    }
+
+
+class _Borrowed(TypedDict):
+    says: list[tuple[str, str, str]]
+    commands: list[tuple[int, str, int, str, float]]
+    expects: NotRequired[list[tuple[int, str, int, str, float]]]
+
+
+def _borrowed(folder: Path) -> dict[str, Borrowed]:
+    path = folder / "borrowed.json"
+    if not path.exists():
+        return {}
+    found = cast("dict[str, dict[str, _Borrowed]]", _read(path))["effects"]
+    return {
+        name: Borrowed(
+            tuple((change, what, who) for change, what, who in each["says"]),
+            tuple((age, how, target, what, value) for age, how, target, what, value in each["commands"]),
+            tuple((age, how, target, what, value) for age, how, target, what, value in each.get("expects", [])),
+        )
+        for name, each in found.items()
+    }
+
+
 def unknown_targets(catalogue: Catalogue) -> list[str]:
     """List the targets of effects and groups that no table knows."""
     found: list[str] = []
@@ -273,7 +330,7 @@ def load(folder: Path = DATA) -> Catalogue:
             pieces[piece.key] = piece
     groups = {
         key: Group(
-            name=raw["name"],
+            names=tuple([raw["name"]] if isinstance(raw["name"], str) else raw["name"]),
             things=tuple(raw.get("things", [])),
             technologies=tuple(raw.get("technologies", [])),
             every=raw.get("every", ""),
@@ -288,11 +345,15 @@ def load(folder: Path = DATA) -> Catalogue:
         groups=groups,
         game=_game(folder),
         costs=_costs(folder),
+        prices=_prices(folder),
+        bases=_bases(folder),
         lacks=lacks["units"],
         lacks_game=lacks["version"],
         elites=elites,
         elites_game=elites_game,
         retired=_retired(folder),
+        borrowed=_borrowed(folder),
+        allies=ally_records(folder),
         trained=trained,
         trained_game=trained_game,
         things=_numbers(folder / "things.json"),

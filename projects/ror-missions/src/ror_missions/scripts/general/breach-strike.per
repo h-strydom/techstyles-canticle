@@ -1,0 +1,220 @@
+; The breaking of a wall before which a wave stands (breach.per, whose goals these rules use). Who fights by hand takes
+; the piece nearest to the goal of the wave, or one of them that has lost hit points, so that a wave goes on where the
+; last one stopped. All take the same one, and who shoots takes a tower or whoever is behind. Once that piece is gone the
+; wave goes on, and the towers near it come first. While it stands, its men also take walls by themselves
+; (`sn-wall-targeting-mode`, set by number: 262). Where for two minutes nobody gets nearer and nothing that was ordered
+; at loses anything, the wave goes home.
+; `up-target-objects 1` sends at what `up-set-target-object` chose last, whatever a later search found.
+; A tower that shoots at them is a reason to begin at once. Not where the goal is 2 tiles away: there a man waits for his
+; turn at a tower in the line of the wall, beside a gap, and walks in a moment later.
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-compare-goal gl-breach-gain > 2)
+    (goal gl-breach-tower 1)
+    (goal gl-breach-blocked 1)
+=>
+    (set-goal gl-breach-blocked 2)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-compare-goal gl-breach-blocked >= 2)
+=>
+    (set-strategic-number 262 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-compare-goal gl-breach-blocked >= 2)
+    (goal gl-breach-has 0)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-breach-x)
+    (up-get-object-data object-data-id gl-breach-id)
+    (up-get-object-data object-data-hitpoints gl-breach-least)
+    (set-goal gl-breach-has 2)
+)
+
+; One in the way with fewer hit points than the nearest comes before it.
+(defrule
+    (goal gl-breach-has 2)
+=>
+    (up-remove-objects search-remote object-data-hitpoints g:>= gl-breach-least)
+    (up-clean-search search-remote object-data-hitpoints search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (goal gl-breach-has 2)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-point position-object gl-breach-x)
+    (up-get-object-data object-data-id gl-breach-id)
+)
+
+(defrule
+    (goal gl-breach-has 2)
+=>
+    (set-goal gl-breach-has 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+=>
+    (up-reset-search 0 0 1 1)
+    (up-set-target-point gl-breach-x)
+    (up-filter-distance c: -1 c: 1)
+    (up-find-remote c: wall-class c: 20)
+    (up-find-remote c: gate-class c: 5)
+    (up-remove-objects search-remote object-data-id g:!= gl-breach-id)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+    (up-compare-goal gl-found-others < 1)
+=>
+    (set-goal gl-breach-has 0)
+    (set-goal gl-breach-blocked 0)
+    (set-goal gl-breach-best 9999)
+    (set-goal gl-breach-done 1)
+    (set-goal gl-breach-waits 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (goal gl-breach-has 1)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-object-data object-data-hitpoints gl-breach-hp)
+)
+
+; Through the wall, the towers near the wave are looked for.
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-done 1)
+    (goal gl-breach-has 0)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 16)
+    (up-find-remote c: tower-class c: 10)
+    (up-clean-search search-remote object-data-distance search-order-asc)
+    (up-get-search-state gl-found)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-done 1)
+    (goal gl-breach-has 0)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-get-object-data object-data-hitpoints gl-breach-hp)
+    (up-modify-goal gl-breach-waits c:+ 1)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-has 1)
+=>
+    (up-modify-goal gl-breach-waits c:+ 1)
+)
+
+; What is ordered at loses something, or is another: the wave gets on.
+(defrule
+    (timer-triggered 2)
+    (up-compare-goal gl-breach-hp g:!= gl-breach-hp-last)
+=>
+    (up-modify-goal gl-breach-hp-last g:= gl-breach-hp)
+    (set-goal gl-breach-waits 0)
+)
+
+; The way home of stuck.per, which does not count a wave that these rules order about.
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (up-compare-goal gl-breach-waits c:>= breach-passes)
+    (up-compare-goal gl-left != 2)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-target-point gl-home-x action-move -1 -1)
+    (up-modify-group-flag 0 c: wave)
+    (up-reset-group c: wave)
+    (set-goal gl-order 3)
+    (set-goal gl-breach-has 0)
+    (set-goal gl-breach-done 0)
+    (set-goal gl-breach-waits 0)
+    (set-strategic-number 262 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-foe 0)
+    (goal gl-breach-has 1)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-reset-search 1 1 0 0)
+    (up-set-group search-local c: wave)
+    (up-remove-objects search-local object-data-class == archery-class)
+    (up-remove-objects search-local object-data-class == cavalry-archer-class)
+    (up-remove-objects search-local object-data-class == slinger-class)
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-has 1)
+=>
+    (up-full-reset-search)
+    (up-set-group search-local c: wave)
+    (up-remove-objects search-local object-data-class == infantry-class)
+    (up-remove-objects search-local object-data-class == cavalry-class)
+    (up-remove-objects search-local object-data-class == siege-weapon-class)
+    (up-set-target-point gl-own-x)
+    (up-filter-distance c: -1 c: 10)
+    (up-find-remote c: tower-class c: 5)
+    (up-find-remote c: villager-class c: 5)
+    (up-find-remote c: infantry-class c: 5)
+    (up-find-remote c: archery-class c: 5)
+)
+
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-foe 0)
+    (goal gl-breach-has 1)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+)
+
+; Through the wall: the towers first, then the goal of the wave. The nearest tower was chosen above.
+(defrule
+    (timer-triggered 2)
+    (up-group-size c: wave > 0)
+    (goal gl-breach-foe 0)
+    (goal gl-breach-done 1)
+    (goal gl-breach-has 0)
+    (up-compare-goal gl-found-others > 0)
+    (up-set-target-object search-remote c: 0)
+=>
+    (up-target-objects 1 action-default -1 -1)
+    (set-goal gl-order 0)
+)

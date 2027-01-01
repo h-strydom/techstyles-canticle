@@ -52,20 +52,23 @@ def opened(raw: dict[str, object], path: Path) -> Save:
 def test_a_save_of_an_older_version_keeps_all_it_had(version: int, tmp_path: Path) -> None:
     before = node(cast("object", json.loads(old(version))))
     after = written(save_file.parse(old(version)), tmp_path / "save")
-    assert after["version"] == save_file.VERSION
-    for name in ("purse", "items", "won", "rolls", "current", "potential_max"):
+    assert after["version"] == 4  # none of them holds an open run, which alone needs a newer build
+    for name in ("purse", "won", "rolls", "current", "potential_max"):
         assert name != "current" or after[name], name
         if name != "current":
             assert after[name] == before[name], name
     for name in before.keys() - {"version", "mixing", "run", "current", "previous", "battles", "items"}:
         assert after[name] == before[name], name
+    # An item gains its place on the list of items, and keeps what it was drawn with.
+    drawn = zip(cast("list[object]", before["items"]), cast("list[object]", after["items"]), strict=True)
+    assert all(node(kept).items() >= node(had).items() for had, kept in drawn)
     assert node(after, "mixing")["civ"] == node(before, "mixing").get("civ", node(after, "mixing")["civ"])
 
 
 @pytest.mark.parametrize("version", VERSIONS)
 def test_it_is_imported_from_an_export_of_its_version(version: int) -> None:
     content = old(version)
-    assert transfer._checked(content) == save_file.parse(content)  # pyright: ignore[reportPrivateUsage] the text is made by the old version
+    assert transfer._checked(content)[0] == save_file.parse(content)  # pyright: ignore[reportPrivateUsage] the text is made by the old version
 
 
 @pytest.mark.parametrize("version", VERSIONS)

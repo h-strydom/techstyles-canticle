@@ -10,7 +10,7 @@ from test_glory import seen
 from test_saves import desk_of
 
 from crucible.melee import glory, save_file
-from crucible.melee.entries import CIVILISATIONS, GLORY, HISTORY, STORE, YOUR_CIVS, entries
+from crucible.melee.entries import CIVILISATIONS, CROWNS, GLORY, HISTORY, STORE, YOUR_CIVS, entries
 from crucible.melee.save import Save
 from crucible.mixing.model import Mixing
 
@@ -30,7 +30,7 @@ def test_each_entry_comes_with_the_first_of_what_it_takes() -> None:
     assert entries(Save(purse={"shards:Franks": 1})) == (STORE, CIVILISATIONS)
     assert entries(Save(purse={"region:Nordic": 1})) == (STORE, CIVILISATIONS)
     assert entries(Save(mixing=Mixing(civ="Goths", unlocked=("Franks",)))) == (YOUR_CIVS, STORE, CIVILISATIONS)
-    assert entries(Save(purse={"crowns": 1})) == ()  # the Crown Shop is not built
+    assert entries(Save(purse={"crowns": 1})) == (STORE, CROWNS)
 
 
 def test_an_entry_stays_when_the_purse_is_empty_again() -> None:

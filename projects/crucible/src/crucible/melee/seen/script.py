@@ -4,13 +4,21 @@ The file has the form of the bench's: magic, version and mark, then records of l
 line -1 closes its stage. So `bench/result.py` reads it, and a file that is cut short gives only whole stages.
 """
 
-from crucible.bench.measures import ATTRIBUTE, COUNT, RESOURCE
+from collections.abc import Iterator, Mapping
+from itertools import islice
+
+from crucible.battle import population_of
+from crucible.bench.measures import AGE, ATTRIBUTE, AVAILABLE, COUNT, RESOURCE, TECH_COST, TECH_OFF, TECH_TIME
 from crucible.bench.reading import MAGIC, VERSION
 from crucible.civs.load import Catalogue
+from crucible.civs.model import Effect
+from crucible.field import YOU
+from crucible.give.caps import capped
 from crucible.give.commands import commands
-from crucible.give.script import Start
+from crucible.give.model import Command, Lasting
+from crucible.give.script import Start, moves
 from crucible.give.script import line as give_line
-from crucible.melee.pool import Pool
+from crucible.melee.pool import Modifier, Pool
 from crucible.melee.seen.plan import (
     AFTER,
     ALL_GONE,
@@ -22,7 +30,9 @@ from crucible.melee.seen.plan import (
     LATER,
     MINUTE,
     PLAY,
+    Given,
     Plan,
+    effects_for,
 )
 
 GIVE_AT = 5  # seconds of the game
@@ -41,17 +51,22 @@ def _chunks(body: list[str]) -> list[list[str]]:
 
 # One short function for each kind of number, so that a match with thousands of them stays a small script.
 _READERS = {
-    ATTRIBUTE: ("seenAttribute", "xsGetObjectAttribute(p, number, attribute, damage)"),
-    RESOURCE: ("seenResource", "xsPlayerAttribute(p, number)"),
-    COUNT: ("seenCount", "xsGetObjectCount(p, number)"),
+    ATTRIBUTE: ("seenAttribute", "v = v + xsGetObjectAttribute(p, number, attribute, damage);"),
+    RESOURCE: ("seenResource", "v = v + xsPlayerAttribute(p, number);"),
+    COUNT: ("seenCount", "v = v + xsGetObjectCount(p, number);"),
+    TECH_COST: ("seenTechCost", "v = v + xsGetTechAttribute(p, number, cTechCost, attribute);"),
+    TECH_TIME: ("seenTechTime", "v = v + xsGetTechAttribute(p, number, cTechResearchTime, 0);"),
+    TECH_OFF: ("seenTechOff", "if (xsGetTechState(number, p) == cTechStateDisabled) { v = 1.0; }"),
+    AVAILABLE: ("seenAvailable", "if (xsIsObjectAvailable(number, p)) { v = 1.0; }"),
+    AGE: ("seenAge", "v = v + xsPlayerAttribute(p, cAttributeCurrentAge);"),
 }
 
 
-def _readers() -> list[str]:
+def _readers(used: set[str]) -> list[str]:
     text: list[str] = []
-    for name, call in _READERS.values():
+    for name, read in (each for kind, each in _READERS.items() if kind in used):
         given = "int line = 0, int stage = 0, int p = 1, int number = 0, int attribute = 0, int damage = -1"
-        text += [f"void {name}({given}) {{", "    float v = 0.0;", f"    v = v + {call};"]
+        text += [f"void {name}({given}) {{", "    float v = 0.0;", f"    {read}"]
         text += ["    xsWriteInt(line);", "    xsWriteInt(stage);", "    xsWriteFloat(v);", "}"]
     return text
 
@@ -64,7 +79,7 @@ def _numbers(found: Plan) -> list[str]:
         key = read.key
         rest = f"{read.player}, {key.number}, {key.attribute}, {key.damage_class or -1}"
         body.append(f"{name}({number}, stage, {rest});")
-    text = _readers()
+    text = _readers({each.key.kind for each in found.lines})
     parts = _chunks(body)
     for part, chunk in enumerate(parts):
         text += [f"void seenNumbersPart{part}(int stage = 0) {{", *(f"    {each}" for each in chunk), "}"]
@@ -106,6 +121,23 @@ def _play(found: Plan) -> list[str]:
     return [*text, *_close(), "}"]
 
 
+def _capped(
+    catalogue: Catalogue, modifiers: Mapping[str, Modifier], found: Plan
+) -> list[tuple[Given, tuple[Effect, ...], tuple[Effect, ...], list[Command]]]:
+    """Give each modifier of the match with its commands, cut as a battle cuts all that one player has."""
+    wanted = [(g, modifiers[g.id].effects * g.level) for g in found.given if not g.withheld]
+    written = [(g, each, effects_for(catalogue, found, g.player, each)) for g, each in wanted]
+    plain = [[c for effect in effects for c in commands(catalogue, effect)] for _, _, effects in written]
+    cut: dict[int, Iterator[Command]] = {}
+    for player in {g.player for g, _, _ in written}:
+        his = [c for (g, _, _), each in zip(written, plain, strict=True) if g.player == player for c in each]
+        cut[player] = iter(capped(his, player=player == YOU, population=population_of(player)))
+    return [
+        (g, each, effects, list(islice(cut[g.player], len(of))))
+        for (g, each, effects), of in zip(written, plain, strict=True)
+    ]
+
+
 def _gifts(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Start]) -> list[str]:
     """Give one function for each modifier and level, for any player, and the function that gives all of them.
 
@@ -115,26 +147,28 @@ def _gifts(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Star
     text: list[str] = []
     calls: list[str] = []
     made: set[str] = set()
+    how: set[str] = set()
     units = 0
-    for each in (g for g in found.given if not g.withheld):
-        effects = modifiers[each.id].effects * each.level
-        given = [command for effect in effects for command in commands(catalogue, effect)]
-        of_units = any(effect.do == "start_units" for effect in effects)
-        name = f"seenGive_{each.id}_{each.level}" + (f"_for{each.player}" if of_units else "")
+    for each, written, effects, given in _capped(catalogue, modifiers, found):
+        how |= {command.how for command in given if isinstance(command, Lasting)}
+        # What names a player, or what is written out for his civilization, is his alone.
+        his = any(effect.do == "start_units" for effect in effects) or effects != written
+        his = his or given != [command for effect in effects for command in commands(catalogue, effect)]
+        name = f"seenGive_{each.id}_{each.level}" + (f"_for{each.player}" if his else "")
         calls.append(f"    {name}({each.player});")
         if name in made:
             continue
         made.add(name)
         body: list[str] = []
         for command in given:
-            who = each.player if of_units else "p"
+            who = each.player if his else "p"
             body += give_line(command, who, starts[each.player], units)
             units += getattr(command, "count", 0)
         parts = _chunks(body)
         for part, chunk in enumerate(parts):
             text += [f"void {name}Part{part}(int p = 1) {{", *(f"    {one}" for one in chunk), "}"]
         text += [f"void {name}(int p = 1) {{", *(f"    {name}Part{part}(p);" for part in range(len(parts))), "}"]
-    return [*text, "void seenGive() {", *calls, "}"]
+    return [*moves(how), *text, "void seenGive() {", *calls, "}"]
 
 
 def _difficulty(found: Plan) -> list[str]:
@@ -143,15 +177,17 @@ def _difficulty(found: Plan) -> list[str]:
     return [*text, "    xsWriteInt(stage);", "    xsWriteFloat(v);", *_close(), "}"]
 
 
-def _steps() -> list[tuple[int, list[str]]]:
+def _steps(kind: str) -> list[tuple[int, list[str]]]:
     steps = [
         (GIVE_AT, [f"seenDifficulty({BEFORE});", f"seenNumbers({BEFORE});", "seenGive();", f"seenNumbers({AT_ONCE});"]),
         (GIVE_AT + 1, [f"seenNumbers({AFTER});", 'xsChatData("Seen: the modifiers are read.");']),
     ]
+    done = 'xsChatData("Seen: done. You can leave the match.");'
+    if kind == "boons":
+        return [*steps, (GIVE_AT + 3, [done])]
     for minute in range(1, END + 1):
         said = [f'xsChatData("Seen: minute {minute} of {END}.");'] if minute % 5 == 0 else []
         steps.append((minute * 60, [f"seenPlay({MINUTE + minute});", *said]))
-    done = 'xsChatData("Seen: done. You can leave the match.");'
     ends = [(KINGS_FALL_AT, KINGS_GONE), (FIRST_FALLS_AT, FIRST_GONE), (ALL_FALL_AT, ALL_GONE)]
     steps += [(second + _READ_AFTER, [f"seenPlay({stage});"]) for second, stage in ends]
     steps.append((ALL_FALL_AT + _READ_AFTER + _AGAIN_AFTER, [f"seenPlay({LATER});"]))
@@ -172,7 +208,7 @@ def script(catalogue: Catalogue, pool: Pool, found: Plan, starts: dict[int, Star
     text += ["    if (seenStep == 0) {", "        xsCreateFile(false);", f"        xsWriteInt({MAGIC});"]
     text += [f"        xsWriteInt({VERSION});", f"        xsWriteInt({found.mark});", "        xsCloseFile();"]
     text += ["        seenStep = 1;", "    }"]
-    for place, (second, body) in enumerate(_steps(), start=1):
+    for place, (second, body) in enumerate(_steps(found.kind), start=1):
         text += [f"    if ((seenStep == {place}) && (now >= {second})) {{"]
         text += [f"        {each}" for each in body]
         text += [f"        seenStep = {place + 1};", "    }"]

@@ -72,7 +72,8 @@ Read from the original with the SHA-256 `0397fb705e9bc08a20e7f69330ecfc96f532b5e
 
 ### Differences from the original
 
-- **On Hard the Danaans and the Achaeans go for food farther away** (#4353). They may not farm. After two minutes without new food, three villagers go to food that their people have seen, and while they have seen none, one walks around the town to look. Easy and Moderate are as they were.
+- **On Hard the Danaans and the Achaeans go for food farther away** (#4353). They may not farm. After two minutes without new food, three villagers go to food that their people have seen, and while they have seen none, one walks around the town to look, two when four or more stand idle. A place is given up after 40 seconds at the most, or once they stand. Beside food more than 10 tiles from anywhere to bring it, a Granary or Storage Pit is built. Easy and Moderate never do (the owner: "Yes, on Hard only"). Seen in the game on 2026-12-31 on Hard, to 6:26: a scout left at 2:05, bushes were found at 4:23, and by 5:28 seven gathered and a Granary stood.
+- **On Hard the Danaans reach the Tool Age** (#4353, the owner, 2026-12-31: "Yes, on Hard only"). They pay for it once their villagers and soldiers are there, then learn the Battle Axe, build an Archery Range and train up to 7 Bowmen. A Bowman is trained only while all Clubmen stand, so no attack loses one. Easy and Moderate are as they were.
 
 ## 4. Intended behaviour
 
@@ -95,6 +96,7 @@ Status: proposed
 - **Does** (assumed): General opponent of the Stone Age, small and slow. The wall at (58, 89) to (65, 98) is its border.
 - **Does** (described, Full guide and Campaign guide): Offers almost no resistance to an early attack.
 - **You** (shown): You may have to remove them first to get room for a town.
+- **Does** (assumed): On Hard, reaches the Tool Age, and its attacks get those who shoot.
 - **Settings** (assumed): first attack minute 16; size 2 to 6; target your nearest building; never far beyond its wall before that.
 
 ### Achaeans (4), brown (here purple), Greek

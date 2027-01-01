@@ -68,6 +68,12 @@
       "perfect": [
         {"do": "times", "stat": "speed", "on": ["@siege_workshop_units", "@siege_ships", "Hussite Wagon", "Elite Hussite Wagon", "Organ Gun", "Elite Organ Gun"], "value": 2}
       ]
+     }},
+    {"id": "nomads", "slot": "technology", "technology": "Nomads", "age": "castle",
+     "versions": {
+      "normal": [
+        {"do": "as_game", "stat": "nomads"}
+      ]
      }}
   ]
 }

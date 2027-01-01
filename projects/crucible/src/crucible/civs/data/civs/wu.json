@@ -55,13 +55,16 @@
     {"id": "free_ship_upgrades", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock"], "value": 0},
+        {"do": "techs_time", "technologies": ["Careening", "Dry Dock"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock", "Shipwright"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock", "Shipwright"], "value": 0},
+        {"do": "techs_time", "technologies": ["Careening", "Dry Dock"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock", "Shipwright", "@dock_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Careening", "Dry Dock", "Shipwright", "@dock_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["Careening", "Dry Dock"], "value": 0}
       ]
      }},
     {"id": "quick_houses", "slot": "team",

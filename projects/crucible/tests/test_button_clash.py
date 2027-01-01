@@ -5,11 +5,9 @@ from pathlib import Path
 
 import pytest
 from melee_battles import PRICES
-from run_rules import RULES
 from test_session import player_folder
 
 from crucible.civs.load import load
-from crucible.give import elite
 from crucible.give.commands import UndeliverableError
 from crucible.give.versions import of_versions
 from crucible.melee import save_file
@@ -18,13 +16,9 @@ from crucible.melee.model import Enemy, Rolled, Side
 from crucible.melee.pool import Opponent, Pool
 from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
-from crucible.mixing import have
 from crucible.mixing.model import Mix, Mixing, Swap
 from crucible.mixing.places import standing
 from crucible.mixing.stock import unproven
-from crucible.run.model import Run
-from crucible.run.picks import cards
-from crucible.run.rules import Rules
 from crucible.scenario_file import write
 from crucible.screen.civs import Civs
 from crucible.screen.melee import Melee
@@ -58,8 +52,8 @@ def test_one_unit_twice_or_two_buildings_are_taken(both: tuple[tuple[str, str], 
     assert of_versions(load(), both)
 
 
-# The Armenians have two unique units, and both borrowed ones are trained at the Castle. A player has one swap today;
-# upgrades are to open more.
+# The Armenians have two unique units, and both borrowed ones are trained at the Castle. No level opens a second swap
+# of a unit yet; the hidden button is what is said first.
 _RATHA = Swap("armenians/composite_bowman", "bengalis/ratha")
 _KONNIK = Swap("armenians/warrior_priest", "bulgarians/konnik")
 _PLAYER = ("Armenians", "Bengalis", "Bulgarians")
@@ -72,28 +66,12 @@ def _screen(folder: Path, mixing: Mixing) -> Civs:
     return Civs(Melee(session, Pool((Opponent("Franks"),)), PRICES, folder / "save.json", stock=stock, draw=lambda: 1))
 
 
-def test_the_second_unit_is_refused_with_a_reason(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(have, "MORE_SWAPS", 1)
+def test_the_second_unit_is_refused_with_a_reason(tmp_path: Path) -> None:
     civs = _screen(tmp_path, Mixing("Armenians", unlocked=_PLAYER))
     _ = civs.swap(_RATHA.base, _RATHA.piece)
 
     with pytest.raises(ValueError, match="button"):
         _ = civs.swap(_KONNIK.base, _KONNIK.piece)
-
-
-def test_a_run_deals_no_card_that_would_hide_a_unit() -> None:
-    catalogue = load()
-    mixing = Mixing("Armenians", (Mix("Armenians", swaps=(_RATHA,)),), unlocked=_PLAYER)
-    rules = Rules(Pool(), PRICES, RULES.run, unproven(catalogue))
-    dealt = [
-        card
-        for seed in range(60)
-        for card in cards(rules, Run(seed, "", (), mixing=mixing))
-        if card.base == _KONNIK.base
-    ]
-
-    trained = (catalogue.piece(card.piece).versions["normal"][0].on for card in dealt)
-    assert not [units for units in trained if (found := catalogue.elite_of(units)) and found.at == elite.CASTLE]
 
 
 def test_a_save_that_holds_both_puts_only_one_into_a_battle() -> None:

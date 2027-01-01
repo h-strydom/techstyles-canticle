@@ -13,6 +13,7 @@ from crucible.bench.measures import (
     LAST_STAGE,
     TECH_COST,
     TECH_TIME,
+    UNJUDGED,
     WATCH_STAGE,
     Key,
     Measure,
@@ -104,7 +105,8 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
     wrong: list[str] = []
     missing: list[str] = []
     twist = subject.twisted
-    for key in dict.fromkeys(each.key for each in found):
+    unjudged = {each.key for each in found if each.op == UNJUDGED}
+    for key in dict.fromkeys(each.key for each in found if each.key not in unjudged):
         for stage in _stages(key):
             control, got = match.value(subject.control, key, stage), match.value(subject.player, key, stage)
             if fault := match.age_fault(subject, stage):
@@ -135,7 +137,7 @@ def _compare(match: _Match, subject: Subject, found: list[Measure]) -> tuple[lis
 
 def _shows(match: _Match, subject: Subject, effect: list[Measure]) -> bool:
     """Say whether some reading would differ without this effect."""
-    for each in effect:
+    for each in (each for each in effect if each.op != UNJUDGED):
         for stage in _stages(each.key):
             control = match.value(subject.control, each.key, stage)
             if stage == 0 or control is None or match.absent(each.key, control):

@@ -1,15 +1,4 @@
 {
- "burmese/free_lumber": {
-  "improved": {
-   "date": "2026-12-29",
-   "delivered": "1b441169b5559ff8",
-   "effects": "bb65392da13ba5a8",
-   "game": "101.103.57257",
-   "match": "bench-131350212 burmese/free_lumber improved",
-   "results": "projects/crucible/proofs/bench-131350212.json",
-   "targets": "55f930338b814dd5"
-  }
- },
  "burmese/howdah": {
   "perfect": {
    "date": "2026-12-29",

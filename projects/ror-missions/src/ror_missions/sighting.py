@@ -27,7 +27,7 @@ def remember(rules: Rules, person: int, searches: list[str]) -> list[str]:
 
 def heading(rules: Rules) -> None:
     """Send a wave that sees nobody to where he last saw one. It stands in front of the search for targets."""
-    rules.rule(["goal gl-left 1"], ["set-goal gl-gave-up 0"])
+    rules.rule(["goal gl-left 2"], ["set-goal gl-gave-up 0"])  # Behind wave.per, where no 1 is left.
     due = ["timer-triggered 2", "goal gl-order 1"]
     rules.rule([*due, "goal gl-gave-up 0"], ["up-copy-point gl-goal-x gl-seen-x"])
     rules.rule([*due, "goal gl-gave-up 1"], ["up-copy-point gl-goal-x gl-home-x"])

@@ -77,7 +77,8 @@ Read from the original with the SHA-256 `417f9865ea0f37800c207e3c0a67cd2599c836a
 
 ### Differences from the original
 
-- **A kind of building that was gone once stays counted, and six of six wins** (the owner, 2026-12-30: "the building count doesn't work, you end up needing to defeat them"). In the original all six must be gone at the same time. The Fujiwara build theirs again, so the counter fell back and only conquest won. Not seen in the game.
+- **A kind of building that was gone once stays counted, and six of six wins** (the owner, 2026-12-30: "the building count doesn't work, you end up needing to defeat them"). In the original all six must be gone at the same time. The Fujiwara build theirs again, so only conquest won. Seen to work in the game with 1130.
+- **Each of the six kinds has its own objective with a counter** (ticket 4386; the owner, 2026-12-31: "Docks, market goverment centre don't count, but the victory condition does work now."). One counter over the six kinds did not move when one of the three Docks fell, and named nothing. A line above them says that no other building counts, so Market and Government Center have no line. Not seen in the game.
 - **On Hard the Fujiwara pause 180 seconds between waves, 15 more than before.** Since every wave has soldiers who shoot, they train Chariot Archers for it, and their 40 villagers on Hard, the most that they get, do not bring the price of a wave in 165 seconds. Moderate and Easy keep their pauses. Not seen in the game.
 
 ## 4. Intended behaviour
@@ -98,7 +99,7 @@ Status: proposed
 
 ## 5. Open doubts and known faults
 
-- To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player only hears "destroy the revolt", so our objective counts the six kinds that are gone and names them.
+- To win, six kinds of buildings must all be gone: Town Center, Barracks, Archery Range, Stable, Siege Workshop and Dock. The player of the original only hears "destroy the revolt", so our objectives name the six kinds and count what of each is gone. The counter of the Docks goes from 0 to 3, the others from 0 to 1.
 - It can build most of these again as long as a villager lives.
 - The standard rules of the file let an opponent win by a Wonder too, and the table in the [README](../README.md#wonders) lists the Fujiwara for that. The owner says that they never try it. So their AI builds none.
 - His answer can also mean that he won before they began one. No guide tells of a Wonder here either, so we keep it.

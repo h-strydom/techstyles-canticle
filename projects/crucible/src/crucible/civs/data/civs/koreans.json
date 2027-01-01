@@ -55,13 +55,16 @@
     {"id": "free_armour_and_towers", "slot": "bonus",
      "versions": {
       "normal": [
-        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@archer_armor_upgrades", "@tower_upgrades"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades", "@infantry_armor_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades", "@infantry_armor_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@archer_armor_upgrades", "@tower_upgrades"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades", "@infantry_armor_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0}
+        {"do": "techs_cost", "technologies": ["@archer_armor_upgrades", "@tower_upgrades", "@infantry_armor_upgrades", "@cavalry_blacksmith_upgrades"], "value": 0},
+        {"do": "techs_time", "technologies": ["@archer_armor_upgrades", "@tower_upgrades"], "value": 0}
       ]
      }},
     {"id": "villager_sight", "slot": "team",

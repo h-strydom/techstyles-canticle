@@ -4,6 +4,7 @@ import random
 
 from crucible.maps.archetypes import ARCHETYPES
 from crucible.maps.dials import rolled as rolled_dials
+from crucible.maps.fitted import fitted
 from crucible.maps.make import Spec
 from crucible.melee.model import Rolled, Side
 
@@ -19,4 +20,7 @@ def spec(found: Rolled) -> Spec:
     """Say which map this battle is played on."""
     rng = random.Random(f"{found.seed}:map")
     archetype = rng.choice(list(ARCHETYPES))
-    return Spec(found.seed, archetype, _teams(found), rolled_dials(ARCHETYPES[archetype].dials, rng))
+    dials = rolled_dials(ARCHETYPES[archetype].dials, rng)
+    dials |= {name: value for name, value in found.dials if name in dials}
+    teams = _teams(found)
+    return Spec(found.seed, archetype, teams, fitted(archetype, dials, teams))

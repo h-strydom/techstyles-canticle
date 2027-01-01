@@ -1,6 +1,6 @@
 # 0033: How a civilization loses a piece, and what the bench cannot settle
 
-Status: accepted
+Status: superseded by 0066
 Date: 2026-12-29
 
 ## Context

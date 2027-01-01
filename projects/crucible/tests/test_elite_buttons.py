@@ -4,11 +4,12 @@ The game was seen to show no button for one that stands where another one is, da
 """
 
 import re
+from typing import cast
 
 import pytest
 
 from crucible.civs.load import load
-from crucible.give import elite
+from crucible.give.buttons import clash
 from crucible.give.commands import UndeliverableError, commands
 from crucible.give.script import script
 from crucible.give.take import effects_of
@@ -52,23 +53,37 @@ def test_the_unit_and_its_elite_form_go_to_a_free_button_at_their_castle_place(
     assert {entry for _, entry in moved.values()} == {0}  # the Castle is the first place of each of them
 
 
-# The game was seen to train neither for another civilization. A player must not be able to pay for them.
-@pytest.mark.parametrize("key", ["goths/huskarl", "huns/tarkan"])
-def test_a_unit_that_the_game_was_seen_not_to_train_is_not_given(key: str) -> None:
-    with pytest.raises(UndeliverableError):
-        _ = _said(key)
-
-
-# The data holds a research that every scenario does, and that writes "nowhere" into the place where each of them
-# is trained, for every civilization but their own.
-@pytest.mark.parametrize("way", elite.TRIED)
+# The data holds a research that every scenario does, and that writes "nowhere" into the place where each of them is
+# trained, for every civilization but their own. Writing the Castle back into that place was seen to work (bench).
 @pytest.mark.parametrize(("key", "forms"), [("goths/huskarl", (41, 555)), ("huns/tarkan", (755, 757))])
-def test_each_way_tried_for_them_writes_the_castle_into_the_place_of_both_forms(
-    way: str, key: str, forms: tuple[int, int]
+def test_the_units_that_the_data_takes_from_the_castle_get_it_back_as_their_first_place(
+    key: str, forms: tuple[int, int]
 ) -> None:
-    said = _said(key, way)
+    said = _said(key)
 
-    assert all(re.search(rf"cSetAttribute, {unit}, cTrainLocation, 82\.0+, 1(, \d)?\);", said) for unit in forms)
+    for unit in forms:  # the first place is chosen, then written
+        chosen = rf"cSetAttribute, {unit}, cTrainLocationsEntryMod, 0\.0+, 1\);\s*"
+        written = rf"xsEffectAmount\(cSetAttribute, {unit}, cTrainLocation, 82\.0+, 1\);\s*"
+        button = rf"xsEffectAmount\(cSetAttribute, {unit}, cTrainButton, 9\.0+, 1\);"
+        assert re.search(chosen + written + button, said)
+
+
+# The Goths and the Huns have a second kind of each for the Barracks and the Stable, which their own technology brings.
+@pytest.mark.parametrize(("key", "castle", "other"), [("goths/huskarl", 41, 759), ("huns/tarkan", 755, 886)])
+def test_a_borrower_gets_the_castle_kind_alone(key: str, castle: int, other: int) -> None:
+    enabled = {
+        int(found) for found in cast("list[str]", re.findall(r"cEnableObject, (\d+), cAttributeEnable", _said(key)))
+    }
+
+    assert enabled == {castle}
+    assert other not in enabled
+
+
+def test_the_two_share_the_one_free_button_of_the_castle_with_every_borrowed_unit() -> None:
+    catalogue = load()
+    brought = [e for key in ("goths/huskarl", "huns/tarkan") for e in effects_of(catalogue.piece(key), "normal")]
+
+    assert clash(catalogue, brought)
 
 
 def test_the_research_of_the_elite_form_is_opened_whatever_it_requires() -> None:

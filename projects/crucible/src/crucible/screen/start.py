@@ -3,10 +3,12 @@
 from dataclasses import replace
 from pathlib import Path
 
-from crucible import packed_proofs
 from crucible.civs import load as civs
-from crucible.melee import pool, prices
+from crucible.melee import items, pool, prices
 from crucible.mixing.stock import stock, unproven
+from crucible.results import results_folder as found_from
+from crucible.run import prices as run_prices
+from crucible.run.rules import Rules, missing
 from crucible.saves.shelf import Shelf
 from crucible.screen.board import Cards
 from crucible.screen.desk import Desk
@@ -16,14 +18,8 @@ from crucible.session import Session
 
 
 def results_folder() -> Path:
-    """Return the top folder of the repository, where the result files of the proofs are.
-
-    The packed program has none. It gets the list that its packing wrote, and without one a folder with no result.
-    """
-    here = Path(__file__)
-    if (listed := here.parents[1] / packed_proofs.FILE_NAME).is_file():
-        return listed
-    return next((each for each in here.parents if (each / "research").is_dir()), here.parent)
+    """Return where the result files of the proofs are, as seen from this file."""
+    return found_from(Path(__file__))
 
 
 def desk(profile: Path | None, folder: Path, sample: Path | None = None) -> Desk:
@@ -37,8 +33,17 @@ def desk(profile: Path | None, folder: Path, sample: Path | None = None) -> Desk
     mixed = unproven(civs.load()) if sample else stock(civs.load(), results_folder())
     priced = prices.load()
 
+    catalogue = items.load()
+    # Made-up data offers the whole list, so that the screens can be looked at.
+    shelf = items.all_of(catalogue) if sample else items.offered(catalogue, results_folder())
+
+    rules = Rules(offered, priced, run_prices.load(), mixed, items=shelf)
+    runs = not offered.test and not missing(rules)  # without a theme that is whole nothing speaks of runs
+
     def table(path: Path) -> Melee:  # each with a wait of its own for the game
-        return Melee(Session(profile), offered, priced, path, sample=sample is not None, stock=mixed)
+        return Melee(
+            Session(profile), offered, priced, path, sample=sample is not None, stock=mixed, items=shelf, runs=runs
+        )
 
     rows = Rows(Cards(offered, priced), mixed)
-    return Desk(Shelf(folder, sample=sample is not None), table, rows, sample=sample is not None)
+    return Desk(Shelf(folder, sample=sample is not None), table, rows, sample=sample is not None, rules=rules)

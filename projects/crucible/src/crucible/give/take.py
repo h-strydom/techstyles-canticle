@@ -14,10 +14,10 @@ _ADDS = ("add", "give")
 _MULTIPLIES = ("times", "faster", "player_times", "techs_cost", "techs_time")
 
 
-def _opposite(effect: Effect) -> Effect:
+def _opposite(effect: Effect, *, team_bonus: bool) -> Effect:
     if effect.do == "train":
         return replace(effect, do="forbid")
-    if effect.team:
+    if effect.team and not team_bonus:
         raise UndeliverableError("the allies have it too, and taking it from them is not built")
     if effect.do in _ADDS and effect.value is not None:
         return replace(effect, value=-effect.value)
@@ -34,11 +34,11 @@ def removal(piece: Piece) -> tuple[Effect, ...]:
     Raises:
         UndeliverableError: nothing takes it away yet.
     """
-    if piece.slot == "team":
-        raise UndeliverableError("a team bonus stays with its civilization")
     if piece.slot == "technology":
         return (Effect("forbid_research", technologies=(piece.technology,)),)
-    return tuple(_opposite(each) for each in piece.versions["normal"])
+    team_bonus = piece.slot == "team"  # its allies lose it with its civilization (decision 0066)
+    found = tuple(_opposite(each, team_bonus=team_bonus) for each in piece.versions["normal"])
+    return tuple(replace(each, team=True) for each in found) if team_bonus else found
 
 
 def _from_its_age(piece: Piece, effect: Effect) -> Effect:

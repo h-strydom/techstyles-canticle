@@ -24,29 +24,35 @@
      "versions": {
       "normal": [
         {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line"], "value": 1},
-        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0},
+        {"do": "techs_time", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
       ],
       "improved": [
         {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line"], "value": 2},
-        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0},
+        {"do": "techs_time", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
       ],
       "perfect": [
         {"do": "add", "stat": "armor", "class": "pierce", "on": ["@scout_line"], "value": 2},
         {"do": "techs_cost", "technologies": ["Light Cavalry", "Hussar"], "value": 0},
-        {"do": "techs_cost", "technologies": ["Husbandry"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Husbandry"], "value": 0},
+        {"do": "techs_time", "technologies": ["Light Cavalry", "Hussar"], "value": 0}
       ]
      }},
     {"id": "cheap_gunpowder_research", "slot": "bonus",
      "versions": {
       "normal": [
         {"do": "techs_cost", "technologies": ["Chemistry"], "value": 0},
-        {"do": "techs_cost", "technologies": ["Bombard Tower", "Elite Cannon Galleon"], "value": 0.5}
+        {"do": "techs_cost", "technologies": ["Bombard Tower", "Elite Cannon Galleon"], "value": 0.5},
+        {"do": "techs_time", "technologies": ["Chemistry"], "value": 0}
       ],
       "improved": [
-        {"do": "techs_cost", "technologies": ["Chemistry", "Bombard Tower", "Elite Cannon Galleon"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Chemistry", "Bombard Tower", "Elite Cannon Galleon"], "value": 0},
+        {"do": "techs_time", "technologies": ["Chemistry"], "value": 0}
       ],
       "perfect": [
-        {"do": "techs_cost", "technologies": ["Chemistry", "Bombard Tower", "Elite Cannon Galleon", "Elite Janissary"], "value": 0}
+        {"do": "techs_cost", "technologies": ["Chemistry", "Bombard Tower", "Elite Cannon Galleon", "Elite Janissary"], "value": 0},
+        {"do": "techs_time", "technologies": ["Chemistry"], "value": 0}
       ]
      }},
     {"id": "tough_gunpowder", "slot": "bonus",

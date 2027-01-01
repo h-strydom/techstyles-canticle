@@ -9,16 +9,5 @@
    "results": "projects/crucible/proofs/bench-131350212.json",
    "targets": "ebad3146d231d9fb"
   }
- },
- "romans/comitatenses": {
-  "improved": {
-   "date": "2026-12-29",
-   "delivered": "35b2417c25721356",
-   "effects": "20759bb7ea9fb130",
-   "game": "101.103.57257",
-   "match": "bench-131350212 romans/comitatenses improved",
-   "results": "projects/crucible/proofs/bench-131350212.json",
-   "targets": "a484b0d893403753"
-  }
  }
 }

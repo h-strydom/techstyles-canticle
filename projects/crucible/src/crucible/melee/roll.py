@@ -90,7 +90,7 @@ def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
         for each in pool.modifiers
         if each.kind is Kind.GLOBAL and not each.plan and all(each.id in c.seen for c in computers)
     ]
-    boons = [each for each in pool.modifiers if each.kind is Kind.BOON]
+    boons = [each for each in pool.modifiers if each.kind is Kind.BOON and not each.wild]
     return Rolled(
         number=setup.number,
         seed=setup.seed,

@@ -4,7 +4,10 @@ from collections.abc import Iterable
 
 from crucible.civs.load import Catalogue
 from crucible.civs.model import Effect
-from crucible.give.commands import ON_THE_MAP, UndeliverableError, commands
+from crucible.give.commands import ELSEWHERE, UndeliverableError, commands
+from crucible.give.later import concrete
+
+_ANY = "Britons"  # What is written in for your Castle unit differs, but not whether it can be given.
 
 
 def why_not(catalogue: Catalogue, effects: Iterable[Effect]) -> str:
@@ -13,8 +16,8 @@ def why_not(catalogue: Catalogue, effects: Iterable[Effect]) -> str:
     if not listed:
         return "it has no effect"
     try:
-        for effect in listed:
-            if not commands(catalogue, effect) and effect.do not in ON_THE_MAP:
+        for effect in concrete(catalogue, listed, _ANY, (), 0):
+            if not commands(catalogue, effect) and effect.do not in ELSEWHERE:
                 return f"{effect.do} reaches nothing"
     except (UndeliverableError, KeyError) as problem:
         return str(problem)

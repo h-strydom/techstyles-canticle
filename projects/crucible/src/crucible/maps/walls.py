@@ -3,6 +3,7 @@
 import math
 import random
 from dataclasses import dataclass
+from functools import cache
 
 from crucible.field import Kind
 from crucible.maps.canvas import Canvas
@@ -16,6 +17,7 @@ INSIDE = 2  # and inside it
 
 KINDS = {
     "palisade": (Kind.PALISADE, Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y),
+    "fortified": (Kind.FORTIFIED_PALISADE, Kind.PALISADE_GATE_X, Kind.PALISADE_GATE_Y),
     "stone": (Kind.WALL, Kind.GATE_X, Kind.GATE_Y),
 }
 
@@ -48,17 +50,23 @@ class Shape:
 
 def _area(x: int, y: int, shape: Shape, quarters: int, grown: int = 0) -> set[Tile]:
     """Return the tiles inside a ring around a Town Center."""
+    return {(x + dx, y + dy) for dx, dy in _inside(shape, quarters % 4, grown)}
+
+
+@cache
+def _inside(shape: Shape, quarters: int, grown: int) -> frozenset[Tile]:
+    """Return the same as steps from the Town Center. It is the same for all players, so it is worked out once."""
     span = range(-max(shape.sides) - grown - 4, max(shape.sides) + grown + 4)
     found: set[Tile] = set()
     for dx in span:
         for dy in span:
             # From the middle of the tile, turned back into the frame of the form.
             u, v = dx + 0.5, dy + 0.5
-            for _ in range(quarters % 4):
+            for _ in range(quarters):
                 u, v = v, -u
             if shape.holds(u, v, grown):
-                found.add((x + dx, y + dy))
-    return found
+                found.add((dx, dy))
+    return frozenset(found)
 
 
 def ring(x: int, y: int, shape: Shape, quarters: int) -> set[Tile]:
