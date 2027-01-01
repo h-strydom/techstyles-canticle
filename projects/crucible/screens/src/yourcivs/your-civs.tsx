@@ -1,6 +1,6 @@
 /* Your Civs: the civilisations that you own, each changed in place. A civilisation's pieces: its uniques as tiles,
    then its bonuses and team bonus. A click on one opens it, to swap or improve. */
-import { Button, Choice, Dialog } from "interface";
+import { Badge, Button, Choice, Dialog } from "interface";
 import { type ReactNode, useCallback, useState } from "react";
 import type { Door } from "../door.ts";
 import { civArt, techArt } from "../melee/art.ts";
@@ -30,15 +30,11 @@ function From({ place }: { place: Place }): ReactNode {
 }
 
 /* The mark of a place that can be swapped, or the word that it cannot be yet. */
-function SwapMark({ place }: { place: Place }): ReactNode {
+function SwapMark({ place, corner = false }: { place: Place; corner?: boolean }): ReactNode {
   if (place.shut) {
     return <span className="yc-shut">{SHUT}</span>;
   }
-  return place.fixed ? null : (
-    <span className="yc-badge" aria-hidden="true">
-      &#8644;
-    </span>
-  );
+  return place.fixed ? null : <Badge sign="swap" {...(corner ? { corner: "top" } : {})} />;
 }
 
 /* A place beside the own ones that nothing stands in yet has no cost to show. */
@@ -61,7 +57,7 @@ function Tile({ place, onOpen }: { place: Place; onOpen: () => void }): ReactNod
           <Emblem name={place.name || place.label} art={techArt(place.picture)} />
         </span>
         <span className="yc-tile-name">{place.name || place.text}</span>
-        {place.shut ? null : <SwapMark place={place} />}
+        {place.shut ? null : <SwapMark place={place} corner />}
       </Choice>
       <Pips tiers={place.tiers} level={place.level} />
       {place.shut || empty(place) ? null : <Cost cost={place.cost} />}

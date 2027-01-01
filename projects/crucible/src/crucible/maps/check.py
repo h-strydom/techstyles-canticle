@@ -6,19 +6,19 @@ It reads only the finished map, and takes nothing for granted about how the map 
 import math
 from collections import Counter
 from collections.abc import Iterator, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import replace
 
-from crucible.field import BLOCKS, DECORATION, GATES, WALLS, Field, Kind, Thing
+from crucible.field import BLOCKS, DECORATION, FISH, GATES, WALLS, Field, Kind, Thing
 from crucible.maps.check_ways import around, walking_problems
 from crucible.maps.measure import NEAR, Found, near
 from crucible.maps.shapes import Tile
-from crucible.maps.start import FOOD_OF
+from crucible.maps.start import FOOD_OF, Needs
 from crucible.maps.walk import reachable
 
 FEWEST_PLAYERS = 2
 FAR_APART = 55  # tiles between any two Town Centers
 ROOM_WITHIN, ROOM = 12, 300  # free tiles that a player needs around the start
-TREES, GOLD, STONE, FOOD = 80, 8, 5, 1800  # what each player needs near the start
+TREES = 80  # what each player needs near the start, beside `Needs`
 SHEEP, VILLAGERS = 6, 3
 INSIDE_WALLS = 40  # trees that a walled player has without opening a gate
 UNFAIR_WAY = 8.0  # tiles that the way to the nearest of a kind may differ between two players
@@ -38,8 +38,8 @@ def _stacked(field: Field) -> Iterator[str]:
         if thing.kind in DECORATION:
             continue
         tiles = set(thing.tiles())
-        if tiles & water:
-            yield f"A {thing.kind.value} stands in water."
+        if bool(tiles & water) is not (thing.kind in FISH):
+            yield f"A {thing.kind.value} stands {'on land' if thing.kind in FISH else 'in water'}."
         if thing.kind in BLOCKS:
             # The pieces of a cliff are one rock, and reach into each other at its corners.
             if tiles & (taken - cliffs if thing.kind is Kind.CLIFF else taken):
@@ -64,15 +64,6 @@ def _steep(field: Field) -> bool:
         for a, b in ((x + 1, y), (x - 1, y + 1), (x, y + 1), (x + 1, y + 1))
         if 0 <= a < size and b < size
     )
-
-
-@dataclass(frozen=True)
-class Needs:
-    """What each player needs near the start. A map with levels asks for less where a level is low."""
-
-    gold: int = GOLD
-    stone: int = STONE
-    food: int = FOOD
 
 
 def _needs(player: int, found: Mapping[Kind, Found], room: int, *, woods: bool, needs: Needs) -> Iterator[str]:

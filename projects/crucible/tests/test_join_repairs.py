@@ -14,6 +14,7 @@ from test_wild_seen import FOUND
 from crucible.civs.load import load
 from crucible.civs.model import Effect
 from crucible.civs.official import ATTRIBUTES
+from crucible.feats.pay import standing
 from crucible.give.later import elites
 from crucible.give.model import Change, Command
 from crucible.melee import items, save_file
@@ -154,7 +155,7 @@ def test_a_feat_that_a_run_pays_is_told(tmp_path: Path) -> None:
 
     end = run.pretend("won")
 
-    assert table.kept().feats_paid.get("runner")
+    assert "runner" in {each.feat.id for each in standing(table.kept()) if each.due}
     assert any("Runner" in line for line in end.lines)
 
 

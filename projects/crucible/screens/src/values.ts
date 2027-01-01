@@ -14,6 +14,8 @@ export type Level = Checked<typeof isLevel>;
 
 const isMapRow = oneOf("resources", "map", "start");
 
+const isArrow = oneOf("", "up", "down");
+
 const isWins = record({
   count: count,
   of: count,
@@ -36,8 +38,9 @@ const isOwn = record({
 const isMapSign = record({
   art: text,
   words: text,
-  medal: count,
+  arrow: isArrow,
   row: isMapRow,
+  medal: count,
 });
 
 const isGoal = record({
@@ -90,6 +93,7 @@ export type Board = Checked<typeof isBoard>;
 const isEntry = record({
   id: text,
   new: flag,
+  waiting: count,
 });
 export type Entry = Checked<typeof isEntry>;
 
@@ -293,6 +297,7 @@ export const isHistory = record({
 export type History = Checked<typeof isHistory>;
 
 const isFeatCard = record({
+  id: text,
   name: text,
   art: text,
   text: text,
@@ -302,6 +307,7 @@ const isFeatCard = record({
   levels: count,
   sign: isRewardKind,
   pays: count,
+  due: flag,
 });
 export type FeatCard = Checked<typeof isFeatCard>;
 

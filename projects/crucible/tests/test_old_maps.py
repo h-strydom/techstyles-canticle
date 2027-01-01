@@ -6,15 +6,15 @@ import pytest
 
 from crucible.maps import make
 
-# Read on 2027-01-01, when the start, the lone trees and the walls of Black Forest changed by the player's word.
+# Read on 2027-01-01, when Relics, fish and far larger steps of the dials came by the player's word.
 OLD = [
-    (make.Spec(1), "bdda3a330da781db"),
+    (make.Spec(1), "ccfc99b7986f2197"),
     (
         make.Spec(5, "arabia", (1, 1, 2, 2), {"mines": "rich", "food": "hunting", "start": "stone", "ponds": "ponds"}),
-        "81c2fab797f814cd",
+        "a2a369209172ca71",
     ),
-    (make.Spec(4, "golden-pit", (1, 2, 3), {"middle": "wood"}), "1c1b3df16a0c9f77"),
-    (make.Spec(7, "black-forest", (1, 2), {"ways": "3", "prey": "bushes"}), "1728a10b1073cb18"),
+    (make.Spec(4, "golden-pit", (1, 2, 3), {"middle": "wood"}), "0bafc7c4f1612637"),
+    (make.Spec(7, "black-forest", (1, 2), {"ways": "3", "prey": "bushes"}), "cbb99c91322912be"),
 ]
 
 

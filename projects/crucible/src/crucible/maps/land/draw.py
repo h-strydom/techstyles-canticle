@@ -9,7 +9,7 @@ from crucible.field import Field, Kind, Thing
 from crucible.maps import finish, groups, ponds, terrain, town, walls
 from crucible.maps.archetype import Archetype
 from crucible.maps.canvas import Canvas, NoPlaceError
-from crucible.maps.check import Needs, problems
+from crucible.maps.check import problems
 from crucible.maps.dials import Dials
 from crucible.maps.land import (
     amounts,
@@ -32,6 +32,7 @@ from crucible.maps.land.levels import levels
 from crucible.maps.land.turns import frame
 from crucible.maps.seats import EDGE, SIZES, Seat, seats
 from crucible.maps.shapes import turned
+from crucible.maps.start import Needs
 from crucible.sites import place
 from crucible.sites.pick import picked
 
@@ -111,7 +112,7 @@ def _exits(canvas: Canvas, seat: Seat, turn: float) -> None:
 def _starts(canvas: Canvas, archetype: Archetype, dials: Dials, given: tuple[int, int], *, has_woods: bool) -> None:
     walled = dials["start"] != "open"
     wanted = start.groups(
-        dials, pond=canvas.random.randint(16, 28), woods=has_woods, closed=archetype.closed, given=given
+        dials, pond=ponds.size(canvas.random, dials["ponds"]), woods=has_woods, closed=archetype.closed, given=given
     )
     reach = (terrain.WALLED_CLEARING if walled else terrain.CLEARING) - 4 if archetype.closed else start.REACH
     designs = groups.design(canvas, wanted, walled=walled, reach=reach)
@@ -157,12 +158,12 @@ def draw(rng: random.Random, archetype: Archetype, dials: Dials, teams: Sequence
     if feature.kind and any(share_problems(spots, teams, feature.zone)):
         raise NoPlaceError
     _starts(canvas, archetype, dials, given, has_woods=has_woods)
-    if dials["ponds"] == "ponds":
-        ponds.further_out(canvas, archetype)
+    ponds.further_out(canvas, archetype, dials["ponds"])
     if not archetype.closed:
         _open_land(canvas, archetype, dials, feature, has_woods=has_woods)
     holdings.put(canvas, dials)
     outskirts.relics(canvas, dials["relics"])
+    ponds.stock(canvas, dials["ponds"])
     share = amounts.HILLS * canvas.size**2 / HILL_TILES / len(canvas.seats)
     pockets.open_up(canvas, feature.zone)
     heights = finish.heights(canvas, replace(archetype, hills=0 if archetype.closed else max(1, round(share))))

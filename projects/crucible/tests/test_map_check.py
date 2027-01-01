@@ -85,6 +85,8 @@ def test_objects_on_each_other_in_water_or_outside_are_found() -> None:
     wet = bytearray(FIELD.ground)
     wet[int(town.y) * FIELD.size + int(town.x)] = 7
     assert _found(replace(FIELD, ground=bytes(wet)), "stands in water")
+    dry = Thing(Kind.SHORE_FISH, 3.5, 3.5)
+    assert _found(replace(FIELD, things=(*FIELD.things, dry)), "stands on land")
 
 
 def test_a_cliff_of_two_steps_is_found() -> None:

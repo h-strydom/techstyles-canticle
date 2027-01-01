@@ -68,6 +68,7 @@ export interface Door {
   wear: (id: string) => Promise<ItemsPage>;
   improveItem: (id: string, seen: string) => Promise<ItemsPage>;
   feats: () => Promise<FeatsPage>;
+  claim: (feat: string) => Promise<FeatsPage>;
   roll: () => Promise<Screen>;
   back: () => Promise<Screen>;
   difficulty: (at: number) => Promise<Screen>;
@@ -203,6 +204,7 @@ export function openDoor(): Door {
     wear: (id) => ask("wear", isItemsPage, id),
     improveItem: (id, seen) => ask("improve_item", isItemsPage, id, seen),
     feats: () => ask("feats", isFeatsPage),
+    claim: (feat) => ask("claim", isFeatsPage, feat),
     roll: () => ask("roll", isScreen),
     back: () => ask("back", isScreen),
     difficulty: (at) => ask("difficulty", isScreen, at),

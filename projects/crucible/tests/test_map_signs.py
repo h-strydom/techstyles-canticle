@@ -1,4 +1,4 @@
-"""The icons of the map card: one for each thing that rolled, its medal in place of words, the words for the hover."""
+"""The icons of the map card: one for each thing that rolled, an arrow where it is not as usual, words for the hover."""
 
 from pathlib import Path
 
@@ -17,51 +17,48 @@ from crucible.screen.values import MapSign
 ART = Path(__file__).parents[3] / "borrowed" / "game-art"
 
 
-def said(kind: str, **chosen: str) -> dict[str, tuple[str, int]]:
-    """Give the words of each sign of a map of this kind, with its picture and medal."""
-    return {each.words: (each.art, each.medal) for each in signs(ALL[kind].dials, chosen)}
+def said(kind: str, **chosen: str) -> dict[str, tuple[str, str]]:
+    """Give the words of each sign of a map of this kind, with its picture and arrow."""
+    return {each.words: (each.art, each.arrow) for each in signs(ALL[kind].dials, chosen)}
 
 
-def test_a_plain_arabia_has_the_five_resources_at_silver_and_nothing_else() -> None:
-    assert said("arabia-2") == {
-        f"Normal {name}": (art, 2)
-        for name, art in (
-            ("wood", "wood"),
-            ("food", "food"),
-            ("gold", "gold"),
-            ("stone", "stone"),
-            ("Relics", "relics"),
-        )
-    }
+def test_what_is_normal_is_not_mentioned() -> None:
+    assert said("arabia-2") == {}
 
 
-def test_low_normal_and_high_are_bronze_silver_and_gold() -> None:
+def test_low_points_down_and_high_points_up() -> None:
     found = signs(ALL["arabia-2"].dials, {"wood": "high", "gold": "low", "defence": "castle"})
-    assert {(each.words, each.medal) for each in found} >= {("High wood", 3), ("Low gold", 1)}
+    assert [(each.words, each.arrow) for each in found if each.row == "resources"] == [
+        ("High wood", "up"),
+        ("Low gold", "down"),
+    ]
     assert [each.words for each in found if each.row == "start"] == ["Fortified: a Castle"]
 
 
-def test_what_a_feature_holds_is_very_low_and_has_no_medal() -> None:
+def test_the_ponds_have_a_medal_for_their_fish() -> None:
+    found = [signs(ALL["arabia"].dials, {"ponds": each}) for each in ("ponds", "many", "booming")]
+    assert [[(each.arrow, each.medal) for each in one] for one in found] == [[("", 1)], [("", 2)], [("", 3)]]
+
+
+def test_what_a_feature_holds_is_very_low() -> None:
     found = said("pit", centre="gold")
-    assert found["Very low gold: most of it is in the pit"] == ("gold", 0)
-    assert found["Gold pit"] == ("gold-pile", 0)
-    assert found["Normal wood"] == ("wood", 2)
+    assert found["Very low gold: most of it is in the pit"] == ("gold", "down")
+    assert found["Gold pit"] == ("gold-pile", "")
 
 
 def test_closed_fortified_and_developed_show_only_where_they_rolled() -> None:
     found = said("arabia-2", start="fortified", developed="camps", ponds="ponds", sites="both")
-    assert found["Closed: fortified palisade walls"] == ("palisade", 2)
-    assert found["Developed: drop-off sites"] == ("drop-off", 1)
-    assert {"Ponds", "Monument that can be captured", "Ruins that give small buffs"} <= set(found)
+    assert found["Closed: fortified palisade walls"] == ("palisade", "")
+    assert found["Developed: drop-off sites"] == ("drop-off", "")
+    assert {"Ponds with a few small fish", "Monument that can be captured", "Ruins that give small buffs"} <= set(found)
     assert not any(each.startswith("Fortified") for each in found)
 
 
 def test_an_old_map_shows_only_what_its_dials_roll() -> None:
     assert said("golden-pit", mines="rich", middle="wood") == {
-        "Normal food": ("food", 2),
-        "High gold": ("gold", 3),
-        "High stone": ("stone", 3),
-        "Wood in the middle": ("wood", 0),
+        "High gold": ("gold", "up"),
+        "High stone": ("stone", "up"),
+        "Wood in the middle": ("wood", ""),
     }
 
 
@@ -70,9 +67,9 @@ def test_a_new_value_or_dial_appears_with_the_words_of_the_data() -> None:
     weather = Dial("weather", {"clear": "", "fog": "Fog"}, "clear")
     passages = Dial("passages", {"2": "Two passages"}, "2")
     found = signs((band, passages, weather), {"band": "marsh", "weather": "fog"})
-    assert [(each.words, each.row, each.medal) for each in found] == [
-        ("Marsh divide, two passages", "map", 0),
-        ("Fog", "map", 0),
+    assert [(each.words, each.row, each.arrow) for each in found] == [
+        ("Marsh divide, two passages", "map", ""),
+        ("Fog", "map", ""),
     ]
 
 
@@ -86,7 +83,7 @@ def test_every_value_of_every_map_has_a_picture_that_is_here() -> None:
     assert {each.art for each in every} <= {
         each.stem for folder in ("rolls", "signs") for each in ART.glob(f"{folder}/*.webp")
     }
-    assert len({each.words for each in signs(ALL["pit"].dials, {"sites": "both", "ponds": "ponds"})}) == 9
+    assert len({each.words for each in signs(ALL["pit"].dials, {"sites": "both", "ponds": "ponds"})}) == 5
 
 
 def test_the_board_carries_the_signs_of_its_map() -> None:
@@ -116,11 +113,7 @@ def test_a_map_with_levels_can_be_shown_on_the_table(monkeypatch: pytest.MonkeyP
 def test_the_signs_come_row_by_row_in_one_order_and_what_did_not_roll_takes_no_place() -> None:
     found = signs(ALL["pit"].dials, {"developed": "town", "start": "stone", "sites": "both", "ponds": "ponds"})
     assert [(each.row, each.art) for each in found] == [
-        ("resources", "wood"),
-        ("resources", "food"),
         ("resources", "gold"),
-        ("resources", "stone"),
-        ("resources", "relics"),
         ("map", "gold-pile"),
         ("map", "shore-fish"),
         ("map", "monument"),

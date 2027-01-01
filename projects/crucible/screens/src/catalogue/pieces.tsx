@@ -57,12 +57,11 @@ export const PIECES: Entry[] = [
   },
   {
     part: RollSign,
-    use: "Something that a map rolled. A medal says how much or how strong, and the words show on hover.",
+    use: "Something that a map rolled. An arrow says more or less than usual, and the words show on hover.",
     states: {
-      low: <RollSign words="Low gold" medal={1} art={ART.gold} />,
-      normal: <RollSign words="Normal gold" medal={2} art={ART.gold} />,
-      high: <RollSign words="High gold" medal={3} art={ART.gold} />,
-      "without a medal": <RollSign words="Ponds" medal={0} art={ART.gold} />,
+      low: <RollSign words="Low gold" arrow="down" art={ART.gold} />,
+      high: <RollSign words="High gold" arrow="up" art={ART.gold} />,
+      "with a medal": <RollSign words="Ponds with a lot of fish" arrow="" medal={2} art={ART.gold} />,
     },
   },
   {

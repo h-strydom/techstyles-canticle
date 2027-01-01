@@ -1,15 +1,5 @@
 @import "../tokens.css";
 
-.ready-mark {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--ready-mark);
-  height: var(--ready-mark);
-  line-height: var(--ready-mark);
-  color: var(--light);
-  background: var(--improved);
-}
 .owned-count {
   font-size: var(--text-large);
 }

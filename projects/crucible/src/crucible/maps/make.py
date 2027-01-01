@@ -12,7 +12,7 @@ from crucible.maps.canvas import Canvas, NoPlaceError
 from crucible.maps.check import problems
 from crucible.maps.dials import filled
 from crucible.maps.fitted import fitted
-from crucible.maps.land import draw
+from crucible.maps.land import draw, outskirts
 from crucible.maps.land.levels import feature_of
 from crucible.maps.rim import Rim
 from crucible.maps.seats import SIZES, seats
@@ -53,7 +53,7 @@ def _dials(spec: Spec) -> dict[str, str]:
     return dials
 
 
-def _towns(canvas: Canvas, archetype: Archetype, wall: str) -> None:
+def _towns(canvas: Canvas, archetype: Archetype, wall: str, mines: str) -> None:
     """Put every town down, with a ring of walls where `wall` names one and the map has no passages to close."""
     ring = walls.Shape.of(canvas.random)
     for seat in canvas.seats:
@@ -61,7 +61,7 @@ def _towns(canvas: Canvas, archetype: Archetype, wall: str) -> None:
         if wall != "open" and not archetype.closed:
             walls.build(canvas, seat, wall, ring)
     if archetype.closed:
-        _ = terrain.pockets(canvas)
+        _ = terrain.pockets(canvas, mines)
 
 
 def _woods(canvas: Canvas, archetype: Archetype, wall: str, *, woods: bool) -> None:
@@ -90,8 +90,8 @@ def attempt(spec: Spec, number: int) -> Field:
         canvas.rim = Rim.of(rng, size, canvas.seats)
     if archetype.closed:
         terrain.close(canvas, walled=False, ways=int(dials["ways"]))
-    _towns(canvas, archetype, dials["start"])
-    wanted = start.groups(dials, pond=rng.randint(16, 28), woods=spec.woods, closed=archetype.closed)
+    _towns(canvas, archetype, dials["start"], dials["mines"])
+    wanted = start.groups(dials, pond=ponds.size(rng, dials["ponds"]), woods=spec.woods, closed=archetype.closed)
     reach = terrain.CLEARING - 4 if archetype.closed else 28.0
     ringed = dials["start"] != "open" and not archetype.closed
     designs = groups.design(canvas, wanted, walled=ringed, reach=reach)
@@ -99,8 +99,7 @@ def attempt(spec: Spec, number: int) -> Field:
     for seat in canvas.seats:
         groups.stamp(canvas, seat, designs)
     terrain.middle(canvas, archetype, dials)
-    if dials["ponds"] == "ponds":
-        ponds.further_out(canvas, archetype)
+    ponds.further_out(canvas, archetype, dials["ponds"])
     _woods(canvas, archetype, dials["start"], woods=spec.woods)
     heights = finish.heights(canvas, archetype)
     soil = finish.ground(canvas)  # lone trees are not in the forest yet, and stand on open ground
@@ -108,6 +107,8 @@ def attempt(spec: Spec, number: int) -> Field:
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
     if spec.woods:
         finish.lone_trees(canvas)
+    outskirts.relics(canvas, "normal")
+    ponds.stock(canvas, dials["ponds"])
     finish.decorate(canvas, soil)
     return Field(canvas.size, tuple(canvas.things), soil, heights, spec.teams)
 
@@ -116,7 +117,8 @@ def _tried(spec: Spec, number: int) -> tuple[Field, list[str]]:
     """Draw one try and say what is wrong with it."""
     if spec.archetype not in LAND or len(spec.teams) not in SIZES:
         made = attempt(spec, number)
-        return made, problems(made, woods=spec.woods, closed=ALL[spec.archetype].closed)
+        needs = start.needs(_dials(spec))
+        return made, problems(made, woods=spec.woods, closed=ALL[spec.archetype].closed, needs=needs)
     rng = random.Random(f"{spec.seed}:{number}")
     drawn = draw.draw(rng, LAND[spec.archetype], _dials(spec), spec.teams, has_woods=spec.woods)
     return drawn.field, draw.wrong(drawn, has_woods=spec.woods)

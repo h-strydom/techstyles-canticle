@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Badge } from "./badge.tsx";
 import { Tip } from "./tip.tsx";
 import "./frame.css";
 
@@ -7,27 +8,6 @@ export type MenuEntry = { label: string; count?: { number: number; of: string };
   | { onOpen: () => void; current?: boolean; unavailable?: never }
   | { unavailable: string; onOpen?: never; current?: never }
 );
-
-/* Above this the number would not fit its room. */
-const MOST = 99;
-
-function Count({ number, of }: { number: number; of: string }): ReactNode {
-  return (
-    <span className="menu-count">
-      <span aria-hidden="true">{number > MOST ? `${MOST}+` : number}</span>
-      <span className="unseen">{`${number} ${of}`}</span>
-    </span>
-  );
-}
-
-function Fresh(): ReactNode {
-  return (
-    <span className="menu-count">
-      <span aria-hidden="true">!</span>
-      <span className="unseen">new</span>
-    </span>
-  );
-}
 
 function Entry({ label, count, fresh, onOpen, current, unavailable }: MenuEntry): ReactNode {
   const item = {
@@ -47,8 +27,8 @@ function Entry({ label, count, fresh, onOpen, current, unavailable }: MenuEntry)
             {label}
           </span>
           {/* The count sits on the corner, so the name keeps its room and its place. */}
-          {count === undefined ? null : <Count {...count} />}
-          {count === undefined && fresh === true ? <Fresh /> : null}
+          {count === undefined ? null : <Badge sign={count.number} corner="top" says={`${count.number} ${count.of}`} />}
+          {count === undefined && fresh === true ? <Badge sign="new" corner="top" says="new" /> : null}
         </button>
       )}
     </Tip>

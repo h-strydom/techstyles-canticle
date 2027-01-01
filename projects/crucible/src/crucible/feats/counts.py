@@ -12,6 +12,7 @@ from crucible.melee.prices import DIFFICULTIES
 from crucible.melee.save import Save
 from crucible.report_numbers import KILLER
 
+_KING_FELL = "second_of_losing_every_king"
 _MANY = 4  # enemies from which a win counts as outnumbered
 _HOUR = 3600
 _WHOLE_MAP = 100  # the game tells how much was explored in percent
@@ -27,12 +28,12 @@ def _total(name: str) -> Callable[[Save], int]:
 
 
 def _not_cleared(name: str) -> Callable[[Save], int]:
-    """Total a count without what a goal cleared away. A battle that does not say what that was adds nothing."""
+    """Total a count without what a goal cleared away, where the battle says what that was."""
     cleared = f"{name}_cleared"
 
     def count(save: Save) -> int:
         told = (mine(each) for each in save.battles)
-        return sum(max(each[name] - each[cleared], 0) for each in told if name in each and cleared in each)
+        return sum(max(each.get(name, 0) - each.get(cleared, 0), 0) for each in told)
 
     return count
 
@@ -59,8 +60,15 @@ def _fallen(save: Save) -> int:
 
 
 def _kings(save: Save) -> int:
-    """Count the Kings that the player killed himself. A battle from before that was recorded counts none."""
-    return sum(tally.numbers.get(KILLER) == YOU for each in save.battles for tally in each.players)
+    """Count the Kings that the player killed himself.
+
+    A battle from before the killer was recorded says only which Kings fell. The player gets those of his enemies.
+    """
+    return sum(
+        tally.numbers.get(KILLER, YOU) == YOU and (KILLER in tally.numbers or _KING_FELL in tally.numbers)
+        for each in save.battles
+        for tally in each.players[-len(each.rolled.enemies) :]
+    )
 
 
 def _cursed(save: Save) -> int:

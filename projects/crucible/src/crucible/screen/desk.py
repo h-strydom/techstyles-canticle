@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import final
 
+from crucible.feats import pay
 from crucible.melee.save import Save
 from crucible.mixing.model import FIRST, Mixing
 from crucible.run.rules import Rules
@@ -89,6 +90,12 @@ class Desk:
         """Give the Feats page of the open save."""
         with self._lock:
             return feats.page(self.table().kept())
+
+    def claim(self, feat: str) -> FeatsPage:
+        """Pay what waits for this feat, and give the page."""
+        with self._lock:
+            save, _ = self.table().change(lambda save: pay.claim(save, feat))
+            return feats.page(save)
 
     def _save(self, name: str) -> tuple[Save | None, str]:
         if name in self._tables:

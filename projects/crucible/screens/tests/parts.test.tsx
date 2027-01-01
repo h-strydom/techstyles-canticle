@@ -9,9 +9,9 @@ import { show } from "./drive.ts";
 import { PAGE } from "./run-door.ts";
 
 test("a sign of the map shows its picture when there is one, and says its words either way", async () => {
-  await show(<RollSign words="High gold" medal={3} art="gold.webp" />);
+  await show(<RollSign words="High gold" arrow="up" art="gold.webp" />);
   expect(document.querySelector(".roll-sign img")).not.toBeNull();
-  await show(<RollSign words="Ponds" medal={0} />);
+  await show(<RollSign words="Ponds" arrow="" />);
   expect(document.querySelector(".roll-sign img")).toBeNull();
   expect(document.querySelector("[aria-label='Ponds']")).not.toBeNull();
 });

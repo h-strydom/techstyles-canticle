@@ -24,7 +24,17 @@ FOOD = Dial(
     (2, 5, 1, 2),
 )
 PREY = Dial("prey", {"usual": "", "boar": "Many boar", "bushes": "Berry bushes"}, "usual", (3, 1, 1))
-PONDS = Dial("ponds", {"none": "", "ponds": "Ponds"}, "none", (3, 2))
+PONDS = Dial(
+    "ponds",
+    {
+        "none": "",
+        "ponds": "Ponds with a few small fish",
+        "many": "Ponds with a lot of fish",
+        "booming": "Ponds booming with fish",
+    },
+    "none",
+    (6, 2, 1, 1),
+)
 WAYS = Dial("ways", {"1": "One way in", "2": "Two ways in", "3": "Three ways in"}, "1")
 MIDDLE = Dial(
     "middle",

@@ -21,13 +21,15 @@ test("the bar gives each kind a part by how often it comes, and never a figure",
   expect(find(".odds").getAttribute("aria-label")).toBe("Glory, then an item");
 });
 
-test("an icon of a map says its words and its medal to who cannot see them, and has none without one", () => {
-  show(<RollSign words="Low gold" medal={1} art="a.webp" />);
-  expect(find('[role="note"]').getAttribute("aria-label")).toBe("Low gold (Bronze)");
-  expect(document.querySelectorAll(".medal b")).toHaveLength(1);
-  show(<RollSign words="Ponds" medal={0} art="a.webp" />);
+test("an icon of a map says its words, and has a badge only for an arrow or a medal", () => {
+  show(<RollSign words="Low gold" arrow="down" art="a.webp" />);
+  expect(find('[role="note"]').getAttribute("aria-label")).toBe("Low gold");
+  expect(document.querySelectorAll(".badge-bad")).toHaveLength(1);
+  show(<RollSign words="Ponds booming with fish" arrow="" medal={3} art="a.webp" />);
+  expect(document.querySelectorAll(".badge-gold")).toHaveLength(1);
+  show(<RollSign words="Ponds" arrow="" art="a.webp" />);
   expect(find('[role="note"]').getAttribute("aria-label")).toBe("Ponds");
-  expect(document.querySelector(".medal")).toBeNull();
+  expect(document.querySelector(".badge")).toBeNull();
 });
 
 test("a place says who sits there and whose it is", () => {

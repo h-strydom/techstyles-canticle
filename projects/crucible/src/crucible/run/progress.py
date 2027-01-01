@@ -9,7 +9,6 @@ from dataclasses import replace
 
 from crucible.achievements.held import kept
 from crucible.battle import new_mark
-from crucible.feats import pay as feats
 from crucible.melee import crown, field_map, items
 from crucible.melee.fought import Fought, Taken
 from crucible.melee.glory import earned, with_upgrades
@@ -190,7 +189,7 @@ def claim(save: Save, place: int, rules: Rules) -> Save:
     if not 0 <= place < len(save.prizes):
         return save
     rewards, owned = which(save, [Reward("item", 1, item=save.prizes[place], sure=True)], rules.items)
-    return kept(feats.paid(replace(paid_into(save, rewards), owned=owned, prizes=())))
+    return kept(replace(paid_into(save, rewards), owned=owned, prizes=()))
 
 
 ALL_IN_SPENT = -1  # All In was fought and lost, and the battle is still to be won
@@ -318,14 +317,14 @@ def _settled(save: Save, result: Result, rules: Rules) -> tuple[Save, list[Rewar
     if not result.won:
         paid = paid_into(save, rewards)
         if run.lost >= rules.run.allowed(run.upgrades, "lives"):
-            return feats.paid(_ended(paid)), rewards
+            return _ended(paid), rewards
         spent = ALL_IN_SPENT if run.all_in == run.stage + 1 else run.all_in  # it was fought, so it is not again
-        return feats.paid(replace(paid, run=replace(run, lost=run.lost + 1, mark=0, all_in=spent))), rewards
+        return replace(paid, run=replace(run, lost=run.lost + 1, mark=0, all_in=spent)), rewards
     easiest = min(run.easiest or battle.difficulty, battle.difficulty, key=DIFFICULTIES.index)
     after = replace(run, stage=run.stage + 1, mark=0, easiest=easiest)
     if after.stage == len(run.battles):
         cleared, rewards = _cleared(save, after, Item(run.seed, easiest, battle.potential), rules, rewards)
-        return feats.paid(replace(cleared, runs_finished=save.runs_finished + 1)), rewards
+        return replace(cleared, runs_finished=save.runs_finished + 1), rewards
     dealt = cards(rules, after)
     after = replace(after, cards=dealt, more=1 if _greedy(after) and dealt else 0)
-    return feats.paid(paid_into(replace(save, run=after), rewards)), rewards
+    return paid_into(replace(save, run=after), rewards), rewards

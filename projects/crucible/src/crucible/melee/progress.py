@@ -4,7 +4,6 @@ from dataclasses import dataclass, replace
 
 from crucible.achievements.held import kept
 from crucible.battle import new_mark
-from crucible.feats import pay as feats
 from crucible.field import YOU
 from crucible.melee import items
 from crucible.melee.fought import Fought, Taken
@@ -120,7 +119,7 @@ def which(save: Save, rewards: list[Reward], offered: tuple[Item, ...]) -> tuple
 
 
 def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...] = ()) -> tuple[Save, list[Reward]]:
-    """Count a result once, and pay it with the feats that it reaches. A result of another load changes nothing.
+    """Count a result once, and pay it. A result of another load changes nothing.
 
     `offered` are the items that can be drawn; a draw of an item pays Shards when there is none to give.
     """
@@ -166,4 +165,4 @@ def settle(save: Save, result: Result, prices: Prices, offered: tuple[Item, ...]
         wins=wins % prices.wins_for_a_run,
         runs=save.runs + wins // prices.wins_for_a_run,
     )
-    return kept(feats.paid(after)), rewards
+    return kept(after), rewards

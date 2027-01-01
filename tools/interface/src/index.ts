@@ -1,4 +1,5 @@
 /** The shared parts of our screens. What each looks like, in every state, is in the catalogue: `uv run catalogue`. */
+export { Badge, type BadgeProps } from "./badge.tsx";
 export { Blocks } from "./blocks.tsx";
 export { Button, type ButtonProps } from "./button.tsx";
 export { Card, type CardTone, PickCard, type PickCardProps } from "./card.tsx";

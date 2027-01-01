@@ -146,7 +146,7 @@ def _kings(before: Save, after: Save) -> tuple[str, ...]:
 def feats_said(before: Save, after: Save) -> tuple[str, ...]:
     """Give each feat that this result reached a line of its own."""
     return tuple(
-        f"{each.feat.name}: {each.feat.says(each.need)}. {each.pay.amount} {_named(each.pay)}."
+        f"{each.feat.name}: {each.feat.says(each.need)}. {each.pay.amount} {_named(each.pay)} to claim under Feats."
         for each in earned(before, after)
     )
 

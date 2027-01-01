@@ -11,7 +11,7 @@ const open = (door: Door): Promise<void> =>
   show(
     <Store
       door={door}
-      entries={[{ id: "civilisations", new: false }]}
+      entries={[{ id: "civilisations", new: false, waiting: 0 }]}
       opened={() => undefined}
       back={() => undefined}
     />,

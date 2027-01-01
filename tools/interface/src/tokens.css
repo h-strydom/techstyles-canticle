@@ -30,6 +30,13 @@
   --gold-bright: #f0c75a;
   --cool: #eef2f4;
 
+  /* What a badge says: more or less, and the three medals */
+  --good: #2a7a1a;
+  --bad: #b3261b;
+  --bronze: #b8743c;
+  --silver: #cdd3dc;
+  --metal-gold: #f0bc1e;
+
   /* The red of what can be pressed, and the gold on it */
   --action: linear-gradient(#a3221a, #79140d);
   --action-hover: linear-gradient(#bf2d22, #8e1a11);
@@ -79,7 +86,7 @@
   --menu-width: 15.5em;
   --control: 2em;
   --menu-item: 2.4em;
-  --count: 1.6em;
+  --badge: 1.75em;
   --sample: 10em;
   --sample-frame: 26em;
   --sheet: 76em;

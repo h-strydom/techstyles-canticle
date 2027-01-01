@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Blocks, Meter } from "interface";
+import { Blocks, Choice, Meter } from "interface";
 import { civArt } from "../melee/art.ts";
 import { Emblem } from "../parts/index.ts";
 import type { FeatCard } from "../values.ts";
@@ -14,9 +14,26 @@ function Picture({ one }: { one: FeatCard }): ReactNode {
   return art === undefined ? <span /> : <img src={art} alt="" />;
 }
 
-export function Card({ one }: { one: FeatCard }): ReactNode {
+function Pay({ one }: { one: FeatCard }): ReactNode {
   return (
-    <li className="feat">
+    <span className="feat-pay">
+      {one.pays === 0 ? (
+        "Done"
+      ) : (
+        <>
+          {one.due ? "Claim" : null}
+          <i className={`reward-${one.sign}`} />
+          {one.pays.toLocaleString("en")}
+        </>
+      )}
+    </span>
+  );
+}
+
+/** One feat. While its reward waits, the whole card is lit, and a click anywhere on it takes the reward. */
+export function Card({ one, claim }: { one: FeatCard; claim: (feat: string) => void }): ReactNode {
+  return (
+    <li className={one.due ? "feat feat-due" : "feat"}>
       <span className="feat-side">
         <span className="feat-picture">
           <Picture one={one} />
@@ -29,19 +46,15 @@ export function Card({ one }: { one: FeatCard }): ReactNode {
         />
       </span>
       <b>{one.name}</b>
-      <span className="feat-pay">
-        {one.pays === 0 ? (
-          "Done"
-        ) : (
-          <>
-            <i className={`reward-${one.sign}`} />
-            {one.pays.toLocaleString("en")}
-          </>
-        )}
-      </span>
+      <Pay one={one} />
       <span className="feat-text">{one.text}</span>
       <Meter className="feat-bar" value={Math.min(one.have, one.need)} max={one.need} />
       <span className="feat-count">{`${one.have.toLocaleString("en")} of ${one.need.toLocaleString("en")}`}</span>
+      {one.due ? (
+        <Choice look="feat-claim" label={`Claim the reward of ${one.name}`} onPick={() => claim(one.id)}>
+          {null}
+        </Choice>
+      ) : null}
     </li>
   );
 }

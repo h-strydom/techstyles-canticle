@@ -1,0 +1,60 @@
+@import "./tokens.css";
+
+/* A circle, and a little wider only for a number of three signs. */
+.badge {
+  display: grid;
+  flex: none;
+  place-items: center;
+  box-sizing: border-box;
+  width: fit-content;
+  min-width: var(--badge);
+  height: var(--badge);
+  font-size: var(--text-small);
+  font-weight: bold;
+  font-variant: normal;
+  line-height: 1;
+  text-shadow: none;
+  color: var(--ink);
+  background: var(--gold-bright);
+  border: var(--line-strong) solid var(--edge-dark);
+  border-radius: var(--badge);
+}
+.badge > span:first-child {
+  padding: 0 var(--space-1);
+  text-box: trim-both cap alphabetic;
+}
+.badge > svg {
+  display: block;
+  width: calc(var(--badge) * 0.66);
+  aspect-ratio: 1;
+}
+.badge.on-top,
+.badge.on-bottom {
+  position: absolute;
+  right: 0;
+  translate: 35% -35%;
+}
+.badge.on-top {
+  top: 0;
+}
+.badge.on-bottom {
+  bottom: 0;
+  translate: 35% 35%;
+}
+.badge-good {
+  color: var(--good);
+  background: var(--light);
+}
+.badge-bad {
+  color: var(--bad);
+  background: var(--light);
+}
+.badge-bronze {
+  background: var(--bronze);
+}
+.badge-silver {
+  background: var(--silver);
+}
+.badge-gold {
+  background: var(--metal-gold);
+}
