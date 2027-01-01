@@ -69,10 +69,10 @@ SETTINGS_FILES = re.compile(
 # TST-3. The part of the changed lines that must run in the tests, in percent.
 MIN_CHANGED_LINES_TESTED = 90
 
-# The memory that each test process gets, and all of them together. So a computer runs at most 4 at once, and fewer
+# The memory that each test process gets, and all of them together. So a computer runs at most 8 at once, and fewer
 # when less memory is free. On Linux, the check reports a test file whose process took more than the first.
 TEST_PROCESS_MEMORY = 1024**3
-TEST_MEMORY = 4 * 1024**3
+TEST_MEMORY = 8 * 1024**3
 
 # WRI-4: "under 200 lines". DEC-2: two pages, at about 500 words a page.
 MAX_AGENTS_FILE_LINES = 199

@@ -10,7 +10,7 @@ One command runs every check: `uv run check`. It gives the same answer on Window
 
 ### CHK-2
 
-The quick checks run before each commit, in about 10 seconds. All checks run before each push, in about 10 minutes. Slow checks run at night.
+The quick checks run before each commit, in about 10 seconds. All checks run before each push, in about 10 minutes, but a test that would read only what it read when it last passed is not run again. GitHub runs every test after each push. Slow checks run at night.
 
 - Source: [Fowler](https://martinfowler.com/articles/continuousIntegration.html) for the 10 minutes and the later stage. The 10 seconds are ours.
 - Mark: common practice

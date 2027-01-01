@@ -14,6 +14,7 @@ from checks.commands import ToolFailedError, attempt_in, git, run, run_to_file, 
 from checks.context import Context
 from checks.dependencies import package_folders
 from checks.machine import process_limit
+from checks.passed import Passed
 from checks.peak import PEAK
 from checks.problem import Problem
 from checks.settings import MIN_CHANGED_LINES_TESTED, TEST_PROCESS_MEMORY
@@ -118,7 +119,20 @@ def _reason(name: str | None, printed: str) -> str:
 
 def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -> list[Problem]:
     """Run some tests. Each file has its own run, so that they can run at the same time."""
-    pytest = ["pytest", "-c", "pyproject.toml", "--rootdir", ".", "-q", "-rfE", "-p", "checks.peak", target]
+    pytest = [
+        "pytest",
+        "-c",
+        "pyproject.toml",
+        "--rootdir",
+        ".",
+        "-q",
+        "-rfE",
+        "-p",
+        "checks.peak",
+        "-p",
+        "checks.reads",
+        target,
+    ]
     command = [sys.executable, "-m", "coverage", "run", *coverage, "-m", *pytest]
     code, printed, errors = attempt_in(_environment(data), command, context.repository)
     if code in {0, NO_TESTS_FOUND}:
@@ -141,23 +155,48 @@ def _run_tests(context: Context, target: str, coverage: list[str], data: Path) -
     ]
 
 
+def _run_new(context: Context, target: str, coverage: list[str], data: Path, passed: Passed) -> list[Problem]:
+    """Run some tests, and remember it when they pass."""
+    found = _run_tests(context, target, coverage, data)
+    if not found and data.is_file():
+        passed.keep(target, data)
+    return found
+
+
+def _combine(context: Context, coverage: list[str], files: list[Path], folder: Path) -> None:
+    """Add the coverage up, also of what was not run again, and name every code file that is here now."""
+    empty = folder / "empty"
+    script = folder / "empty.py"
+    _ = script.write_text("", encoding="utf-8")
+    command = [sys.executable, "-m", "coverage", "run", *coverage, str(script)]
+    _ = run(command, context.repository, COVERAGE_FILE=str(empty))
+    together = [sys.executable, "-m", "coverage", "combine", "--keep", coverage[0], *map(str, [empty, *files])]
+    _ = run(together, context.repository, COVERAGE_FILE=str(folder / "data"))
+
+
 def _run_all(context: Context, targets: list[str], coverage: list[str], folder: Path) -> list[Problem]:
-    """Run the targets in several processes, each with its own file for the coverage. All of them run to their end."""
+    """Run the targets in several processes, each with its own file for the coverage. All of them run to their end.
+
+    A target that passed before with the same files is not run again, and its coverage of then counts.
+    """
+    passed = Passed.of(context.repository, context.tree)
+    before = {target: data for target in targets if (data := passed.find(target))}
+    all_targets, targets = targets, [target for target in targets if target not in before]
+    print(f"tests: {len(targets)} of {len(all_targets)} files can have changed")
     files = [folder / str(number) / "data" for number in range(len(targets))]
     for file in files:
         file.parent.mkdir()
     # A large file usually takes long, so it starts early and does not run alone at the end.
     largest_first = sorted(range(len(targets)), key=lambda n: -(context.repository / targets[n]).stat().st_size)
     with ThreadPoolExecutor(process_limit()) as pool:
-        started = {n: pool.submit(_run_tests, context, targets[n], coverage, files[n]) for n in largest_first}
+        started = {n: pool.submit(_run_new, context, targets[n], coverage, files[n], passed) for n in largest_first}
     runs = [started[n] for n in range(len(targets))]
     broken = [str(error) for each in runs if (error := each.exception())]
     failures = [failure for each in runs if not each.exception() for failure in each.result()]
     if broken:
         raise ToolFailedError("\n".join([*broken, *(f"{one.path}: {one.message}" for one in failures)]))
     if not failures:
-        together = [sys.executable, "-m", "coverage", "combine", coverage[0], *map(str, files)]
-        _ = run(together, context.repository, COVERAGE_FILE=str(folder / "data"))
+        _combine(context, coverage, [*before.values(), *files], folder)
     return failures
 
 
@@ -180,7 +219,7 @@ def _check_python(context: Context) -> Iterator[Problem]:
 
 
 def check(context: Context) -> Iterator[Problem]:
-    """Run all tests once, and look at the changed lines when they pass."""
+    """Run the tests that the files of now can change, and look at the changed lines when they pass."""
     if context.tree.has("package-lock.json") and needs_node(context, base_of_the_change(context.repository)):
         node.install(context.repository)  # Before the test processes, which would else all install at once.
     yield from _check_python(context)
