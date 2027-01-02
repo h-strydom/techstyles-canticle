@@ -90,6 +90,7 @@
   --yc-tile-glow: 0 0 0 1px #6b4a10, 0 0 9px rgb(240 199 90 / 60%);
   --yc-pip: #a08a5c;
   --yc-text: 0.94em;
+  --yc-line: 1lh;
   --yc-small: 0.79em;
   --yc-tiny: 0.66em;
   --yc-sec: 1em;
@@ -163,6 +164,7 @@
   --run-shield: 3.4em;
   --run-sign: 2.4em;
   --run-tile: 2.6em;
+  --run-roll: 2em;
   --run-map: 5.8em;
   --run-pick: 5em;
 }

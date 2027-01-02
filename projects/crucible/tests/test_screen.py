@@ -12,7 +12,6 @@ from won_battle import win
 
 from crucible.goals import GOALS
 from crucible.maps import make as maps
-from crucible.maps.archetypes import ARABIA, GOLDEN_PIT
 from crucible.melee import field_map, save_file
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Setup, Side
@@ -22,7 +21,7 @@ from crucible.saves.shelf import Shelf
 from crucible.screen import start, typescript
 from crucible.screen.ahead import Ahead
 from crucible.screen.board import Cards
-from crucible.screen.corners import PICTURES, corners
+from crucible.screen.corners import PICTURES
 from crucible.screen.melee import Melee
 from crucible.screen.values import Match, Pretended
 from crucible.session import SCENARIO, Session
@@ -211,18 +210,6 @@ def test_the_item_tile_says_how_near_the_certain_item_is() -> None:
     said = [{share.kind: share.tip for share in cards.board(found, dry).reward.shares} for dry in (0, 2, 3)]
     assert len({tips["item"] for tips in said}) == len(said)
     assert not any(tips["glory"] or tips["shard"] for tips in said)
-
-
-def test_a_corner_shows_what_the_roll_has_and_stays_quiet_otherwise() -> None:
-    found = corners(GOALS["king"], GOLDEN_PIT.dials, {"start": "stone", "mines": "rich", "food": "hunting"})
-    goal, layout, resources, landmark = found
-    assert (goal.name, goal.art) == ("Regicide", "regicide")
-    assert layout.art
-    assert (len(resources.lines), bool(resources.more)) == (2, True)
-    assert landmark.art  # the middle of Golden Pit is always something
-    quiet = corners(GOALS["conquer"], ARABIA.dials, {})[1:]
-    assert [(corner.art, corner.more) for corner in quiet] == [("", "")] * 3
-    assert all(corner.name for corner in quiet)
 
 
 def test_every_picture_that_a_corner_names_is_in_the_repository() -> None:

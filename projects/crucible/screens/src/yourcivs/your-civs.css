@@ -31,11 +31,28 @@
   font-size: var(--yc-sec);
   font-weight: normal;
 }
+.yc-rows + .yc-sec,
+.yc-uniq + .yc-sec {
+  margin-top: var(--space-3);
+}
 .yc-sec::after {
   content: "";
   flex: 1;
   height: var(--line);
   background: var(--yc-rule);
+}
+/* Small buttons: their words are centred by the capitals, as in the large ones, and the height stays that of a line. */
+.yc-lockin,
+.yc-age {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--yc-line) + 2 * var(--space-1) + 2 * var(--line-strong));
+}
+.yc-word {
+  display: block;
+  text-box: trim-both cap alphabetic;
 }
 .yc-lockin {
   padding: var(--space-1) var(--space-4);
@@ -116,6 +133,7 @@
   width: var(--yc-mark);
   height: var(--yc-mark);
   margin-right: var(--space-2);
+  vertical-align: calc((1cap - var(--yc-mark)) / 2);
   background: var(--action-current);
   clip-path: polygon(50% 0, 100% 38%, 82% 100%, 18% 100%, 0 38%);
 }
@@ -215,12 +233,17 @@
 .yc-txt {
   flex: 1;
 }
+.yc-row .yc-txt,
+.yc-row .yc-cost,
+.yc-row .yc-shut {
+  text-box: trim-both cap alphabetic;
+}
+/* The box of the word ends at its capitals, so that equal padding puts it in the middle. */
 .yc-tag {
-  display: grid;
+  display: block;
   flex: none;
-  place-items: center;
   width: var(--yc-tag);
-  height: var(--yc-tag-height);
+  padding-block: calc((var(--yc-tag-height) - 1cap) / 2);
   font-size: var(--yc-tiny);
   line-height: 1;
   text-box: trim-both cap alphabetic;

@@ -403,6 +403,14 @@ test("The Crucible is in the menu once a run has opened", async () => {
   expect(document.body.textContent).toContain("Start the run");
 });
 
+test.each([
+  [1, "1 run waiting"],
+  [2, "2 runs waiting"],
+])("%i waiting runs are counted in words that fit", async (runs, words) => {
+  const wins = { count: 0, of: 3, words: "3 more", tip: "tip", runs, crucible: true };
+  expect(await open(fake({ screen: async () => ({ ...SCREEN, wins }) }))).toContain(words);
+});
+
 test("Potential and Chaos are set beside the table, each up to what is open", async () => {
   const levels = vi.fn<Door["levels"]>(async (potential, chaos) => ({
     ...SCREEN,

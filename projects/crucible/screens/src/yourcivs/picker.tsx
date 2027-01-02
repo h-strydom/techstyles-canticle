@@ -35,7 +35,7 @@ function Ages({ place, yours, civs }: { place: Place; yours: YourCivs; civs: Civ
           tip={off ? { title: why } : undefined}
           onPick={() => civs.setAge(place.key, age)}
         >
-          {words}
+          <span className="yc-word">{words}</span>
         </Choice>
       ))}
     </div>
@@ -58,7 +58,7 @@ function Versions({ place, civs }: { place: Place; civs: Civs }): ReactNode {
           tip={lock === "" ? undefined : { title: lock }}
           onPick={() => civs.setVersion(place.key, level)}
         >
-          {LEVELS[level]}
+          <span className="yc-word">{LEVELS[level]}</span>
           <small>{spoken(cost)}</small>
         </Choice>
       ))}
@@ -84,7 +84,7 @@ function Twice({ place, civs }: { place: Place; civs: Civs }): ReactNode {
         tip={place.double_lock === "" ? undefined : { title: place.double_lock }}
         onPick={() => civs.twice(place.key)}
       >
-        {place.double}
+        <span className="yc-word">{place.double}</span>
       </Choice>
     </div>
   );
@@ -109,7 +109,8 @@ function InPlace({ place, yours, civs }: { place: Place; yours: YourCivs; civs: 
           <div className="yc-improve">
             {next.lock === "" ? null : <small>{next.lock}</small>}
             <Choice look="yc-lockin yc-end" off={next.lock !== ""} onPick={() => civs.improve(place.key)}>
-              Improve <span className="yc-shard">{next.shards}</span>
+              <span className="yc-word">Improve</span>
+              <span className="yc-shard yc-word">{next.shards}</span>
             </Choice>
           </div>
         </>
@@ -214,7 +215,7 @@ function Swap({ place, yours, options, civs, onBack, onLook }: SwapProps): React
       />
       <PickInfo civ={civ}>
         <Choice look="yc-lockin" off={off} onPick={lockIn}>
-          {words}
+          <span className="yc-word">{words}</span>
         </Choice>
       </PickInfo>
       <div className={long ? "yc-pieces long" : "yc-pieces"}>
@@ -274,7 +275,7 @@ export function Picker({
         <Room yours={yours} at={place.key} next={look} />
         <Purse yours={yours} />
         <Choice look="yc-lockin yc-back" onPick={onBack}>
-          Back
+          <span className="yc-word">Back</span>
         </Choice>
       </div>
       <InPlace place={place} yours={yours} civs={civs} />
