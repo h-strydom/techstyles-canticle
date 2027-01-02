@@ -39,6 +39,8 @@ class Prices:
     potential_points: int  # what each level of Potential adds to it
     globals: Mapping[str, int]
     boons: Mapping[str, int]
+    steps: Mapping[str, int]  # of a Global that has them, such as Lightning
+    goal_weights: Mapping[str, int]
     goals: Mapping[str, int]  # percent of the worth of the same battle with Conquer
 
 

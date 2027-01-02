@@ -35,6 +35,7 @@ PONDS = Dial(
     "none",
     (6, 2, 1, 1),
 )
+RELICS = Dial("relics", {"low": "Low Relics", "normal": "", "high": "High Relics"}, "normal", (1, 3, 1))
 WAYS = Dial("ways", {"1": "One way in", "2": "Two ways in", "3": "Three ways in"}, "1")
 MIDDLE = Dial(
     "middle",

@@ -106,6 +106,12 @@ def _ponds(field: Field, value: str, _kind: str, _players: int) -> None:
     assert bool(deep) is (value != "ponds")
 
 
+def _relics(_field: Field, _value: str, kind: str, players: int) -> None:
+    found = [_count(_map(kind, players, "relics", each), Kind.RELIC) for each in ("low", "normal", "high")]
+    assert 2 <= found[0] < found[1]
+    assert found[2] == 2 * found[1]
+
+
 def _ways_in(field: Field, value: str, _kind: str, players: int) -> None:
     """The allies of a team share an opening, and the ways are all that lead into it."""
     assert len(openings(field)) == 2
@@ -124,6 +130,7 @@ SAYS = {
     "food": _food,
     "prey": _prey,
     "ponds": _ponds,
+    "relics": _relics,
     "ways": _ways_in,
     "middle": _middle,
 }

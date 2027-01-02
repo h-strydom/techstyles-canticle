@@ -1,5 +1,6 @@
 """Goals and the difficulty that was played, in the rules of the Grand Melee."""
 
+from collections import Counter
 from dataclasses import replace
 from pathlib import Path
 
@@ -74,3 +75,10 @@ def test_a_result_says_why_it_pays_less_than_the_card(played: str, said: bool) -
     after, rewards = progress.settle(held, progress.Result(held.mark, True, difficulty=played), PRICES)
     end = result.ended(held, after, rewards, None, sample=False, played=played)
     assert any("Easiest" in line and "Hard" in line for line in end.lines) is said
+
+
+def test_regicide_comes_in_a_quarter_of_the_battles_as_in_the_old_crucible() -> None:
+    seen = replace(POOL, goals=(Aim("king"), Aim("raze")))
+    found = Counter(roll(seen, PRICES, Setup(n, "hard")).goal for n in range(800))
+    assert 0.2 < found["king"] / 800 < 0.3
+    assert found["conquer"] > found["king"] > found["raze"]

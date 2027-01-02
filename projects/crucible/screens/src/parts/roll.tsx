@@ -2,10 +2,9 @@
    the ponds: bronze for a few fish, silver for many, gold for a pond full of them. The words show on hover. */
 import type { ReactNode } from "react";
 import { Badge, Hint } from "interface";
+import { MEDALS } from "./medals.ts";
 import type { Board } from "../values.ts";
 import "./roll.css";
-
-const MEDALS = ["bronze", "silver", "gold"] as const;
 
 type Shown = Pick<Board["signs"][number], "words" | "arrow"> & { medal?: number; art?: string | undefined };
 

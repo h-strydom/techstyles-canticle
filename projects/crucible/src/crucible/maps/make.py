@@ -108,7 +108,7 @@ def attempt(spec: Spec, number: int) -> Field:
         canvas.add(Kind.TREE, x + 0.5, y + 0.5, margin=0)
     if spec.woods:
         finish.lone_trees(canvas)
-    outskirts.relics(canvas, "normal")
+    outskirts.relics(canvas, dials["relics"])
     ponds.stock(canvas, dials["ponds"])
     finish.decorate(canvas, soil)
     return Field(canvas.size, tuple(canvas.things), soil, heights, spec.teams)

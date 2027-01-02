@@ -51,6 +51,7 @@ BATTLES: dict[str, tuple[Fought, Fought]] = {
     "one_against_all": (fought(rolled=battle(enemies=7, difficulty="hard")), fought(rolled=battle(enemies=7))),
     "against_the_odds": (fought(rolled=battle(enemies=3, difficulty="hard")), fought(rolled=battle(enemies=3))),
     "king_taker": (kings(1, 1, 1), kings(1, 1, 2)),
+    "eighth_wonder": (hard({"wonders_built": 1}), hard({"wonders_built": 0})),
     "silver_tongue": (hard({"conversions": 20}), hard({"conversions": 19})),
     "against_the_world": (
         fought(rolled=battle(enemies=7, difficulty="extreme")),
@@ -127,9 +128,9 @@ def test_the_first_crown_is_a_finished_run() -> None:
     assert met(EVERY["first_crown"], Save(run_battles=run_of(*MAPS, difficulty="moderate")))
 
 
-def test_each_has_a_condition_and_there_are_six_in_each_tier() -> None:
+def test_each_has_a_condition_and_there_are_six_in_each_tier_and_one_more_on_hard() -> None:
     assert sorted(EVERY) == sorted(NAMES)
-    assert [sum(each.tier == tier for each in EVERY.values()) for tier in range(4)] == [6, 6, 6, 6]
+    assert [sum(each.tier == tier for each in EVERY.values()) for tier in range(4)] == [6, 6, 7, 6]
 
 
 @pytest.mark.parametrize("name", [name for name, each in EVERY.items() if each.needs])
@@ -174,3 +175,10 @@ def test_what_was_met_waits_until_it_is_accepted_and_then_stays() -> None:
 
 def test_what_was_not_met_cannot_be_accepted() -> None:
     assert accept(Save(), "two_fronts") == Save()
+
+
+@pytest.mark.parametrize(("ally", "holds"), [(1, True), (0, False)])
+def test_the_relics_of_your_ally_count_as_yours(*, ally: int, holds: bool) -> None:
+    one = fought({"relics": 3, "relics_on_map": 4})
+    beside = replace(one, rolled=replace(one.rolled, ally="Goths"), players=(*one.players[:1], Tally({"relics": ally})))
+    assert met(EVERY["faithful"], save_of(beside)) is holds

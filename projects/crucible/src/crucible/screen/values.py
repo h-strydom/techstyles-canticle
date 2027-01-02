@@ -15,10 +15,11 @@ Pretended = Literal["won", "lost", "gave up", "no result"]
 
 @dataclass(frozen=True)
 class Modifier:
-    """A Global, Boon or Curse on the screen."""
+    """A Global, Boon or Curse on the screen. `medal`: its step, 1 bronze, 2 silver and 3 gold, or 0 for none."""
 
     name: str
     text: str
+    medal: int = 0
 
 
 @dataclass(frozen=True)

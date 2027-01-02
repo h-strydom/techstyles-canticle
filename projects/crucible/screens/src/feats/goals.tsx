@@ -7,7 +7,7 @@ import { Star } from "./card.tsx";
 import "./goals.css";
 
 const TIERS = ["Easy", "Medium", "Hard", "Extreme"];
-const EACH = 6;
+const EACH = 7;
 
 interface GoalsProps {
   goals: readonly GoalCard[];

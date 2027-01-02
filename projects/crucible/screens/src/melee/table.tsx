@@ -113,7 +113,7 @@ export function MapCard({ screen }: { screen: Screen }): ReactNode {
         <Strip label="For everyone">
           {board.globals.map((card) => (
             <li key={card.name}>
-              <Modifier kind="global" name={card.name} text={card.text} />
+              <Modifier kind="global" name={card.name} text={card.text} medal={card.medal} />
             </li>
           ))}
           {board.globals.length === 0 ? <li className="quiet-words">Nothing this time</li> : null}

@@ -24,5 +24,7 @@
   "potential_points": 15,
   "globals": {"0": 1, "1": 3, "2": 1},
   "boons": {"0": 2, "1": 2, "2": 1},
+  "steps": {"1": 3, "2": 2, "3": 1},
+  "goal_weights": {"conquer": 45, "king": 20, "raze": 15},
   "goals": {"conquer": 100, "king": 80, "raze": 80}
 }

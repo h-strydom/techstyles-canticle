@@ -51,6 +51,8 @@ Relics and Wonders do not win, and no computer player can build a Wonder. A goal
 
 ### The King of a free for all
 
+What wins a battle is rolled by weight: Conquest 45, Regicide 20 and Raze 15 (`goal_weights` in `melee/data/prices.json`), which are the weights of the old Crucible with Standard counted as Conquest. Lightning is a Global in three steps, shown as bronze, silver and gold ([decision 0082](../../standards/decisions/0082-crucible-lightning-is-offered-before-a-match-showed-it.md)).
+
 Who killed each King is told by the report: the player who killed and razed the most of his in the last minute of fighting, or in the whole match when nobody did of late, and nobody at a tie ([decision 0081](../../standards/decisions/0081-crucible-the-killer-of-a-king-killed-the-most-of-his.md)). A player who is out takes no King. In a free for all with that goal the killer is rewarded: the numbers are `king_bonus` in `melee/data/pool.json`, and are guesses. No battle gets the bonus, and no text promises it, without a match that showed it paid: `king_bonus` names that match as its `proof`, and the match of 2026-12-31 did (`proofs/king-4411.json`, which proves the killer as a number too). A later match the same day showed that a player who is out takes no King (`proofs/king-4411-third.json`). What a killer takes is not counted by the game as gathered, so no feat of gathering counts it. The match is made and read with:
 
 ```

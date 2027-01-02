@@ -184,7 +184,7 @@ test("the achievements stand in four tiers, each in its own column", async () =>
   const places = [...document.querySelectorAll(".goals > li")].map(
     (each) => each.querySelector("b")?.textContent ?? "",
   );
-  expect(places).toHaveLength(24);
+  expect(places).toHaveLength(28);
   expect([places[0], places[3], places[4]]).toEqual(["Plain", "Steep", "Second"]);
   expect(document.querySelector(".feat-total")?.textContent).toBe("1 of 3 done");
 });

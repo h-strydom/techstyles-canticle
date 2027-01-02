@@ -39,6 +39,9 @@ class Modifier:
     gives: str = ""  # of a wild Boon, whose name is only its title: what you get
     costs: str = ""  # and what it takes from you
     needs: tuple[str, ...] = ()  # offered only to who can train one of these, "@name" being a list
+    steps: tuple[float, ...] = ()  # of a Global: what its effects are worth at each level, in place of doing them again
+    says: tuple[str, ...] = ()  # and the words of each
+    asked: bool = False  # the owner wants it before a match showed it, as with the upgrades of the stores
     spoils: tuple[str, ...] = ()  # Boons that it takes the sense from, for an achievement; all are offered together
 
 
@@ -86,6 +89,9 @@ class _Modifier(TypedDict):
     costs: NotRequired[str]
     needs: NotRequired[list[str]]
     spoils: NotRequired[list[str]]
+    steps: NotRequired[list[float]]
+    says: NotRequired[list[str]]
+    asked: NotRequired[bool]
 
 
 class _Opponent(TypedDict):
@@ -123,13 +129,20 @@ def _proof(raw: Mapping[str, str]) -> Proof | None:
     return Proof(raw.get("results", ""), raw.get("match", ""), raw.get("effects", ""), level)
 
 
+def _stepped(found: Modifier) -> None:
+    if found.kind is not Kind.CURSE and found.levels != 1 and not found.steps:
+        raise BadDataError(f"{found.id}: only a Curse has levels.")
+    if (found.steps and found.kind is not Kind.GLOBAL) or len(found.steps) != len(found.says):
+        raise BadDataError(f"{found.id}: only a Global has steps, and words for each.")
+
+
 def _modifier(raw: _Modifier) -> Modifier:
     found = Modifier(
         id=raw["id"],
         name=raw["name"],
         kind=Kind(raw["kind"]),
         points=raw["points"],
-        levels=raw.get("levels", 1),
+        levels=len(raw.get("steps", [])) or raw.get("levels", 1),
         effects=tuple(effect(each) for each in raw.get("effects", [])),
         proof=_proof(raw.get("proof", {})),
         plan=raw.get("plan", ""),
@@ -139,6 +152,9 @@ def _modifier(raw: _Modifier) -> Modifier:
         costs=raw.get("costs", ""),
         needs=tuple(raw.get("needs", [])),
         spoils=tuple(raw.get("spoils", [])),
+        steps=tuple(raw.get("steps", [])),
+        says=tuple(raw.get("says", [])),
+        asked=raw.get("asked", False),
     )
     if raw.get("rarity", "common") not in ("common", "wild") or (found.wild and found.kind is not Kind.BOON):
         raise BadDataError(f"{found.id}: a Boon is common or wild, and nothing else has a rarity.")
@@ -150,8 +166,7 @@ def _modifier(raw: _Modifier) -> Modifier:
         raise BadDataError(f"{found.id}: what takes a possibility is a Global, and names the plan that it asks for.")
     if found.kind is not Kind.GLOBAL and found.points <= 0:
         raise BadDataError(f"{found.id}: a Boon helps and a Curse hurts, so its points are above 0.")
-    if found.kind is not Kind.CURSE and found.levels != 1:
-        raise BadDataError(f"{found.id}: only a Curse has levels.")
+    _stepped(found)
     return found
 
 
@@ -194,10 +209,11 @@ def offered(pool: Pool, repository: Path) -> Pool:
         return Pool()
     catalogue = civs()
     modifiers = tuple(
-        _up_to_seen(each, each.proof)
+        _up_to_seen(each, each.proof) if each.proof else each
         for each in pool.modifiers
-        if not why_not(catalogue, each.effects) and each.proof and not fault(each.proof, each.effects, repository)
+        if not why_not(catalogue, each.effects) and (each.asked or not fault(each.proof, each.effects, repository))
     )
+    asked: dict[str, Proof | None] = {each.id: None for each in modifiers if each.asked}
     goals = tuple(each for each in pool.goals if not fault(each.proof, None, repository))
     # What an enemy was seen with: a modifier with the same effects as today, or a goal.
     known = {each.id: each.effects for each in modifiers} | {each.id: None for each in goals}
@@ -208,7 +224,8 @@ def offered(pool: Pool, repository: Path) -> Pool:
                 key: proof
                 for key, proof in each.seen.items()
                 if key in known and not fault(proof, known[key], repository)
-            },
+            }
+            | asked,
         )
         for each in pool.opponents
         if not fault(each.proof, None, repository)

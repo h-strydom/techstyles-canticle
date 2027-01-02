@@ -61,6 +61,7 @@ const isGoal = record({
 const isModifier = record({
   name: text,
   text: text,
+  medal: count,
 });
 export type Modifier = Checked<typeof isModifier>;
 
