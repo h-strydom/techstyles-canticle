@@ -21,11 +21,14 @@
 }
 .goals {
   flex: 1;
-  grid-template-rows: repeat(7, minmax(0, 1fr));
+  grid-template-rows: repeat(6, minmax(0, 1fr));
   min-height: 0;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.goals-long {
+  grid-template-rows: repeat(7, minmax(0, 1fr));
 }
 .no-goal {
   border: var(--line-strong) dashed var(--edge-tile);

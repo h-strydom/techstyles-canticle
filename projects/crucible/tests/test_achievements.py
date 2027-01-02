@@ -182,3 +182,7 @@ def test_the_relics_of_your_ally_count_as_yours(*, ally: int, holds: bool) -> No
     one = fought({"relics": 3, "relics_on_map": 4})
     beside = replace(one, rolled=replace(one.rolled, ally="Goths"), players=(*one.players[:1], Tally({"relics": ally})))
     assert met(EVERY["faithful"], save_of(beside)) is holds
+
+
+def test_the_wonder_is_on_the_page_though_no_match_counted_one_yet() -> None:
+    assert not EVERY["eighth_wonder"].needs
