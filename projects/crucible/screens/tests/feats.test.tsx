@@ -215,7 +215,8 @@ test("an achievement that was met is lit until a click accepts it", async () => 
   await press(document.querySelector<HTMLButtonElement>(".goal-claim") ?? button("none"));
   await until(() => document.querySelector(".goal-due") === null);
   expect(claimed).toEqual(["Met"]);
-  expect(document.querySelector(".goals .done .badge-good")?.textContent).toContain("Done");
+  expect(document.querySelector(".goals .done")?.textContent).toContain("Done");
+  expect(document.querySelector(".goals .done .badge")).toBeNull();
 });
 
 test("your civilisation on the table names what you wear", async () => {

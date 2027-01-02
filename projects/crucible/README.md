@@ -26,7 +26,7 @@ They are in `src/crucible/melee/`. The map of a battle follows from its seed (`f
 | Win | Every enemy fell, and two draws come on top, one of them surely shards or an item, at 85 and 15 in weight. They are as large as if the strongest enemy had been alone. After 3 wins in a row without an item, the next brings one. Crowns come from finished runs only |
 | Loss | What the enemies paid who fell while you still stood, whoever brought them down. Nothing where none fell, so giving up at once pays nothing |
 | Potential and Chaos | A win at the highest Potential that is open opens more: 1 on Moderate, 2 on Hard, 3 on Hardest, 4 on Extreme. Every 5 open one step of Chaos. The player chooses both at the table, up to what is open; another choice keeps the map and the players ([decision 0080](../../standards/decisions/0080-crucible-the-player-chooses-potential-and-chaos.md)) |
-| Recalculate | Asked once for each new version, for now. All that was bought is given back, the feats and achievements that hold are paid, and battles, items and Potential stay (`recalculate.py`) |
+| Recalculate | Asked once for each new version, for now. All that was bought is given back, feats and achievements wait to be claimed again, and battles, items and Potential stay (`recalculate.py`) |
 | Save | One file, put in place as a whole, and only one Crucible runs at a time. A result counts once, for the last load into the game and the battle as it was started. There can be any number of saves ([Saves](#saves)) |
 
 The numbers are in `melee/data/prices.json` and are guesses. `melee/data/pool.json` holds what a player is offered: each enemy, goal and modifier with the match that has shown it. To see what the rules do with made-up data:

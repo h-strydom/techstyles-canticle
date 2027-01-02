@@ -55,6 +55,14 @@ def claim(save: Save, feat_id: str, book: Book = BOOK) -> Save:
     return save
 
 
+def paid(save: Save, book: Book = BOOK) -> list[Reward]:
+    """Give what the claimed steps have paid. One that the list no longer has is left out."""
+    every = (feat for feat in book.every(sorted(civ_wins(save))) if feat.id in save.feats_paid)
+    return [
+        each for feat in every for each in _pays(feat, (n for n in feat.steps if n in save.feats_paid[feat.id]), book)
+    ]
+
+
 def waiting(save: Save, book: Book = BOOK) -> int:
     """Count the feats that have a reward to claim."""
     return sum(bool(each.due) for each in standing(save, sorted(civ_wins(save)), book))

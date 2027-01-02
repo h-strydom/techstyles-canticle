@@ -3,6 +3,7 @@
 import contextlib
 import hashlib
 import threading
+import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import final
@@ -46,8 +47,12 @@ def _keep_scenario(written: Path, mark: int) -> None:
 class Session:
     """The battle that is out. Closing the app forgets it here; whoever kept its mark can watch it again."""
 
-    def __init__(self, profile: Path | None = None) -> None:
-        """Take the folder of the player, or leave it empty to find it at the first battle."""
+    def __init__(self, profile: Path | None = None, settled: float = 0.0) -> None:
+        """Take the folder of the player, or leave it empty to find it at the first battle.
+
+        A report is opened only `settled` seconds after the game wrote it, so that the two never hold it at once.
+        """
+        self._settled = settled
         self._named = profile
         self._battle: Battle | None = None
         self._file: Path | None = None
@@ -59,7 +64,7 @@ class Session:
     def play(self, *, short: bool = False, battle: Battle | None = None) -> View:
         """Put a battle into the game, a new one unless given. A battle that had no result yet counts as nothing."""
         with self._lock:
-            before = self._view()  # reads the report of the old battle a last time
+            before = self._view(wait=False)  # reads the report of the old battle a last time
             battle = battle or Battle(seed=new_mark(), mark=new_mark(), short=short)
             try:
                 profile = game_folder.find(self._named)
@@ -97,10 +102,10 @@ class Session:
         with self._lock:
             return self._view()
 
-    def _view(self) -> View:
+    def _view(self, *, wait: bool = True) -> View:
         if self._battle is None or self._file is None:
             return View("ready")
-        if self._report.outcome not in FINAL:
+        if self._report.outcome not in FINAL and not (wait and self._just_written(self._file)):
             self._read(self._file, self._battle)
         found = self._report
         return View(
@@ -113,6 +118,11 @@ class Session:
             version=found.version,
             players=found.players,
         )
+
+    def _just_written(self, file: Path) -> bool:
+        with contextlib.suppress(OSError):
+            return 0 <= time.time() - file.stat().st_mtime < self._settled
+        return False
 
     def _read(self, file: Path, battle: Battle) -> None:
         try:

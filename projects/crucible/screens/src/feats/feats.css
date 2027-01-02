@@ -82,6 +82,11 @@
 .feat-bar::-webkit-progress-value {
   background: var(--glory);
 }
+/* Every level is claimed. */
+.feat-done {
+  background: var(--boon-bg);
+  border-color: var(--boon);
+}
 /* A reward that waits: the card is lit, and keeps its size. The choice lies over all of it. */
 .feat-due {
   border-color: var(--gold);

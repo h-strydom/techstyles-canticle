@@ -16,6 +16,8 @@ from crucible.screen.melee import Melee
 from crucible.screen.shown import Rows
 from crucible.session import Session
 
+SETTLED = 1.0  # seconds after which the game is surely done with a report
+
 
 def results_folder() -> Path:
     """Return where the result files of the proofs are, as seen from this file."""
@@ -43,7 +45,7 @@ def desk(profile: Path | None, folder: Path, sample: Path | None = None, version
 
     def table(path: Path) -> Melee:  # each with a wait of its own for the game
         return Melee(
-            Session(profile),
+            Session(profile, SETTLED),
             offered,
             priced,
             path,

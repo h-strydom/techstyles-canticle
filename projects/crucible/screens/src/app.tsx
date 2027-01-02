@@ -96,7 +96,7 @@ function Recalculate({ melee }: { melee: Melee }): ReactNode {
       }
     >
       <p>This version is new. You can take back all that you bought, and buy again by the rules of today.</p>
-      <p>What your battles, feats and achievements pay is paid to you anew.</p>
+      <p>Feats and achievements wait to be claimed again, with a star on each.</p>
       <p>
         Upgrades, unlocked civilisations and changed pieces go back to the start. Battles, items and Potential stay.
       </p>
