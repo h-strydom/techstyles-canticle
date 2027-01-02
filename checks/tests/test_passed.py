@@ -1,6 +1,7 @@
 """A test file that passed is run again only when something that it read changed."""
 
 import sys
+import tempfile
 from pathlib import Path
 from typing import final
 
@@ -249,3 +250,19 @@ def test_only_the_last_passes_are_kept(counted: Counted) -> None:
         assert counted.check() == []
     folders = (counted.repo.root / ".git" / passed.FOLDER).iterdir()
     assert max(len(list(folder.glob("*.json"))) for folder in folders) == passed.KEPT
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Windows asks for a right to make a link.")
+def test_a_temporary_folder_with_a_second_name_is_still_temporary(
+    counted: Counted, tmp_path_factory: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows gives it in a short form, and the tests open files by the long one."""
+    other = tmp_path_factory.mktemp("names") / "short"
+    other.symlink_to(Path(tempfile.gettempdir()).resolve(), target_is_directory=True)
+    monkeypatch.setattr(tempfile, "tempdir", str(other))
+    counted.write()
+    assert _again(counted) == 1
+    counted.write("assert 1")
+    assert _again(counted) == 1
+    counted.write()
+    assert _again(counted) == 0
