@@ -144,6 +144,7 @@ class Passed:
             Path(sys.base_prefix),
             self.folder.parent,
             Path(tempfile.gettempdir()),
+            Path(tempfile.gettempdir()).resolve(),  # Windows gives a short form of it
         )
         system = tuple(map(Path, ("/dev", "/etc", "/proc", "/sys", "/usr")))
         for path in map(Path, paths):
