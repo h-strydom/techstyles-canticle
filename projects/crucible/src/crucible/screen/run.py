@@ -11,7 +11,7 @@ from crucible.civs.load import load
 from crucible.give.later import own_units
 from crucible.goals import GOALS
 from crucible.maps.archetypes import ARCHETYPES
-from crucible.melee import field_map, items
+from crucible.melee import items
 from crucible.melee.battle_of import CannotPlayError, battle_of
 from crucible.melee.model import Chosen, Kind, Rolled
 from crucible.melee.pay import Reward
@@ -31,11 +31,10 @@ from crucible.run.titles import ANY_ART, titles
 from crucible.run.wild import TRADE_IN
 from crucible.screen import result, run_crown
 from crucible.screen.board import Cards, art
-from crucible.screen.corners import corners
 from crucible.screen.melee import Melee
 from crucible.screen.report_first import report_first
 from crucible.screen.run_values import RunBattle, RunBoon, RunModifier, RunPage, RunSign, RunTheme
-from crucible.screen.values import Match, Pretended
+from crucible.screen.values import MapSign, Match, Pretended
 from crucible.session import View
 
 NUMERALS = ("I", "II", "III", "IV", "V")
@@ -157,15 +156,13 @@ class RunTable:
 
     def _battle(self, run: Run, theme: Theme, place: int, found: Rolled) -> RunBattle:
         board = self._cards.board(found)
-        spec = field_map.spec(found)
-        around = corners(GOALS[found.goal], ARCHETYPES[spec.archetype].dials, spec.dials)
         return RunBattle(
             numeral=NUMERALS[place],
             map=board.map,
             map_art=board.map_art,
             goal=board.goal.name,
             goal_text=board.goal.text,
-            signs=tuple(RunSign(f"{corner.title}: {corner.name}", corner.art) for corner in around if corner.art),
+            signs=(MapSign(GOALS[found.goal].art, board.goal.name, "", "start"), *board.signs),
             enemies=tuple(RunSign(seat.civ, seat.art) for seat in board.seats if not seat.ally),
             curses=self._curses(theme, run, place),
             boss=theme.boss.name if place == len(run.battles) - 1 else "",

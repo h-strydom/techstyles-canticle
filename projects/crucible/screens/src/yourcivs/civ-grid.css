@@ -110,6 +110,10 @@
   background: var(--chosen-ground);
   border-color: var(--edge);
 }
+.yc-piece small,
+.yc-piece .yc-cost {
+  text-box: trim-both cap alphabetic;
+}
 .yc-piece small {
   font-weight: bold;
   white-space: nowrap;

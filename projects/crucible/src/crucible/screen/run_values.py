@@ -5,6 +5,8 @@ Every word about the game is chosen here, and no figure of a battle that is not 
 
 from dataclasses import dataclass
 
+from crucible.screen.values import MapSign
+
 
 @dataclass(frozen=True)
 class RunSign:
@@ -32,7 +34,7 @@ class RunBattle:
     map_art: str
     goal: str
     goal_text: str
-    signs: tuple[RunSign, ...]
+    signs: tuple[MapSign, ...]
     enemies: tuple[RunSign, ...]
     curses: tuple[RunModifier, ...]
     boss: str

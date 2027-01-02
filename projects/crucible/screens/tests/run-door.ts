@@ -9,7 +9,7 @@ function battle(numeral: string, boss = ""): RunBattle {
     map_art: "arabia",
     goal: "Conquest",
     goal_text: "Defeat all",
-    signs: [{ name: "Resources: Standard", art: "resources" }],
+    signs: [{ art: "gold-pile", words: "Low gold", arrow: "down", row: "resources", medal: 0 }],
     enemies: [{ name: "Goths", art: "goths" }],
     curses: [{ name: "War Drums", text: "Trains faster", everyone: false }],
     boss,

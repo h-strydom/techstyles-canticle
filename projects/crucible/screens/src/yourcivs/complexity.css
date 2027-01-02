@@ -59,6 +59,9 @@
   color: var(--curse);
 }
 .yc-piece .yc-cost {
+  width: auto;
+}
+.yc-piece .yc-cost.short {
   width: var(--yc-cost-wide);
 }
 .yc-ages .yc-cost.short {

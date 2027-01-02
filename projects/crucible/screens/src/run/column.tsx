@@ -1,8 +1,8 @@
 /* One battle of the run, as a column that can be picked to be read. */
 import type { ReactNode } from "react";
 import { PickCard } from "interface";
-import { Emblem, MapPicture } from "../parts/index.ts";
-import { civArt, mapArt, signArt } from "../melee/art.ts";
+import { Emblem, MapPicture, RollSign } from "../parts/index.ts";
+import { civArt, mapArt, rollArt } from "../melee/art.ts";
 import type { RunBattle } from "../values.ts";
 
 export function Column({
@@ -24,7 +24,13 @@ export function Column({
         <span className="stage-name">{battle.map}</span>
         <span className="stage-signs">
           {battle.signs.map((sign) => (
-            <img key={sign.name} src={signArt(sign.art)} alt={sign.name} title={sign.name} />
+            <RollSign
+              key={sign.words}
+              words={sign.words}
+              arrow={sign.arrow}
+              medal={sign.medal}
+              art={rollArt(sign.art)}
+            />
           ))}
         </span>
         <span className="stage-enemies">

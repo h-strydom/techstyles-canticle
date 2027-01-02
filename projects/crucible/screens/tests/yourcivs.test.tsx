@@ -280,3 +280,12 @@ test("a tech that is shut and a version that is locked say why, and an empty tea
   await open({ yourCivs: async () => ({ ...YOURS, places: [team] }) });
   expect(document.querySelector(".yc-row .yc-cost")).toBeNull();
 });
+
+test("the words of each small button stand in a box of their own, which is what centres them", async () => {
+  await open({});
+  const small = [...document.querySelectorAll(".yc-lockin, .yc-age")];
+  expect(small.length).toBeGreaterThan(1);
+  for (const each of small) {
+    expect([...each.childNodes].every((child) => child.nodeType === 1)).toBe(true);
+  }
+});

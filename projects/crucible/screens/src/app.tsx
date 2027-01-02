@@ -39,7 +39,8 @@ function crucible(wins: Screen["wins"] | undefined, place: Place, open: (place: 
   if (wins?.crucible !== true) {
     return [];
   }
-  const count = wins.runs > 0 ? { count: { number: wins.runs, of: "runs waiting" } } : {};
+  const count =
+    wins.runs > 0 ? { count: { number: wins.runs, of: wins.runs === 1 ? "run waiting" : "runs waiting" } } : {};
   return [{ label: "The Crucible", current: place === "crucible", onOpen: () => open("crucible"), ...count }];
 }
 

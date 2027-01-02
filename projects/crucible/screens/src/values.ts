@@ -491,7 +491,7 @@ const isRunBattle = record({
   map_art: text,
   goal: text,
   goal_text: text,
-  signs: list(isRunSign),
+  signs: list(isMapSign),
   enemies: list(isRunSign),
   curses: list(isRunModifier),
   boss: text,

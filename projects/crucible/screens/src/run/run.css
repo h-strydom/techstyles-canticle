@@ -85,22 +85,22 @@
 .stage-signs,
 .stage-enemies {
   display: grid;
-  grid-template-columns: repeat(3, var(--run-tile));
+  grid-template-columns: repeat(4, var(--run-roll));
   gap: var(--space-2);
 }
 /* Two rows are kept in every column, so that the shields under them stand on one line. */
 .stage-signs {
-  grid-template-rows: repeat(2, var(--run-tile));
+  grid-template-rows: repeat(2, var(--run-roll));
+}
+.stage-enemies {
+  grid-template-columns: repeat(3, var(--run-tile));
 }
 .stage-enemies > span {
   display: grid;
 }
-.stage-signs img {
-  width: var(--run-tile);
-  height: var(--run-tile);
-  object-fit: cover;
-  background: var(--frame-bg);
-  border: var(--line) solid var(--edge);
+.stage-signs .roll-sign {
+  width: var(--run-roll);
+  height: var(--run-roll);
 }
 .stage-enemies img,
 .stage-enemies svg {
@@ -117,7 +117,9 @@
   width: 100%;
 }
 .stage-strips .run-strip {
-  padding: var(--space-2) var(--space-1);
+  display: block;
+  padding: var(--space-3) var(--space-1);
+  text-box: trim-both cap alphabetic;
   font-size: var(--text-small);
   font-style: normal;
   color: var(--on-curse);

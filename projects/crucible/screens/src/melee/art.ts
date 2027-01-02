@@ -45,4 +45,3 @@ export const iconArt = (name: string): string | undefined => named(ICONS, name);
 /* A feature whose picture is not here yet shows a pile of gold. */
 export const rollArt = (name: string): string | undefined =>
   named(ROLLS, name) ?? named(SIGNS, name) ?? named(ROLLS, "gold-pile");
-export const signArt = (name: string): string | undefined => named(SIGNS, name);

@@ -67,7 +67,7 @@ export function CivPick({
         <h2>{asked.heading}</h2>
         <p>Any civ you own.</p>
         <Choice look="yc-lockin yc-back yc-end" onPick={onBack}>
-          Back
+          <span className="yc-word">Back</span>
         </Choice>
       </div>
       <div className="yc-starter">
@@ -75,7 +75,9 @@ export function CivPick({
         <PickInfo civ={civ}>
           {civ.owned ? (
             <Choice look="yc-lockin" onPick={() => onPick(civ.name)}>
-              {asked.action} the {civ.name}
+              <span className="yc-word">
+                {asked.action} the {civ.name}
+              </span>
             </Choice>
           ) : (
             <p>Not yours yet: unlock it with Shards, in the Store, under Civilisations.</p>
