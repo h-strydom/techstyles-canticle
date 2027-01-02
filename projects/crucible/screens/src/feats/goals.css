@@ -27,6 +27,9 @@
   padding: 0;
   list-style: none;
 }
+.goals-long {
+  grid-template-rows: repeat(7, minmax(0, 1fr));
+}
 .no-goal {
   border: var(--line-strong) dashed var(--edge-tile);
 }

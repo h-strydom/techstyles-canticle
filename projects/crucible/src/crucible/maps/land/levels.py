@@ -4,7 +4,7 @@ A feature that holds a resource (a band of gold, a wooded pit) makes that one re
 holds most of it itself. Very low is never rolled. The owner decided this on 2026-12-31.
 """
 
-from crucible.maps.dials import Dial, Dials
+from crucible.maps.dials import RELICS, Dial, Dials
 
 VERY_LOW, NORMAL = "very low", "normal"
 # A feature that holds all four. The rolled levels then say how much lies in it, so a card says them.
@@ -20,7 +20,6 @@ WOOD = _level("wood", "wood")
 FOOD = _level("food", "food")
 GOLD = _level("gold", "gold")
 STONE = _level("stone", "stone")
-RELICS = _level("relics", "Relics")
 ALL = (WOOD, FOOD, GOLD, STONE, RELICS)
 
 WALLS = Dial(

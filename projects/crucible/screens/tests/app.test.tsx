@@ -10,7 +10,7 @@ import { saveCalls } from "./home.ts";
 import { button, dialog, press } from "./drive.ts";
 
 const noItems = async () => ({ tabs: [], cards: [], slots: [] });
-const curse = (name: string): Modifier => ({ name, text: `${name} text` });
+const curse = (name: string): Modifier => ({ name, text: `${name} text`, medal: 0 });
 
 const BOARD: Board = {
   number: 1,

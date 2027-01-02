@@ -25,13 +25,17 @@ class CannotPlayError(Exception):
 
 def _effects(catalogue: Catalogue, pool: Pool, chosen: tuple[Chosen, ...]) -> tuple[Effect, ...]:
     """Give the effects of modifiers, each as often as its level."""
-    known = {each.id: each.effects for each in pool.modifiers}
+    known = {each.id: each for each in pool.modifiers}
     found: list[Effect] = []
     for each in chosen:
-        effects = known.get(each.id, ())
+        modifier = known.get(each.id)
+        effects = modifier.effects if modifier else ()
         if why_not(catalogue, effects):
             raise CannotPlayError(f"{each.name} cannot be given to the game yet, so roll another battle.")
-        found += effects * each.level
+        if modifier and modifier.steps:
+            found += (replace(effect, value=modifier.steps[each.level - 1]) for effect in effects)
+        else:
+            found += effects * each.level
     return tuple(found)
 
 

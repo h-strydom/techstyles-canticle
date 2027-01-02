@@ -66,10 +66,19 @@ def _gets(found: Opponent, pool: Pool, points: float, rng: random.Random) -> tup
     return spend([_as_seen(each, found.seen[each.id]) for each in curses], round(points), rng)
 
 
-def _goal(pool: Pool, computers: Sequence[Opponent], rng: random.Random) -> str:
-    """Pick the goal among those that every computer player was seen with. Without another one, nothing is drawn."""
+def _goal(pool: Pool, prices: Prices, computers: Sequence[Opponent], rng: random.Random) -> str:
+    """Pick the goal by weight among those that every computer player was seen with."""
     fit = [each.id for each in pool.goals if all(each.id in c.seen for c in computers)]
-    return rng.choice([CONQUER.id, *fit]) if fit else CONQUER.id
+    return _weighed({name: prices.goal_weights[name] for name in (CONQUER.id, *fit)}, rng)
+
+
+def _stepped(each: Modifier, prices: Prices, rng: random.Random) -> Chosen:
+    """Give a Global, at a step of it if it has steps."""
+    if not each.steps:
+        return chosen(each)
+    return chosen(
+        each, int(_weighed({step: prices.steps[step] for step in map(str, range(1, len(each.steps) + 1))}, rng))
+    )
 
 
 def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
@@ -113,9 +122,11 @@ def roll(pool: Pool, prices: Prices, setup: Setup) -> Rolled:
         side=side,
         enemies=tuple(Enemy(each.civ, gets(each)) for each in civs),
         ally=ally.civ if ally else "",
-        globals=tuple(chosen(each) for each in _some(fit_all, prices.globals, setup.chaos, own("globals"))),
+        globals=tuple(
+            _stepped(each, prices, own(each.id)) for each in _some(fit_all, prices.globals, setup.chaos, own("globals"))
+        ),
         boons=tuple(chosen(each) for each in _some(boons, prices.boons, setup.chaos, own("boons"))),
-        goal=_goal(pool, computers, own("goal")),
+        goal=_goal(pool, prices, computers, own("goal")),
         chaos=setup.chaos,
         ally_gifts=gets(ally, prices.ally_share) if ally else (),
     )

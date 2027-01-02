@@ -171,14 +171,19 @@ test("there are two tabs, and the civilisations go over pages", async () => {
   expect(cards()).toHaveLength(6);
 });
 
-test("the achievements stand in four tiers, each in its own column", async () => {
-  const achievements = [goal("Plain", 0, true), goal("Steep", 3), goal("Second", 0)];
+/** Open the page of the feats with these achievements. */
+async function openFeats(achievements: FeatsPage["achievements"]): Promise<void> {
   const door = { ...doorWith(true), feats: async (): Promise<FeatsPage> => ({ ...PAGE, achievements }) };
   await act(async () => root.render(<App door={door} />));
   await press(button("Continue"));
   await until(entry);
   await press(button("Feats"));
   await until(() => cards().length > 0);
+}
+
+test("the achievements stand in four tiers, each in its own column", async () => {
+  const achievements = [goal("Plain", 0, true), goal("Steep", 3), goal("Second", 0)];
+  await openFeats(achievements);
   expect(tabs()).toHaveLength(3);
   await press(button("Achievements"));
   const places = [...document.querySelectorAll(".goals > li")].map(
@@ -187,6 +192,15 @@ test("the achievements stand in four tiers, each in its own column", async () =>
   expect(places).toHaveLength(24);
   expect([places[0], places[3], places[4]]).toEqual(["Plain", "Steep", "Second"]);
   expect(document.querySelector(".feat-total")?.textContent).toBe("1 of 3 done");
+});
+
+test("a tier with seven achievements gives all tiers a seventh row", async () => {
+  const achievements = Array.from({ length: 7 }, (_, at) => goal(`Hard ${at}`, 2));
+  await openFeats(achievements);
+  await press(button("Achievements"));
+  const places = [...document.querySelectorAll(".goals > li")];
+  expect(places).toHaveLength(28);
+  expect(places.at(-2)?.textContent).toContain("Hard 6");
 });
 
 test("an achievement that was met is lit until a click accepts it", async () => {

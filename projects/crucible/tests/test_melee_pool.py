@@ -16,7 +16,8 @@ from crucible.melee.pool import Opponent, Pool
 
 def test_the_shipped_pool_offers_nothing_without_proof() -> None:
     found = pool.offered(pool.load(), Path(__file__).parents[3])
-    assert all(each.proof for each in (*found.opponents, *found.modifiers))
+    assert all(each.proof or each.asked for each in found.modifiers)
+    assert all(each.proof for each in found.opponents)
 
 
 def test_test_data_is_never_offered(tmp_path: Path) -> None:

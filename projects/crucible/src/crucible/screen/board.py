@@ -57,11 +57,14 @@ class Cards:
 
     def __init__(self, pool: Pool, prices: Prices) -> None:
         self._effects = {each.id: each.effects for each in pool.modifiers}
+        self._says = {each.id: each.says for each in pool.modifiers if each.says}
         self._prices = prices
         self._catalogue = load()
 
     def text(self, chosen: Chosen) -> str:
         """Say what a modifier does, at its level. Its place on the screen shows whom it falls on."""
+        if chosen.id in self._says:
+            return self._says[chosen.id][chosen.level - 1]
         effects = self._effects.get(chosen.id, ())
         if not effects:
             return UNSAID
@@ -74,7 +77,12 @@ class Cards:
         """A Boon has the title of its card in a run. A Global or a Curse has its own name."""
         known = titles()
         return tuple(
-            Modifier(known[each.id].title if each.id in known else each.name, self.text(each)) for each in chosen
+            Modifier(
+                known[each.id].title if each.id in known else each.name,
+                self.text(each),
+                each.level if each.id in self._says else 0,
+            )
+            for each in chosen
         )
 
     def _certain(self, dry: int) -> str:

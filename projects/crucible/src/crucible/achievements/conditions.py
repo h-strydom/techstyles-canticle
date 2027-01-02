@@ -63,8 +63,10 @@ def _common(fought: Fought) -> bool:
 
 
 def _all_relics(fought: Fought) -> bool:
+    """Count what your ally holds as well."""
     there = mine(fought).get("relics_on_map", 0)
-    return there > 0 and _told(fought, "relics", lambda n: n >= there)
+    side = fought.players[: 1 + bool(fought.rolled.ally)]
+    return there > 0 and sum(each.numbers.get("relics") or 0 for each in side) >= there
 
 
 def _king_taker(fought: Fought) -> bool:
@@ -92,6 +94,7 @@ _WON: Mapping[str, Callable[[Fought], bool]] = {
     "one_against_all": lambda f: _against(f, 7),
     "against_the_odds": lambda f: _against(f, 3),
     "king_taker": _king_taker,
+    "eighth_wonder": lambda f: _told(f, "wonders_built", lambda n: n > 0),
     "silver_tongue": lambda f: _told(f, "conversions", lambda n: n >= _CONVERSIONS),
     "against_the_world": lambda f: _against(f, 7) and f.rolled.side is Side.ALONE,
     "untouchable": _unbroken,

@@ -47,6 +47,9 @@
   text-overflow: ellipsis;
   text-box: trim-both cap alphabetic;
 }
+.modifier > .badge {
+  margin-left: auto;
+}
 .modifier:focus-visible {
   outline-offset: calc(-1 * var(--line-frame));
 }

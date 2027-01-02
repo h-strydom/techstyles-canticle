@@ -84,9 +84,9 @@ HELD = {"gold": 21, "stone": 13}
 # Single trees out in the open, on each 10,000 tiles.
 STRAGGLERS = {"very low": 8, "low": 16, "normal": 24, "high": 32}
 
-# By the size of the map in the game (`includes/relics.inc`). Low is two thirds of it, high four thirds.
+# By the size of the map in the game (`includes/relics.inc`). Low is half of it, high twice as many.
 RELICS = {120: 5, 144: 6, 168: 7, 200: 8, 220: 9}
-RELIC_STEP = {"low": 2 / 3, "normal": 1.0, "high": 4 / 3}
+RELIC_STEP = {"low": 0.5, "normal": 1.0, "high": 2.0}
 
 WOLVES = 4  # on each 10,000 tiles
 SMALLEST = 120  # tiles of the side of the smallest map

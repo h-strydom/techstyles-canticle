@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Hint } from "interface";
+import { Badge, Hint } from "interface";
+import { MEDALS } from "./medals.ts";
 import "./modifier.css";
 
 export type ModifierKind = "global" | "boon" | "curse";
@@ -7,7 +8,7 @@ export type ModifierKind = "global" | "boon" | "curse";
 const NAMES: Record<ModifierKind, string> = { global: "Global", boon: "Boon", curse: "Curse" };
 
 /** A Global falls on everyone, a Boon is yours, and a Curse is on one enemy. Where it stands says on whom. */
-export type ModifierProps = { kind: ModifierKind; name: string; text: string };
+export type ModifierProps = { kind: ModifierKind; name: string; text: string; medal?: number };
 
 /* The cross on the shield and the holes of the skull take the colour of the ground, from the style sheet. */
 const SIGNS: Record<ModifierKind, ReactNode> = {
@@ -50,12 +51,14 @@ export function Sign({ kind }: { kind: ModifierKind }): ReactNode {
 }
 
 /** One modifier. What it does stands in its tooltip. */
-export function Modifier({ kind, name, text }: ModifierProps): ReactNode {
+export function Modifier({ kind, name, text, medal = 0 }: ModifierProps): ReactNode {
   const title = `${NAMES[kind]}: ${name}`;
+  const metal = MEDALS[medal - 1];
   return (
     <Hint tip={{ title, lines: [text] }} label={title} className={`modifier kind-${kind}`}>
       <Sign kind={kind} />
       <span>{name}</span>
+      {metal === undefined ? null : <Badge sign="star" tone={metal} says={metal} />}
     </Hint>
   );
 }

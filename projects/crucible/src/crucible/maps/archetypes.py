@@ -2,7 +2,7 @@
 
 from crucible.maps.archetype import Archetype
 from crucible.maps.biomes import BIOME
-from crucible.maps.dials import FOOD, MIDDLE, MINES, PONDS, PREY, START, WAYS
+from crucible.maps.dials import FOOD, MIDDLE, MINES, PONDS, PREY, RELICS, START, WAYS
 from crucible.maps.land import levels
 from crucible.maps.land.holdings import DEFENCE, DEVELOPED
 from crucible.sites.pick import SITE_DIAL
@@ -10,7 +10,7 @@ from crucible.sites.pick import SITE_DIAL
 HOLDINGS = (DEFENCE, DEVELOPED, SITE_DIAL)
 ARABIA = Archetype(
     "Arabia",
-    (START, MINES, FOOD, PREY, PONDS),
+    (START, MINES, FOOD, PREY, PONDS, RELICS),
     woodlines=3,
     forests=4,
     hills=3,
@@ -18,7 +18,7 @@ ARABIA = Archetype(
 )
 GOLDEN_PIT = Archetype(
     "Golden Pit",
-    (MIDDLE, START, MINES, FOOD, PREY, PONDS),
+    (MIDDLE, START, MINES, FOOD, PREY, PONDS, RELICS),
     woodlines=3,
     forests=3,
     rim=True,
@@ -26,7 +26,7 @@ GOLDEN_PIT = Archetype(
 )
 BLACK_FOREST = Archetype(
     "Black Forest",
-    (WAYS, START, MINES, FOOD, PREY, PONDS),
+    (WAYS, START, MINES, FOOD, PREY, PONDS, RELICS),
     closed=True,
 )
 
@@ -54,7 +54,7 @@ LAND = {
     # Forest is all around, so its wood has no level.
     "black-forest-2": Archetype(
         "Black Forest",
-        (WAYS, levels.WALLS, levels.FOOD, levels.GOLD, levels.STONE, levels.RELICS, PONDS, *HOLDINGS, BIOME),
+        (WAYS, levels.WALLS, levels.FOOD, levels.GOLD, levels.STONE, RELICS, PONDS, *HOLDINGS, BIOME),
         closed=True,
         levels=True,
     ),
