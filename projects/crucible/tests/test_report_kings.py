@@ -32,31 +32,29 @@ def hunt(bonus: KingBonus | None = None, population: tuple[int, int] = (200, 200
 
 
 def look(match: Match, ticks: int = 4) -> None:
-    """Let the script take as many steps as it needs to look at everybody's fighters."""
+    """Let the script take as many steps as it needs to read everybody's counts."""
     for _ in range(ticks):
         match.tick()
 
 
 def kill(match: Match, victim: int, *aimed: int) -> None:
-    """Let these players' fighters go for the King, and take him away.
+    """Let these players kill one of his men each, and take the King away.
 
     The game counts no kill in the tick in which the King is gone: a match showed it, so no count rises here.
     """
     go_for(match, victim, *aimed)
-    gone(match, victim, *aimed)
+    gone(match, victim)
 
 
 def go_for(match: Match, victim: int, *aimed: int) -> None:
-    """Let these players' fighters go for the King, until the script has seen it."""
+    """Let these players kill one of his men each, until the script has seen it."""
     for by in aimed:
-        match.aim(by, victim)
+        match.strikes(by, victim)
     look(match)
 
 
-def gone(match: Match, victim: int, *aimed: int) -> None:
+def gone(match: Match, victim: int) -> None:
     """Take the King away, in one tick."""
-    for by in aimed:
-        match.aim(by, None)
     match.counts[victim, KING] = 0
     match.tick()
 
@@ -69,14 +67,14 @@ def killers(match: Match) -> list[int | None]:
     return [each.numbers.get("king_killed_by") for each in report.read(content, 1).players]
 
 
-def test_the_one_who_aimed_at_the_king_is_the_killer_though_no_count_rose() -> None:
+def test_the_one_who_fought_him_is_the_killer_though_no_count_rose_with_the_king() -> None:
     match = hunt()
     kill(match, 2, 1)
     kill(match, 4, 3)
     assert killers(match) == [None, 1, None, 3]
 
 
-def test_where_nobody_aimed_nobody_is_the_killer() -> None:
+def test_where_nobody_fought_him_nobody_is_the_killer() -> None:
     match = hunt()
     kill(match, 2)  # wolves, or he fell with a building
     assert killers(match)[1] == 0
@@ -92,38 +90,46 @@ def test_where_nobody_aimed_nobody_is_the_killer() -> None:
     ],
     ids=["the most of three", "you and another", "one each", "a tie above a third"],
 )
-def test_of_several_the_one_with_the_most_units_on_the_king_is_the_killer(
+def test_of_several_the_one_who_killed_the_most_of_his_is_the_killer(
     men: dict[int, int], named: int, counts: tuple[int, int]
 ) -> None:
     match = hunt()
     for by, number in men.items():
-        match.aim(by, 2, number)
+        match.strikes(by, 2, number)
     look(match)
-    gone(match, 2, *men)
+    gone(match, 2)
     assert killers(match)[1] == named
     fallen = numbers(match)[1]
     assert (fallen["king_aim_most"], fallen["king_aim_second"]) == counts
 
 
-@pytest.mark.parametrize(("pause", "named"), [(0, 0), (30, 3)], ids=["a shot still on its way", "long after"])
-def test_who_aimed_just_before_another_keeps_him_from_being_named(pause: int, named: int) -> None:
+@pytest.mark.parametrize(("pause", "named"), [(0, 0), (61, 3)], ids=["in the same fight", "long after"])
+def test_who_killed_as_many_in_the_same_fight_keeps_another_from_being_named(pause: int, named: int) -> None:
     match = hunt()
-    match.aim(1, 2)
+    match.strikes(1, 2)
     look(match)
-    match.aim(1, None)
     match.tick(pause)
     kill(match, 2, 3)
     assert killers(match)[1] == named
 
 
-def test_an_aim_of_long_ago_names_nobody() -> None:
+def test_where_nobody_fought_him_of_late_the_whole_match_counts() -> None:
     match = hunt()
-    match.aim(1, 2)
+    match.strikes(3, 2, 5)
+    match.strikes(1, 2)
     look(match)
-    match.aim(1, None)
-    match.tick(30)
-    kill(match, 2)
-    assert killers(match)[1] == 0
+    match.tick(300)
+    kill(match, 2)  # one shot from afar
+    assert killers(match)[1] == 3
+
+
+def test_a_late_fight_counts_more_than_the_match_before_it() -> None:
+    match = hunt()
+    match.strikes(3, 2, 50)
+    look(match)
+    match.tick(300)
+    kill(match, 2, 1)
+    assert killers(match)[1] == 1
 
 
 def test_the_king_of_a_player_who_already_fell_has_no_killer() -> None:
@@ -138,7 +144,7 @@ def test_the_goal_marking_him_out_in_the_same_tick_takes_nothing_from_the_killer
     match = hunt()
     go_for(match, 2, 1)
     match.is_out(2)
-    gone(match, 2, 1)
+    gone(match, 2)
     assert killers(match)[1] == 1
 
 
@@ -269,7 +275,7 @@ def test_a_converted_king_has_no_killer_though_a_soldier_fell_in_that_tick() -> 
     stocked(match)
     go_for(match, 4, 3)
     match.counts[3, KING] = 2  # the Goths have the King of the Mongols now
-    gone(match, 4, 3)
+    gone(match, 4)
     assert killers(match)[3] == 0
     assert held(match, 4) == [700, 300, 20, 90]
 
@@ -279,8 +285,8 @@ def test_who_falls_in_the_same_tick_takes_nothing_and_his_stock_goes_to_who_took
     match = hunt(BONUS)
     match.counts |= {(first, FOOD): 100, (second, FOOD): 70}
     match.tick()
-    match.aim(1, first)
-    match.aim(first, second)
+    match.strikes(1, first)
+    match.strikes(first, second)
     look(match)
     match.counts |= {(first, KING): 0, (second, KING): 0}
     match.tick()
@@ -342,20 +348,17 @@ def test_a_king_for_whom_nobody_is_named_is_said_on_the_screen(tmp_path: Path) -
 def test_a_player_who_is_out_takes_no_king_and_the_next_one_does(way: str) -> None:
     match = hunt(BONUS)
     stocked(match)
-    match.aim(3, 4, 12)
-    match.aim(1, 4, 3)
+    match.strikes(3, 4, 12)
+    match.strikes(1, 4, 3)
     look(match)
     match.is_out(3) if way == "defeated" else match.leave(3)  # his men stand for some seconds yet
-    gone(match, 4, 1, 3)
+    gone(match, 4)
     assert killers(match)[3] == 1
     assert held(match, 1) == [700, 300, 20, 90]
     assert match.counts.get((3, ROOM), 0) == 0
 
 
-def test_no_unit_is_looked_at_once_no_king_stands() -> None:
-    match = hunt(BONUS)
-    for victim in (2, 3, 4):
-        kill(match, victim, 1)
-    before = match.looks
-    look(match, 8)
-    assert match.looks == before
+@pytest.mark.parametrize("call", ["xsGetPlayerUnitIds", "xsGetUnitTargetUnitId", "xsGetUnitOwner"])
+def test_the_script_of_a_battle_asks_nothing_of_single_units(call: str) -> None:
+    """It did so in every tick, and the game froze in two battles for the King."""
+    assert call not in report.script(1, (1, 2, 3, 4), BONUS)
