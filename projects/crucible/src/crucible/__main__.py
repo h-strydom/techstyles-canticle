@@ -59,7 +59,7 @@ def _open(profile: Path | None, sample: Path | None, *, trial: bool) -> int:
         window.say("The screens could not be built. The console says why.")
         return 2
     try:
-        desk = start.desk(profile, data_folder.find(), sample, _version())
+        desk = start.desk(profile, data_folder.find(), sample, _version(), start.SETTLED)
     except (BadDataError, OSError, ValueError, KeyError) as error:
         logbook.failure("cannot read its data", error)
         window.say(f"Crucible cannot read {sample or 'its own data'}: {error}")
