@@ -24,9 +24,11 @@ def results_folder() -> Path:
     return found_from(Path(__file__))
 
 
-def desk(profile: Path | None, folder: Path, sample: Path | None = None, version: str = "") -> Desk:
+def desk(
+    profile: Path | None, folder: Path, sample: Path | None = None, version: str = "", settled: float = 0.0
+) -> Desk:
     """Open the saves in `folder`. `sample` is a pool file to try the screens with, whatever it claims to have seen.
-    `version` is that of the program, which a save is offered to be recalculated for.
+    `version` is that of the program, which a save is offered to be recalculated for. `settled` is for the session.
 
     Raises:
         BadDataError: the sample file has no meaning.
@@ -45,7 +47,7 @@ def desk(profile: Path | None, folder: Path, sample: Path | None = None, version
 
     def table(path: Path) -> Melee:  # each with a wait of its own for the game
         return Melee(
-            Session(profile, SETTLED),
+            Session(profile, settled),
             offered,
             priced,
             path,
