@@ -142,3 +142,15 @@ def test_a_report_that_stays_short_of_its_numbers_still_gives_the_result(tmp_pat
     assert session.view().outcome == "not seen"
     assert session.view().outcome == "won"
     assert session.view().players == ()
+
+
+def test_a_report_is_not_opened_while_the_game_may_still_write_it(tmp_path: Path) -> None:
+    profile = player_folder(tmp_path)
+    session = Session(tmp_path, settled=60)
+    _ = session.play()
+    file = profile.report(SCENARIO)
+    game_writes(profile, mark_in(profile), 1, 1, 2, 30, 0, 0)
+    assert session.view().outcome == "not seen"
+    old = file.stat().st_mtime - 61
+    os.utime(file, (old, old))
+    assert (session.view().outcome, session.view().second) == ("playing", 30)

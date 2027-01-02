@@ -29,19 +29,19 @@ function Pay({ one }: { one: FeatCard }): ReactNode {
   );
 }
 
-/** The star on a corner: gold while something waits for a click, and green from then on. */
+/** The star on a corner asks for a click. What was claimed is green and carries none. */
 export function Star({ due, done }: { due: boolean; done: boolean }): ReactNode {
   if (due) {
     return <Badge sign="star" corner="top" says="To claim" />;
   }
-  return done ? <Badge sign="star" tone="good" corner="top" says="Done" /> : null;
+  return done ? <span className="unseen">Done</span> : null;
 }
 
 /** One feat. While its reward waits, the whole card is lit, and a click anywhere on it takes the reward. */
 export function Card({ one, claim }: { one: FeatCard; claim: (feat: string) => void }): ReactNode {
   return (
-    <li className={one.due ? "feat feat-due" : "feat"}>
-      <Star due={one.due} done={one.reached > 0} />
+    <li className={one.due ? "feat feat-due" : one.pays === 0 ? "feat feat-done" : "feat"}>
+      <Star due={one.due} done={false} />
       <span className="feat-side">
         <span className="feat-picture">
           <Picture one={one} />

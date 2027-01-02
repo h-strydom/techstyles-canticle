@@ -6,7 +6,9 @@ from pathlib import Path
 from melee_battles import PRICES, battle
 from test_screen import saved, table
 
+from crucible.achievements.held import accept, due
 from crucible.feats import pay
+from crucible.feats.counts import civ_wins
 from crucible.melee import crown, progress, save_file
 from crucible.melee.recalculate import recalculated
 from crucible.melee.save import Save
@@ -22,20 +24,30 @@ def won(times: int = 3) -> Save:
     return save
 
 
+def claimed(save: Save) -> Save:
+    """Click everything that waits."""
+    for one in due(save):
+        save = accept(save, one.id)
+    for each in pay.standing(save, sorted(civ_wins(save))):
+        save = pay.claim(save, each.feat.id)
+    return save
+
+
 def spender() -> Save:
-    save = won()
+    """Give a save that claimed all, and then bought two levels and a civilization."""
+    save = claimed(won())
     upgrades = {"growing_realm": 2}
-    return replace(save, upgrades=upgrades, purse={"glory": 7}, mixing=Mixing(unlocked=("Goths",)))
+    left = save.purse["glory"] - crown.spent(replace(save, upgrades=upgrades))
+    return replace(save, upgrades=upgrades, purse={**save.purse, "glory": left}, mixing=Mixing(unlocked=("Goths",)))
 
 
-def test_what_was_bought_comes_back() -> None:
+def test_what_was_bought_comes_back_once_all_is_claimed_again() -> None:
     save = spender()
     after = recalculated(save)
-    assert after.purse["glory"] >= 7 + crown.spent(save)
     assert dict(after.upgrades) == {}
     assert after.mixing.unlocked == ()
-    for name, amount in won().purse.items():
-        assert after.purse[name] >= amount
+    assert after.purse.get("glory", 0) < claimed(won()).purse["glory"]
+    assert dict(claimed(after).purse) == dict(claimed(won()).purse)
 
 
 def test_progress_stays() -> None:
@@ -50,10 +62,13 @@ def test_a_second_time_pays_nothing_more() -> None:
     assert recalculated(once) == once
 
 
-def test_no_feat_and_no_achievement_is_left_to_claim() -> None:
-    after = recalculated(spender())
-    assert after.feats_paid
-    assert not [each for each in pay.standing(after, []) if each.due]
+def test_every_feat_and_achievement_waits_for_its_click_again() -> None:
+    before = spender()
+    assert not due(before)
+    after = recalculated(before)
+    assert {one.id for one in due(after)} == set(before.accepted)
+    waits = {each.feat.id for each in pay.standing(after, sorted(civ_wins(after))) if each.due}
+    assert waits == set(before.feats_paid)
 
 
 def again(folder: Path, version: str) -> Melee:
