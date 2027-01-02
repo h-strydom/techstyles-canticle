@@ -33,7 +33,7 @@ _BY_THE_SCRIPT = (
     "kills_cleared",
     "razings_cleared",
     "relics_on_map",  # what nobody held in the first second, written for player 1 alone
-    "king_aim_most",  # of the one whose King fell: the units and buildings on him of who had the most, and of the next
+    "king_aim_most",  # of the one whose King fell: how many of his who killed the most of late did, and the next
     "king_aim_second",
 )
 

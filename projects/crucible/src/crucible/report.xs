@@ -26,7 +26,7 @@ const int cAtLimit = 6;  // his limit of population
 const int cAtKillsCleared = 7;  // of what he is counted, what fell away when the goal cleared a fallen player
 const int cAtRazingsCleared = 8;
 const int cAtRelicsOnMap = 9;
-const int cAtKingAimMost = 10;  // of the one whose King fell: the units on him of who had the most, and of the next
+const int cAtKingAimMost = 10;  // of the one whose King fell: how many of his who killed the most of them did, and the next
 const int cAtKingAimSecond = 11;
 const int cRelic = 285;
 const int cMonkWithRelic = 286;  // one who carries a Relic
@@ -40,9 +40,9 @@ const int cCrucibleLimit = 200;  // the limit of the scenario for a computer pla
 const int cCrucibleYours = 200;  // and yours: you are player 1
 const int cCrucibleMost = 500;
 const int cCrucibleRoom = 32;  // the player attribute that adds to the limit
-// The killer of a King is the one with the most units and buildings on him: the game counts no kill in the tick in
-// which he is gone, as a match showed. Game seconds for which an aim counts, so that a shot on its way still does.
-const int cKingAimFor = 2;
+// The killer of a King is the one who killed the most of his player's units and buildings of late: the game counts no
+// kill in the tick in which he is gone, as a match showed. Game seconds without a kill after which a fight is over.
+const int cKingAimFor = 60;
 const int cKingNobody = 9;  // in the trigger variable of a King for whom nobody is named
 const int cWriteEvery = 10;  // game seconds between two files of a running match. The app reads the same file.
 
@@ -72,12 +72,10 @@ int crucibleKingState = -1;  // 1 while he has one, 2 once it is gone
 int crucibleKingHeld = -1;  // how many Kings he had in the tick before
 int crucibleKingFalls = -1;  // 1 when his is gone in this tick
 int crucibleKingOut = -1;  // 1 when he was out while it still stood
-int crucibleKingAim = -1;  // the game second at which each other one last went for him
-int crucibleKingOn = -1;  // and how many of his units and buildings did then
-int crucibleKingNow = -1;  // for each King, how many of the one player who is looked at go for him
-int crucibleKingUnit = -1;  // the number of the unit that is his King
-int crucibleKingUnits = -1;  // the units of one player, filled anew for each look
-int crucibleKingLook = 0;  // whose units were looked at last: one player's in each tick
+int crucibleKingAim = -1;  // the game second at which each other one last killed or razed something of his
+int crucibleKingOn = -1;  // and how many in that fight
+int crucibleKingSeen = -1;  // and how many in the whole match
+int crucibleKingLook = 0;  // whose counts were read last: one player's in each tick
 int crucibleKingStock = -1;  // what he had then: the game's resources 0 to 3, food, wood, stone and gold
 int crucibleKingOwner = -1;  // who took it and gets the trickle for it
 int crucibleKingDue = -1;  // and when the next time
@@ -239,45 +237,55 @@ void crucibleKingWatch(int p = 1) {
         out = 1;
     }
     xsArraySetInt(crucibleKingOut, p, out);
-    crucibleKingUnits = xsGetPlayerUnitIds(p, cKing, crucibleKingUnits);
-    if (xsArrayGetSize(crucibleKingUnits) > 0) {
-        xsArraySetInt(crucibleKingUnit, p, xsArrayGetInt(crucibleKingUnits, 0));
-    }
     for (r = 0; <= 3) {
         xsArraySetFloat(crucibleKingStock, p * 4 + r, xsPlayerAttribute(p, r));
     }
 }
 
-// How many of one player's units and buildings go for the King of each other one. One player in each tick keeps the
-// ticks short. A King who is gone in this tick is not looked at: who turned from him already would count less.
+// How many units and buildings of each other one a player has killed and razed, one player in each tick. It reads
+// counts alone: to ask all units whom they go for, in every tick, is suspected of freezing the game. A King who is gone
+// in this tick is not looked at, as what is cleared away may count as killed.
 void crucibleKingAims() {
     crucibleKingLook = crucibleKingLook + 1;
     if (crucibleKingLook > cPlayers) {
         crucibleKingLook = 1;
     }
     int k = crucibleKingLook;
-    for (a = 1; <= cPlayers) {
-        xsArraySetInt(crucibleKingNow, a, 0);
-    }
-    crucibleKingUnits = xsGetPlayerUnitIds(k, -1, crucibleKingUnits);
-    int n = xsArrayGetSize(crucibleKingUnits);
-    for (i = 0; < n) {
-        int target = xsGetUnitTargetUnitId(xsArrayGetInt(crucibleKingUnits, i));
-        // What a Villager works at, a tree or a mine, is nobody's: that costs one look, not one at each King.
-        if ((target >= 0) && (xsGetUnitOwner(target) > 0)) {
-            for (p = 1; <= cPlayers) {
-                if ((p != k) && (xsArrayGetInt(crucibleKingUnit, p) == target)) {
-                    xsArraySetInt(crucibleKingNow, p, xsArrayGetInt(crucibleKingNow, p) + 1);
+    for (q = 1; <= cPlayers) {
+        if ((q != k) && (xsArrayGetInt(crucibleKingState, q) == 1) && (xsArrayGetInt(crucibleKingFalls, q) == 0)) {
+            int at = q * 9 + k;
+            int count = crucibleKillsOf(k, q);
+            int razed = crucibleRazedOf(k, q);
+            count = count + razed;
+            int more = count - xsArrayGetInt(crucibleKingSeen, at);
+            if (more > 0) {
+                int fight = xsArrayGetInt(crucibleKingOn, at);
+                if (xsGetGameTime() - xsArrayGetInt(crucibleKingAim, at) > cKingAimFor) {
+                    fight = 0;
                 }
+                xsArraySetInt(crucibleKingOn, at, fight + more);
+                xsArraySetInt(crucibleKingAim, at, xsGetGameTime());
+                xsArraySetInt(crucibleKingSeen, at, count);
             }
         }
     }
-    for (q = 1; <= cPlayers) {
-        if ((xsArrayGetInt(crucibleKingNow, q) > 0) && (xsArrayGetInt(crucibleKingFalls, q) == 0)) {
-            xsArraySetInt(crucibleKingAim, q * 9 + k, xsGetGameTime());
-            xsArraySetInt(crucibleKingOn, q * 9 + k, xsArrayGetInt(crucibleKingNow, q));
+}
+
+// Who is out takes nothing, though his men stand for some seconds yet: what he took would be lost to all.
+int crucibleKingPlays(int k = 1) {
+    if ((xsTriggerVariable(k - 1) == 0) && (xsGetPlayerInGame(k) == true)) {
+        return (1);
+    }
+    return (0);
+}
+
+int crucibleKingLate(int p = 1, int k = 1) {
+    if ((k != p) && (crucibleKingPlays(k) == 1)) {
+        if (xsGetGameTime() - xsArrayGetInt(crucibleKingAim, p * 9 + k) <= cKingAimFor) {
+            return (1);
         }
     }
+    return (0);
 }
 
 // A player who was already out loses his King to nobody: what is cleared away may count as killed. The goal marks him
@@ -287,11 +295,18 @@ void crucibleKingFell(int p = 1, bool changed = false) {
     int killer = 0;
     int most = 0;
     int second = 0;
+    bool fought = false;  // whether anybody who plays killed something of his of late; if not, the whole match counts
+    for (w = 1; <= cPlayers) {
+        if (crucibleKingLate(p, w) == 1) {
+            fought = true;
+        }
+    }
     for (k = 1; <= cPlayers) {
-        // Who is out takes nothing, though his men stand for some seconds yet: what he took would be lost to all.
-        bool plays = (xsTriggerVariable(k - 1) == 0) && (xsGetPlayerInGame(k) == true);
-        if (plays && (k != p) && (xsGetGameTime() - xsArrayGetInt(crucibleKingAim, p * 9 + k) <= cKingAimFor)) {
-            int on = xsArrayGetInt(crucibleKingOn, p * 9 + k);
+        if ((k != p) && (crucibleKingPlays(k) == 1) && ((fought == false) || (crucibleKingLate(p, k) == 1))) {
+            int on = xsArrayGetInt(crucibleKingSeen, p * 9 + k);
+            if (fought == true) {
+                on = xsArrayGetInt(crucibleKingOn, p * 9 + k);
+            }
             if (on > most) {
                 second = most;
                 most = on;
@@ -336,8 +351,7 @@ void crucibleKingStart() {
     crucibleKingOut = xsArrayCreateInt(9, 0, "crucibleKingOut");
     crucibleKingAim = xsArrayCreateInt(81, -100, "crucibleKingAim");
     crucibleKingOn = xsArrayCreateInt(81, 0, "crucibleKingOn");
-    crucibleKingNow = xsArrayCreateInt(9, 0, "crucibleKingNow");
-    crucibleKingUnit = xsArrayCreateInt(9, -1, "crucibleKingUnit");
+    crucibleKingSeen = xsArrayCreateInt(81, 0, "crucibleKingSeen");
     crucibleKingStock = xsArrayCreateFloat(36, 0.0, "crucibleKingStock");
     crucibleKingOwner = xsArrayCreateInt(9, 0, "crucibleKingOwner");
     crucibleKingDue = xsArrayCreateInt(9, 0, "crucibleKingDue");

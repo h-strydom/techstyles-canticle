@@ -1,8 +1,8 @@
 """Kill the King: what the script needs to say who killed each King, and what that brings the killer.
 
 The game does not say who killed a unit, and counts no kill in the tick in which a King is gone, as a match showed.
-It does say what a unit or building goes for, so the killer is the player with the most of them on the King in the
-last two game seconds. At a tie, or where none was on him, as for wolves or a building that fell with the King inside,
+It does count who killed whose units, so the killer is the player who killed the most of the King's side in the last
+minute, or in the whole match when nobody did of late. At a tie, or where nobody ever killed anything of his,
 and for a King that was converted or deleted, nobody is named and nobody gets a bonus.
 """
 
